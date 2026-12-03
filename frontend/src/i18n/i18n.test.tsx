@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest'
 
 import i18n, { LANGUAGE_STORAGE_KEY, resources } from '@/i18n'
 import { JALALI_MONTH_NAMES } from '@/lib/calendar'
-import { renderApp } from '@/test/render'
+import { renderAppReady } from '@/test/render'
 
-function renderShell() {
-  return renderApp('/').user
+async function renderShell() {
+  return (await renderAppReady('/')).user
 }
 
 describe('i18n setup', () => {
@@ -44,7 +44,7 @@ describe('i18n setup', () => {
 
 describe('language switcher', () => {
   it('switches the whole shell to Dari, right to left', async () => {
-    const user = renderShell()
+    const user = await renderShell()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Dashboard')
 
     await user.click(screen.getByRole('button', { name: 'Language: English' }))
@@ -58,7 +58,7 @@ describe('language switcher', () => {
   })
 
   it('switches to Pashto and back to English', async () => {
-    const user = renderShell()
+    const user = await renderShell()
 
     await user.click(screen.getByRole('button', { name: 'Language: English' }))
     await user.click(await screen.findByRole('menuitemradio', { name: 'پښتو' }))
@@ -71,7 +71,7 @@ describe('language switcher', () => {
   })
 
   it('shows today as a Jalali date with the Afghan month name', async () => {
-    renderShell()
+    await renderShell()
     await act(() => i18n.changeLanguage('fa'))
 
     const text = screen.getByText(/^امروز /).textContent ?? ''

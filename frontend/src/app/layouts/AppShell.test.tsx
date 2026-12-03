@@ -1,17 +1,17 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { renderApp } from '@/test/render'
+import { renderAppReady } from '@/test/render'
 
-const renderAt = (path: string) => renderApp(path)
+const renderAt = (path: string) => renderAppReady(path)
 
 function sidebar() {
   return screen.getByRole('navigation', { name: 'Main menu' }).closest('aside') as HTMLElement
 }
 
 describe('AppShell', () => {
-  it('shows the dashboard inside the shell at /', () => {
-    renderAt('/')
+  it('shows the dashboard inside the shell at /', async () => {
+    await renderAt('/')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument()
     expect(screen.getByRole('banner')).toBeInTheDocument()
@@ -24,7 +24,7 @@ describe('AppShell', () => {
   })
 
   it('shows Not Found for an unknown path and links back to the dashboard', async () => {
-    const { router, user } = renderAt('/no/such/page')
+    const { router, user } = await renderAt('/no/such/page')
 
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Main menu' })).toBeInTheDocument()
@@ -36,7 +36,7 @@ describe('AppShell', () => {
   })
 
   it('collapses and expands the sidebar on wide screens', async () => {
-    const { user } = renderAt('/')
+    const { user } = await renderAt('/')
     const toggle = screen.getByRole('button', { name: 'Collapse sidebar' })
 
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
@@ -56,7 +56,7 @@ describe('AppShell', () => {
   })
 
   it('opens the sidebar as an overlay on small screens and closes it with Escape', async () => {
-    const { user } = renderAt('/')
+    const { user } = await renderAt('/')
     const open = screen.getByRole('button', { name: 'Open menu' })
 
     expect(open).toHaveAttribute('aria-expanded', 'false')
@@ -72,7 +72,7 @@ describe('AppShell', () => {
   })
 
   it('closes the overlay from the backdrop, the close button and a navigation link', async () => {
-    const { user } = renderAt('/')
+    const { user } = await renderAt('/')
     const open = screen.getByRole('button', { name: 'Open menu' })
 
     await user.click(open)

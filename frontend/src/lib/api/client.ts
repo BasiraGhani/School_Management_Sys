@@ -53,13 +53,31 @@ type Args<O> =
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '')
 
 type TokenProvider = () => string | null
+/** Gets a fresh access token after a 401, or null when the session is over. */
+type UnauthorizedHandler = () => Promise<string | null>
 
 let accessTokenProvider: TokenProvider | null = null
+let unauthorizedHandler: UnauthorizedHandler | null = null
 
-/** Supplies the in-memory access token for `Authorization: Bearer` (wired in P1-06). */
+/** Supplies the in-memory access token for `Authorization: Bearer`. */
 export function setAccessTokenProvider(provider: TokenProvider | null): void {
   accessTokenProvider = provider
 }
+
+/**
+ * Called when a request gets 401; if it returns a token, the request is retried once with it.
+ * The session layer (`lib/auth/session.ts`) makes this a single shared refresh.
+ */
+export function setUnauthorizedHandler(handler: UnauthorizedHandler | null): void {
+  unauthorizedHandler = handler
+}
+
+/** Requests that must never trigger a refresh-and-retry (that would loop or leak a retry). */
+const NO_RETRY_PATHS = new Set([
+  '/api/v1/auth/login',
+  '/api/v1/auth/refresh',
+  '/api/v1/auth/logout',
+])
 
 // --- request ---------------------------------------------------------------------------
 
@@ -140,9 +158,13 @@ interface RawOptions {
   signal?: AbortSignal
 }
 
-async function request(method: HttpMethod, path: string, options: RawOptions = {}) {
+async function send(
+  method: HttpMethod,
+  path: string,
+  options: RawOptions,
+  token: string | null,
+): Promise<Response> {
   const headers = new Headers({ Accept: 'application/json' })
-  const token = accessTokenProvider?.()
   if (token) headers.set('Authorization', `Bearer ${token}`)
 
   const init: RequestInit = {
@@ -156,9 +178,8 @@ async function request(method: HttpMethod, path: string, options: RawOptions = {
     init.body = JSON.stringify(options.body)
   }
 
-  let response: Response
   try {
-    response = await fetch(buildUrl(path, options.path, options.query), init)
+    return await fetch(buildUrl(path, options.path, options.query), init)
   } catch (error) {
     // Cancellation is not a failure; let TanStack Query see the AbortError.
     if (error instanceof DOMException && error.name === 'AbortError') throw error
@@ -167,6 +188,15 @@ async function request(method: HttpMethod, path: string, options: RawOptions = {
       code: CLIENT_ERROR_CODES.network,
       message: error instanceof Error ? error.message : 'Network request failed.',
     })
+  }
+}
+
+async function request(method: HttpMethod, path: string, options: RawOptions = {}) {
+  let response = await send(method, path, options, accessTokenProvider?.() ?? null)
+
+  if (response.status === 401 && unauthorizedHandler && !NO_RETRY_PATHS.has(path)) {
+    const freshToken = await unauthorizedHandler()
+    if (freshToken) response = await send(method, path, options, freshToken)
   }
   return parseResponse(response)
 }

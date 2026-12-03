@@ -28,3 +28,16 @@ export function formatMoney(amount: number, { symbol, lang }: FormatMoneyOptions
   }
   return `${formatNumber(amount, { lang })}\u00a0${symbol}`
 }
+
+/** A time of day such as "14:05" / "۱۴:۰۵" in the given time zone (default Kabul). */
+export function formatTime(
+  iso: string,
+  { lang, timeZone = 'Asia/Kabul' }: { lang: Language; timeZone?: string },
+): string {
+  return new Intl.DateTimeFormat(localeOf(lang), {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone,
+  }).format(new Date(iso))
+}

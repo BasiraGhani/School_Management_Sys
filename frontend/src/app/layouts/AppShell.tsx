@@ -4,10 +4,12 @@ import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet } from 'react-router'
 
+import { UserMenu } from '@/app/layouts/UserMenu'
 import { navItems } from '@/app/navigation'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { Button } from '@/components/ui/button'
 import { ServerStatus } from '@/features/system/components/ServerStatus'
+import { useCurrentUser } from '@/lib/auth/context'
 
 /**
  * Application shell: sidebar on the inline-start side, top bar (with language switcher),
@@ -22,6 +24,10 @@ export function AppShell() {
   const { t } = useTranslation()
   // The school name from settings replaces this title in P2-05.
   const appTitle = t('app.title')
+  const { permissions } = useCurrentUser()
+  const visibleItems = navItems.filter(
+    (item) => item.permission === undefined || permissions.includes(item.permission),
+  )
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const sidebarId = useId()
@@ -76,7 +82,7 @@ export function AppShell() {
 
         <nav aria-label={t('nav.main')} className="flex-1 overflow-y-auto p-2">
           <ul className="flex flex-col gap-1">
-            {navItems.map(({ to, labelKey, icon: Icon }) => {
+            {visibleItems.map(({ to, labelKey, icon: Icon }) => {
               const label = t(labelKey)
               return (
                 <li key={to}>
@@ -134,8 +140,9 @@ export function AppShell() {
             )}
           </Button>
           <span className="truncate font-semibold md:hidden">{appTitle}</span>
-          <div className="ms-auto">
+          <div className="ms-auto flex items-center gap-1">
             <LanguageSwitcher />
+            <UserMenu />
           </div>
         </header>
 

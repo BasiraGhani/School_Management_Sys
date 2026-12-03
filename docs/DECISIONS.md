@@ -158,3 +158,8 @@ Decision: `AuditLog` lives in `core/audit.py` beside `record()` (like `sequences
 Why: One record per real change keeps the log readable; recording unknown usernames shows password-guessing attempts.
 Revisit when: Reuse-detected token replays should be visible to admins (record them as a security event), or the log grows enough to need archiving (P9-03).
 
+## D-030 · Frontend session handling · 2026-12-03 · P1-06
+Decision: The access token lives in a module (`lib/auth/session.ts`), not in React state or browser storage; React learns about the session through a subscription. The API client retries a request once after a 401 using a single-flight refresh (`refreshSession()` shares one in-flight promise). A failed refresh (401) ends the session and every guarded route redirects to `/login`, remembering where the user was. A network failure during the initial refresh is treated as "signed out" (the sign-in page then reports the server as unreachable). The saved `preferred_language` is applied at sign-in and on reload only, so a language picked on this device is not overwritten every 15 minutes. Forms use Zod 4 with `@hookform/resolvers` (the adapter between React Hook Form and Zod, both in CLAUDE.md §3).
+Why: Keeps tokens away from scripts and storage (D-007) while surviving reloads; one refresh for a burst of 401s avoids racing rotations, which the server would treat as token replay (D-026).
+Revisit when: The app needs to work offline with a cached session, or tokens move to a cookie-only design.
+
