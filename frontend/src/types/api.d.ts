@@ -4,6 +4,149 @@
  */
 
 export interface paths {
+  '/api/v1/academic-years': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Years
+     * @description Newest first by default; sortable by name or start_date.
+     */
+    get: operations['list_years_api_v1_academic_years_get']
+    put?: never
+    /**
+     * Create Year
+     * @description The first year created becomes the current year.
+     */
+    post: operations['create_year_api_v1_academic_years_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/academic-years/{year_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Year */
+    get: operations['read_year_api_v1_academic_years__year_id__get']
+    put?: never
+    post?: never
+    /** Delete Year */
+    delete: operations['delete_year_api_v1_academic_years__year_id__delete']
+    options?: never
+    head?: never
+    /** Update Year */
+    patch: operations['update_year_api_v1_academic_years__year_id__patch']
+    trace?: never
+  }
+  '/api/v1/academic-years/{year_id}/close': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Close Year
+     * @description Admin only. A closed year and its terms can no longer be changed.
+     */
+    post: operations['close_year_api_v1_academic_years__year_id__close_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/academic-years/{year_id}/reopen': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Reopen Year
+     * @description Admin only.
+     */
+    post: operations['reopen_year_api_v1_academic_years__year_id__reopen_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/academic-years/{year_id}/set-current': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Set Current
+     * @description Make this the current year (the previous current year stays as it is).
+     */
+    post: operations['set_current_api_v1_academic_years__year_id__set_current_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/academic-years/{year_id}/terms': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Terms
+     * @description In term order.
+     */
+    get: operations['list_terms_api_v1_academic_years__year_id__terms_get']
+    put?: never
+    /** Create Term */
+    post: operations['create_term_api_v1_academic_years__year_id__terms_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/academic-years/{year_id}/terms/{term_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Term */
+    get: operations['read_term_api_v1_academic_years__year_id__terms__term_id__get']
+    put?: never
+    post?: never
+    /** Delete Term */
+    delete: operations['delete_term_api_v1_academic_years__year_id__terms__term_id__delete']
+    options?: never
+    head?: never
+    /** Update Term */
+    patch: operations['update_term_api_v1_academic_years__year_id__terms__term_id__patch']
+    trace?: never
+  }
   '/api/v1/audit-logs': {
     parameters: {
       query?: never
@@ -535,10 +678,32 @@ export interface components {
       /** Total */
       total: number
     }
+    /** Page[TermRead] */
+    Page_TermRead_: {
+      /** Items */
+      items: components['schemas']['TermRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
     /** Page[UserRead] */
     Page_UserRead_: {
       /** Items */
       items: components['schemas']['UserRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[YearRead] */
+    Page_YearRead_: {
+      /** Items */
+      items: components['schemas']['YearRead'][]
       /** Page */
       page: number
       /** Page Size */
@@ -747,6 +912,58 @@ export interface components {
        */
       temporary_password: string
     }
+    /** TermCreate */
+    TermCreate: {
+      /**
+       * End Date
+       * Format: date
+       */
+      end_date: string
+      /** Name */
+      name: string
+      /**
+       * Sort Order
+       * @description Default: after the last term.
+       */
+      sort_order?: number | null
+      /**
+       * Start Date
+       * Format: date
+       */
+      start_date: string
+    }
+    /** TermRead */
+    TermRead: {
+      /** Academic Year Id */
+      academic_year_id: number
+      /**
+       * End Date
+       * Format: date
+       */
+      end_date: string
+      /** Id */
+      id: number
+      /** Name */
+      name: string
+      /** Sort Order */
+      sort_order: number
+      /**
+       * Start Date
+       * Format: date
+       */
+      start_date: string
+    }
+    /** TermUpdate */
+    TermUpdate: {
+      /** End Date */
+      end_date?: string | null
+      /** Name */
+      name?: string | null
+      /** Sort Order */
+      sort_order?: number | null
+      /** Start Date */
+      start_date?: string | null
+    }
     /**
      * TokenRead
      * @description Returned by login, refresh and change-password. The refresh token is in a cookie.
@@ -851,6 +1068,72 @@ export interface components {
       /** Error Type */
       type: string
     }
+    /** YearCreate */
+    YearCreate: {
+      /**
+       * End Date
+       * Format: date
+       */
+      end_date: string
+      /**
+       * Name
+       * @example 1405
+       */
+      name: string
+      /**
+       * Start Date
+       * Format: date
+       */
+      start_date: string
+    }
+    /** YearRead */
+    YearRead: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /**
+       * End Date
+       * Format: date
+       */
+      end_date: string
+      /** Id */
+      id: number
+      /** Is Current */
+      is_current: boolean
+      /** Name */
+      name: string
+      /**
+       * Start Date
+       * Format: date
+       */
+      start_date: string
+      status: components['schemas']['YearStatus']
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string
+    }
+    /**
+     * YearStatus
+     * @enum {string}
+     */
+    YearStatus: 'planning' | 'active' | 'closed'
+    /**
+     * YearUpdate
+     * @description PATCH: omitted fields are unchanged. The status changes only through set-current,
+     *     close and reopen.
+     */
+    YearUpdate: {
+      /** End Date */
+      end_date?: string | null
+      /** Name */
+      name?: string | null
+      /** Start Date */
+      start_date?: string | null
+    }
   }
   responses: never
   parameters: never
@@ -860,6 +1143,430 @@ export interface components {
 }
 export type $defs = Record<string, never>
 export interface operations {
+  list_years_api_v1_academic_years_get: {
+    parameters: {
+      query?: {
+        status?: components['schemas']['YearStatus'] | null
+        is_current?: boolean | null
+        /** @description Field to sort by; prefix with '-' for descending. */
+        sort?: string | null
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_YearRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_year_api_v1_academic_years_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['YearCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['YearRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_year_api_v1_academic_years__year_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        year_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['YearRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  delete_year_api_v1_academic_years__year_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        year_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_year_api_v1_academic_years__year_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        year_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['YearUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['YearRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  close_year_api_v1_academic_years__year_id__close_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        year_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['YearRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  reopen_year_api_v1_academic_years__year_id__reopen_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        year_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['YearRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  set_current_api_v1_academic_years__year_id__set_current_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        year_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['YearRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_terms_api_v1_academic_years__year_id__terms_get: {
+    parameters: {
+      query?: {
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path: {
+        year_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_TermRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_term_api_v1_academic_years__year_id__terms_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        year_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TermCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TermRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_term_api_v1_academic_years__year_id__terms__term_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        year_id: number
+        term_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TermRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  delete_term_api_v1_academic_years__year_id__terms__term_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        year_id: number
+        term_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_term_api_v1_academic_years__year_id__terms__term_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        year_id: number
+        term_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TermUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TermRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   list_audit_logs_api_v1_audit_logs_get: {
     parameters: {
       query?: {

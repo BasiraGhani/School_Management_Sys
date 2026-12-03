@@ -7,8 +7,19 @@ When a task adds a `models.py`, import it here.
 from app.core.audit import AuditLog
 from app.core.db import Base
 from app.core.sequences import SequenceCounter
+from app.modules.academics.models import AcademicYear, Term
 from app.modules.auth.models import RefreshToken
 from app.modules.settings.models import Setting
 from app.modules.users.models import User, UserRole
 
-__all__ = ["AuditLog", "Base", "RefreshToken", "SequenceCounter", "Setting", "User", "UserRole"]
+__all__ = [
+    "AcademicYear",
+    "AuditLog",
+    "Base",
+    "RefreshToken",
+    "SequenceCounter",
+    "Setting",
+    "Term",
+    "User",
+    "UserRole",
+]

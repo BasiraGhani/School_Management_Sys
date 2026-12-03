@@ -81,6 +81,7 @@ start_date   date
 end_date     date
 is_current   bool      default false
 status       enum(planning, active, closed)
+UQ(is_current) WHERE is_current     partial index: at most one current year
 ```
 
 ### terms (P2-02)
