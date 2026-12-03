@@ -143,3 +143,8 @@ Decision: `refresh_tokens.revoked_reason` (rotated, logout, password_change, reu
 Why: Without the reason, an old device presenting a token revoked by a password change looked like theft and signed the user out of the new session too (found by test).
 Revisit when: P1-04 adds admin reset and deactivation: use reasons `password_reset` / `user_inactive`.
 
+## D-027 · Permissions: matrix checked against the document; require() in core · 2026-12-03 · P1-03
+Decision: The matrix test reads the table in ARCHITECTURE.md §4.2 rather than a copy in the test, so code and document cannot drift. `require()`/`require_any()` stay in `core/permissions.py` as documented; they import `CurrentUser` inside the function because `users/models.py` imports `Role` from that module (a top-level import would be circular). Permissions come from the database on every request, not from the token's `roles` claim (the claim is informational). 403 responses name the required permissions in `details`. `/auth/me` returns `permissions` as the `Permission` enum, so the frontend gets the full list of values in its generated types. The guard test walks routes with FastAPI's public `iter_route_contexts` (FastAPI 0.165 nests included routers inside `app.routes`).
+Why: A copied matrix in a test would only prove the code matches itself. Reading roles from the database makes a demotion or deactivation effective on the next request instead of after the 15-minute token lifetime.
+Revisit when: The permission table changes (edit the code and ARCHITECTURE.md §4.2 in the same pull request), or custom roles are introduced (D-005).
+

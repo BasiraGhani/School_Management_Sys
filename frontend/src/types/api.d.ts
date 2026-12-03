@@ -179,9 +179,9 @@ export interface components {
       must_change_password: boolean
       /**
        * Permissions
-       * @description Filled in from P1-03 (role-based permissions).
+       * @description Union of the permissions of all the user's roles (ARCHITECTURE.md §4.2).
        */
-      permissions?: string[]
+      permissions: components['schemas']['Permission'][]
       /** Phone */
       phone: string | null
       preferred_language: components['schemas']['Language'] | null
@@ -201,6 +201,46 @@ export interface components {
       phone?: string | null
       preferred_language?: components['schemas']['Language'] | null
     }
+    /**
+     * Permission
+     * @enum {string}
+     */
+    Permission:
+      | 'users:manage'
+      | 'audit:read'
+      | 'settings:manage'
+      | 'system:manage'
+      | 'academics:read'
+      | 'academics:manage'
+      | 'students:read'
+      | 'students:read_own'
+      | 'students:write'
+      | 'enrollment:manage'
+      | 'staff:read'
+      | 'staff:read_salary'
+      | 'staff:write'
+      | 'timetable:read'
+      | 'timetable:manage'
+      | 'attendance:read'
+      | 'attendance:mark'
+      | 'attendance:manage'
+      | 'staff_attendance:manage'
+      | 'exams:manage'
+      | 'marks:enter'
+      | 'marks:lock'
+      | 'results:read'
+      | 'results:compute'
+      | 'promotion:manage'
+      | 'fees:setup'
+      | 'invoices:read'
+      | 'invoices:manage'
+      | 'payments:collect'
+      | 'payments:void'
+      | 'expenses:manage'
+      | 'payroll:manage'
+      | 'finance_reports:read'
+      | 'reports:read'
+      | 'announcements:manage'
     /**
      * Role
      * @enum {string}

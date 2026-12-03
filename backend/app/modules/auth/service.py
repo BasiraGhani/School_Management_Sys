@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.core import clock
 from app.core.config import Settings
 from app.core.errors import NotAuthenticated, ValidationFailed
+from app.core.permissions import permissions_for
 from app.core.security import (
     create_access_token,
     hash_password,
@@ -236,7 +237,7 @@ def me_read(user: User) -> MeRead:
         must_change_password=user.must_change_password,
         last_login_at=user.last_login_at,
         roles=sorted(user.roles),
-        permissions=[],  # P1-03
+        permissions=sorted(permissions_for(user)),
     )
 
 

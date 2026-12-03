@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db, unit_of_work
-from app.core.permissions import Role
+from app.core.permissions import ROLE_PERMISSIONS, Role
 from app.main import create_app
 from app.modules.auth.models import RefreshToken
 from tests.auth.helpers import (
@@ -35,7 +35,8 @@ def test_login_returns_access_token_user_and_refresh_cookie(
     assert body["access_token"].count(".") == 2
     assert body["user"]["username"] == "zahra"
     assert body["user"]["roles"] == ["registrar", "teacher"]
-    assert body["user"]["permissions"] == []
+    expected = ROLE_PERMISSIONS[Role.REGISTRAR] | ROLE_PERMISSIONS[Role.TEACHER]
+    assert body["user"]["permissions"] == sorted(p.value for p in expected)
     assert "password_hash" not in str(body)
     assert refresh_token_of(response)
 

@@ -158,6 +158,8 @@ Permissions are strings checked with `Depends(require("students:write"))`. The r
 
 A user with several roles has the union of their permissions.
 
+In code: `Permission` and `ROLE_PERMISSIONS` in `core/permissions.py`; endpoints use `Depends(require(Permission.X, …))` (all needed) or `Depends(require_any(…))`. Both build on `CurrentUser`, so they also authenticate and apply the password-change gate. Missing permissions give 403 `forbidden` with `details.required`. Permissions are computed from the user's roles in the database on every request, not from the token's `roles` claim, so role changes apply immediately. `tests/core/test_permissions.py` parses the table above and checks every cell against the code: change both together.
+
 ### 4.3 Teacher scope
 
 "(own)" means row-level restriction, enforced in services through `core/scope.py`:
@@ -171,7 +173,7 @@ Scope violations return 403 `out_of_scope`. Every scoped endpoint has a test pro
 
 ### 4.4 Guard test
 
-A test walks `app.routes` and fails if any route outside an explicit allowlist (`/health`, `/auth/login`, `/auth/refresh`, `/settings/public`, `GET /settings/logo`) lacks an authentication dependency.
+A test walks `app.routes` and fails if any route outside an explicit allowlist (`/health`, `/auth/login`, `/auth/refresh`, `/settings/public`, `GET /settings/logo`) lacks an authentication dependency. It uses FastAPI's `iter_route_contexts`, which descends into included routers and reports each route's full path and effective dependencies (router-level ones included); the allowlist is per method. The interactive docs routes are skipped (they do not exist in production). See `tests/test_auth_guard.py`.
 
 ## 5. Database portability (SQLite now, PostgreSQL later)
 
