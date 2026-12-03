@@ -32,6 +32,7 @@ cd backend
 cp .env.example .env                        # optional in development; defaults work
 uv sync                                     # install dependencies
 uv run alembic upgrade head                 # create / update the database (SQLite by default)
+uv run python -m app.cli create-admin --username admin --full-name "…"   # first admin (prompts for a password)
 uv run uvicorn app.main:app --reload        # API on http://localhost:8000
 ```
 

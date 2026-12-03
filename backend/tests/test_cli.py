@@ -2,11 +2,18 @@ import json
 import os
 import subprocess
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from alembic import command
+from sqlalchemy import text
 
 from app import cli
+from app.core.config import get_settings
+from app.core.db import create_db_engine
+from app.core.security import verify_password
+from tests.conftest import make_alembic_config, sqlite_url
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
@@ -87,3 +94,124 @@ def test_uvicorn_entry_point_still_resolves() -> None:
 
     assert app.main.app is app.main.app  # built once, then reused
     assert "/api/v1/health" in app.main.app.openapi()["paths"]
+
+
+# --- create-admin ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def cli_database(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
+    """A migrated SQLite database that get_settings() points the CLI at."""
+    url = sqlite_url(tmp_path / "cli.db")
+    command.upgrade(make_alembic_config(url), "head")
+    monkeypatch.setenv("DATABASE_URL", url)
+    monkeypatch.delenv("ADMIN_PASSWORD", raising=False)
+    get_settings.cache_clear()
+    yield url
+    get_settings.cache_clear()
+
+
+def _users(url: str) -> list[tuple[str, str, bool, bool, str]]:
+    engine = create_db_engine(url)
+    try:
+        with engine.connect() as conn:
+            rows = conn.execute(
+                text(
+                    "SELECT u.username, u.full_name, u.is_active, u.must_change_password, r.role "
+                    "FROM users u JOIN user_roles r ON r.user_id = u.id ORDER BY u.id"
+                )
+            ).all()
+            return [(r[0], r[1], bool(r[2]), bool(r[3]), r[4]) for r in rows]
+    finally:
+        engine.dispose()
+
+
+def _hash_of(url: str, username: str) -> str:
+    engine = create_db_engine(url)
+    try:
+        with engine.connect() as conn:
+            stmt = text("SELECT password_hash FROM users WHERE username = :u")
+            return str(conn.execute(stmt, {"u": username}).scalar_one())
+    finally:
+        engine.dispose()
+
+
+ADMIN_ARGS = ["create-admin", "--username", "Principal", "--full-name", "Mohammad Rahimi"]
+
+
+def test_create_admin_from_environment_password(
+    cli_database: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("ADMIN_PASSWORD", "a-strong-admin-pass")
+
+    assert cli.main(ADMIN_ARGS) == 0
+
+    out = capsys.readouterr()
+    assert "Admin user 'principal' created." in out.out
+    assert "a-strong-admin-pass" not in out.out + out.err
+    assert _users(cli_database) == [("principal", "Mohammad Rahimi", True, False, "admin")]
+    assert verify_password("a-strong-admin-pass", _hash_of(cli_database, "principal"))
+
+
+def test_create_admin_prompts_for_the_password_twice(
+    cli_database: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    answers = iter(["prompted-pass-123", "prompted-pass-123"])
+    monkeypatch.setattr(cli.getpass, "getpass", lambda prompt="": next(answers))
+
+    assert cli.main(ADMIN_ARGS) == 0
+
+    assert verify_password("prompted-pass-123", _hash_of(cli_database, "principal"))
+
+
+def test_create_admin_refuses_mismatched_prompts(
+    cli_database: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    answers = iter(["prompted-pass-123", "prompted-pass-124"])
+    monkeypatch.setattr(cli.getpass, "getpass", lambda prompt="": next(answers))
+
+    assert cli.main(ADMIN_ARGS) == 1
+
+    assert "do not match" in capsys.readouterr().err
+    assert _users(cli_database) == []
+
+
+def test_create_admin_twice_exits_with_a_message_and_changes_nothing(
+    cli_database: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("ADMIN_PASSWORD", "a-strong-admin-pass")
+    assert cli.main(ADMIN_ARGS) == 0
+    before = (_users(cli_database), _hash_of(cli_database, "principal"))
+    capsys.readouterr()
+
+    monkeypatch.setenv("ADMIN_PASSWORD", "a-different-password")
+    assert cli.main(["create-admin", "--username", "PRINCIPAL", "--full-name", "Someone Else"]) == 1
+
+    err = capsys.readouterr().err
+    assert "already exists" in err and "nothing was changed" in err
+    assert (_users(cli_database), _hash_of(cli_database, "principal")) == before
+
+
+def test_create_admin_enforces_the_password_policy(
+    cli_database: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("ADMIN_PASSWORD", "short")
+
+    assert cli.main(ADMIN_ARGS) == 1
+
+    assert "at least 8 characters" in capsys.readouterr().err
+    assert _users(cli_database) == []
+
+
+def test_create_admin_explains_an_unmigrated_database(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", sqlite_url(tmp_path / "empty.db"))
+    monkeypatch.setenv("ADMIN_PASSWORD", "a-strong-admin-pass")
+    get_settings.cache_clear()
+    try:
+        assert cli.main(ADMIN_ARGS) == 1
+    finally:
+        get_settings.cache_clear()
+
+    assert "alembic upgrade head" in capsys.readouterr().err

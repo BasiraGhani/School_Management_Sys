@@ -18,7 +18,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | Phase | Done / Total |
 |---|---|
 | 0 Foundation | 7 / 7 |
-| 1 Authentication and users | 0 / 7 |
+| 1 Authentication and users | 1 / 7 |
 | 2 School setup | 0 / 6 |
 | 3 Students | 0 / 6 |
 | 4 Staff and timetable | 0 / 5 |
@@ -151,7 +151,7 @@ Update the count for your phase when you tick a task.
 # Phase 1 — Authentication and users
 
 ### P1-01 · User model, password hashing, admin bootstrap · M
-- [ ] Not started
+- [x] Done 2026-12-03
 - **Depends on:** P0-03
 - **Refs:** FR-AUTH-1, FR-USR-1; NFR-SEC-1; DATA_MODEL users, user_roles
 - **Scope**

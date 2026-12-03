@@ -37,6 +37,7 @@ backend/
       types.py           UTCDateTime, enum helpers
       errors.py          AppError hierarchy and handlers
       security.py        password hashing, JWT
+      languages.py       Language enum (en, fa, ps)
       permissions.py     Role, Permission, ROLE_PERMISSIONS, require()
       scope.py           teacher row-scope helpers
       pagination.py      Page[T], paginate()
@@ -185,7 +186,7 @@ A test walks `app.routes` and fails if any route outside an explicit allowlist (
   ```
 - Foreign keys always state `ondelete` (default `RESTRICT`; `CASCADE` only for pure child rows such as invoice lines). Foreign-key columns are indexed.
 - On SQLite connections: `PRAGMA foreign_keys=ON` and `journal_mode=WAL`, set in an engine event listener guarded by dialect. The same listener applies the SQLAlchemy recipe that takes transaction control away from pysqlite (`isolation_level=None` plus an explicit `BEGIN`), so SAVEPOINTs and transactional DDL work as they do on PostgreSQL.
-- Alembic: `render_as_batch=True` for SQLite, `compare_type=True`. Autogenerate, then read and fix the migration by hand. Merged migrations are never edited. Every migration has a working `downgrade`.
+- Alembic: `render_as_batch=True` for SQLite, `compare_type=True`. Autogenerate, then read and fix the migration by hand. Migrations never import application code: `alembic/env.py` renders `UTCDateTime` as `sa.DateTime(timezone=True)`. Boolean server defaults must be written as `sa.true()` / `sa.false()` (autogenerate on SQLite renders `text("1")`, which PostgreSQL rejects); check with `DATABASE_URL=postgresql://u:p@localhost/x uv run alembic upgrade head --sql`. Merged migrations are never edited. Every migration has a working `downgrade`.
 - Nothing may depend on SQLite behaviour: loose typing, `rowid`, lax foreign keys, `AUTOINCREMENT` gaps, or its date functions. Date arithmetic happens in Python.
 - Text search uses `ilike` on a normalised `search_text` column, not full-text extensions.
 - Human-facing running numbers come from the `sequences` table through `next_sequence(db, key)`, which reads and increments inside the request transaction (`with_for_update()` so PostgreSQL locks the row).
