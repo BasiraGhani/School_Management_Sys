@@ -223,8 +223,10 @@ A test walks `app.routes` and fails if any route outside an explicit allowlist (
 
 ```
 frontend/src/
-  app/            providers, router, layouts
-  components/ui/  shadcn/ui primitives
+  app/            providers, router (routes.tsx), layouts (AppShell), navigation config, app-level pages (NotFound)
+  assets/fonts/   bundled woff2 fonts + OFL licence
+  styles/         fonts.css (@font-face for "Sayeq Sans")
+  components/ui/  shadcn/ui primitives (style radix-nova, rtl: true in components.json)
   components/     shared: DataTable, FormField, DateField, ConfirmDialog, PageHeader, PrintLayout
   features/<feature>/
     api.ts        query and mutation hooks
@@ -235,13 +237,15 @@ frontend/src/
   types/api.d.ts  generated from OpenAPI — never edited by hand
 ```
 
+- shadcn/ui is set up with the Radix base and `rtl: true`, so components added with `npx shadcn add …` are generated with logical classes. Notifications use the `sonner` component (shadcn's `toast` is not offered for Radix). Class merging uses `cn` from the `cn` package, as the generated components do.
+- The app shell (`app/layouts/AppShell.tsx`) puts the sidebar on the inline-start side; from `md` up it is always shown and collapsible to icons, below `md` it opens as an overlay. Sidebar entries come from `app/navigation.ts`.
 - Server state lives in TanStack Query. Components never call `fetch`. Query keys are arrays starting with the feature name; mutations invalidate the affected keys.
 - API types come from `npm run gen:api` (openapi-typescript against the backend's exported schema). When a backend task changes the API, regenerate in the same pull request.
 - Forms use React Hook Form with Zod. Server field errors from the 422 envelope are mapped back onto fields.
 - Styling is Tailwind with shadcn/ui. Only logical utilities are allowed (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`). `npm run check:rtl` fails on physical ones (`ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`, `text-left`, `text-right`).
 - Direction-implying icons (chevrons, arrows) flip under RTL.
 - UI permission checks use `useCan("perm")`, fed from `/auth/me`.
-- Fonts are bundled in the repository. The font must cover Dari and Pashto, including ټ ډ ړ ږ ښ ڼ ګ ې ۍ (for example Noto Sans Arabic).
+- Fonts are bundled in the repository. The font must cover Dari and Pashto, including ټ ډ ړ ږ ښ ڼ ګ ې ۍ (for example Noto Sans Arabic). The family "Sayeq Sans" (`src/styles/fonts.css`) combines Noto Sans Arabic (Arabic script, Persian/Arabic digits, ؋, ZWNJ) and Noto Sans (Latin) by `unicode-range`. `npm run build` fails if built HTML or CSS references an external host.
 - Browser storage is used only for language choice and UI preferences, wrapped in try/catch. Tokens are never stored there.
 
 ## 8. Printing
