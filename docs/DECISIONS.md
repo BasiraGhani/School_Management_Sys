@@ -77,3 +77,13 @@ Revisit when: The backend is distributed in a way that does not install package 
 Decision: `app.*` loggers write JSON lines to stderr through a standard-library formatter (no logging dependency). A pure-ASGI middleware assigns `X-Request-ID` and logs one `request` event per request with method, path (without query string), status and duration.
 Why: Machine-readable logs with no extra package; omitting the query string keeps anything sensitive in a URL out of the logs (CLAUDE.md rule 26). Pure ASGI rather than `BaseHTTPMiddleware` so streaming responses and errors pass through unchanged.
 Revisit when: Logs need shipping to a central system with its own format.
+
+## D-014 · The unit of work ends before the response is sent · 2026-12-03 · P0-03
+Decision: Routers use `DbSession = Annotated[Session, Depends(get_db, scope="function")]`. Sessions are created with `expire_on_commit=False` and `autoflush=False`.
+Why: With FastAPI's default dependency scope, the code after `yield` (the commit) runs after the response has been sent, so a commit failure would reach the client as a success while nothing was saved (demonstrated by `test_failed_commit_is_reported_as_an_error_not_a_success`). Ending first means the session is closed before serialisation, so loaded attributes must survive the commit. `autoflush=False` keeps flushes explicit (services call `db.flush()` when they need ids, ARCHITECTURE.md §2).
+Revisit when: Responses need lazy loading after the handler returns (they should not; see CLAUDE.md rule 16).
+
+## D-015 · Engine and session factory per app instance · 2026-12-03 · P0-03
+Decision: `create_app(settings)` builds the engine and session factory and keeps them on `app.state`; there is no module-level `SessionLocal` bound at import. The engine is created with `hide_parameters=True`.
+Why: Settings are injected per app (D-012 tests create apps with their own settings), so the database must follow the same settings rather than whatever was read at import. Hiding parameters keeps values such as password hashes and tokens out of error messages and logs (CLAUDE.md rule 26).
+Revisit when: Code outside a request (CLI, scheduled backups) needs a session; it should build one from `Settings` with `create_db_engine` / `create_session_factory`, not add a global.
