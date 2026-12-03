@@ -37,7 +37,7 @@ from app.core.storage import Storage
 from app.modules.documents.models import DocumentKind, StudentDocument
 from app.modules.documents.schemas import DocumentRead
 from app.modules.students.models import Student
-from app.modules.students.service import delete_student, student_name
+from app.modules.students.service import delete_student, photo_url, student_name
 from app.modules.users.models import User
 
 PHOTO_MAX_SIDE = 600
@@ -67,14 +67,6 @@ def display_name(name: str | None, mime: str) -> str:
 
 
 # --- photo ------------------------------------------------------------------------------------
-
-
-def photo_url(student: Student) -> str | None:
-    """Versioned URL of the photo (the random file name changes with each upload)."""
-    if not student.photo_path:
-        return None
-    version = PurePosixPath(student.photo_path).stem[:12]
-    return f"{API_PREFIX}/students/{student.id}/photo?v={version}"
 
 
 def save_photo(db: Session, storage: Storage, *, actor: User, student: Student, data: bytes) -> str:

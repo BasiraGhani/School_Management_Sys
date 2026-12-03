@@ -2251,6 +2251,8 @@ export interface components {
       last_name: string | null
       /** Phone */
       phone: string | null
+      /** Photo Url */
+      photo_url?: string | null
       status: components['schemas']['StudentStatus']
     }
     /** StudentRead */
@@ -2293,6 +2295,8 @@ export interface components {
       notes: string | null
       /** Phone */
       phone: string | null
+      /** Photo Url */
+      photo_url: string | null
       /** Place Of Birth */
       place_of_birth: string | null
       /** Previous School */

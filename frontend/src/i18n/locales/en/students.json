@@ -1,0 +1,172 @@
+{
+  "title": "Students",
+  "descriptionYear": "Students enrolled in {{year}}. Search by name, father's name, admission number or phone.",
+  "descriptionAll": "All students. Search by name, father's name, admission number or phone.",
+  "search": "Name, admission number or phone",
+  "empty": "No students match.",
+  "retry": "Try again",
+  "choose": "Choose…",
+  "columns": {
+    "photo": "Photo",
+    "admissionNo": "Admission no.",
+    "name": "Name",
+    "fatherName": "Father's name",
+    "class": "Class",
+    "classValue": "{{grade}} {{section}}",
+    "roll": "roll {{roll}}",
+    "status": "Status"
+  },
+  "actions": {
+    "edit": "Edit",
+    "changeStatus": "Change status",
+    "admit": "Admit student"
+  },
+  "filters": {
+    "scope": "Which students",
+    "workingYear": "Enrolled in {{year}}",
+    "allStudents": "All students",
+    "grade": "Grade",
+    "allGrades": "All grades",
+    "section": "Section",
+    "allSections": "All sections",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "gender": "Gender",
+    "allGenders": "Boys and girls"
+  },
+  "status": {
+    "active": "Active",
+    "suspended": "Suspended",
+    "withdrawn": "Withdrawn",
+    "transferred_out": "Transferred out",
+    "graduated": "Graduated"
+  },
+  "gender": {
+    "male": "Boy",
+    "female": "Girl"
+  },
+  "sectionGender": {
+    "boys": "Boys",
+    "girls": "Girls",
+    "mixed": "Mixed"
+  },
+  "relation": {
+    "father": "Father",
+    "mother": "Mother",
+    "brother": "Brother",
+    "sister": "Sister",
+    "uncle": "Uncle",
+    "grandfather": "Grandfather",
+    "other": "Other"
+  },
+  "fields": {
+    "admission_no": "Admission number",
+    "first_name": "First name",
+    "last_name": "Last name",
+    "father_name": "Father's name",
+    "grandfather_name": "Grandfather's name",
+    "name_en": "Name in Latin letters",
+    "gender": "Gender",
+    "date_of_birth": "Date of birth",
+    "place_of_birth": "Place of birth",
+    "tazkira_no": "Tazkira number",
+    "phone": "Phone",
+    "province": "Province",
+    "district": "District",
+    "address": "Address",
+    "previous_school": "Previous school",
+    "admission_date": "Admission date",
+    "notes": "Notes"
+  },
+  "groups": {
+    "identity": "Student",
+    "contact": "Contact and address",
+    "school": "Admission"
+  },
+  "errors": {
+    "phone": "Enter a phone number of digits, spaces, +, - or brackets.",
+    "birthInFuture": "The date of birth cannot be in the future.",
+    "pickGuardian": "Choose one of the guardians found.",
+    "pickSection": "Choose a section, or untick \"Enroll now\".",
+    "enrollDateOutside": "The admission date is outside the academic year; today is used only inside it. Enroll from the year's dates.",
+    "statusUnchanged": "The student already has this status."
+  },
+  "admission": {
+    "title": "Admit a student",
+    "description": "Details, a guardian and a class, then check and admit.",
+    "steps": "Admission steps",
+    "step": {
+      "details": "Student details",
+      "guardian": "Guardian",
+      "enrollment": "Class",
+      "review": "Check and admit"
+    },
+    "alreadyAdmitted": "{{name}} has been admitted with number {{number}}. Only the class can still be changed here.",
+    "admissionNoHint": "Leave empty to use the next number.",
+    "back": "Back",
+    "next": "Next",
+    "submit": "Admit student",
+    "retryEnroll": "Enroll in class",
+    "finishWithoutEnrolling": "Finish without a class",
+    "fullTitle": "This section is full",
+    "fullBody": "It has {{enrolled}} students for {{capacity}} places. Enroll this student anyway?",
+    "enrollAnyway": "Enroll anyway",
+    "done": "{{name}} admitted with number {{number}}."
+  },
+  "guardian": {
+    "title": "Guardian",
+    "mode": {
+      "new": "New guardian",
+      "existing": "Already a guardian (sibling)",
+      "none": "Add later"
+    },
+    "name": "Guardian's full name",
+    "phone": "Guardian's phone",
+    "searchByPhone": "Find by phone",
+    "typeThree": "Type at least three digits of the phone.",
+    "searching": "Searching…",
+    "searchFailed": "The search did not work. Try again.",
+    "noneFound": "No guardian has this phone.",
+    "results": "Guardians found",
+    "guardianOf": "Guardian of {{names}}",
+    "relation": "Relation to the student",
+    "later": "Guardians can be added later from the student's record.",
+    "existingChosen": "Existing guardian"
+  },
+  "enrollment": {
+    "title": "Class in {{year}}",
+    "enrollNow": "Enroll now",
+    "yearClosed": "{{year}} is closed. Admit now and enroll later.",
+    "noYear": "There is no academic year yet. Admit now and enroll later.",
+    "grade": "Grade",
+    "section": "Section",
+    "loading": "Loading sections…",
+    "loadError": "The sections could not be loaded.",
+    "noSections": "This grade has no sections in the year.",
+    "noLimit": "{{enrolled}} students, no limit",
+    "full": "Full",
+    "free": "{{free}} of {{capacity}} places free",
+    "otherGender": "For students of the other gender.",
+    "notNow": "Not now"
+  },
+  "review": {
+    "change": "Change",
+    "automatic": "Next number"
+  },
+  "statusDialog": {
+    "title": "Change the status of {{name}}",
+    "current": "Now: {{status}}",
+    "newStatus": "New status",
+    "date": "Date",
+    "reason": "Reason",
+    "save": "Change status",
+    "done": "{{name}} is now {{status}}."
+  },
+  "edit": {
+    "title": "Edit {{name}}",
+    "description": "Admission number {{number}}.",
+    "admissionNoHint": "Must not be used by another student.",
+    "saved": "{{name}} saved.",
+    "save": "Save"
+  }
+}

@@ -12,7 +12,8 @@
     "grades": "Grades and shifts",
     "sections": "Sections",
     "subjects": "Subjects",
-    "curriculum": "Curriculum"
+    "curriculum": "Curriculum",
+    "students": "Students"
   },
   "shell": {
     "openNavigation": "Open menu",
@@ -77,5 +78,11 @@
     "invalidChoice": "Choose one of the options.",
     "invalid": "This value is not valid.",
     "duplicate": "This is already in use."
+  },
+  "leave": {
+    "title": "Leave without saving?",
+    "body": "What you have entered on this page will be lost.",
+    "stay": "Stay",
+    "leave": "Leave"
   }
 }

@@ -1,6 +1,7 @@
 import {
   BookOpen,
   CalendarRange,
+  GraduationCap,
   Layers,
   LayoutGrid,
   ListOrdered,
@@ -28,6 +29,7 @@ export interface NavItem {
 /** Sidebar entries, filtered by the signed-in user's permissions. */
 export const navItems: readonly NavItem[] = [
   { to: '/', labelKey: 'nav.dashboard', icon: LayoutDashboard },
+  { to: '/students', labelKey: 'nav.students', icon: GraduationCap, permission: 'students:read' },
   {
     to: '/academic-years',
     labelKey: 'nav.academicYears',

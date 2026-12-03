@@ -1,0 +1,172 @@
+{
+  "title": "شاگردان",
+  "descriptionYear": "شاگردان شامل در {{year}}. با نام، نام پدر، شمارهٔ شمولیت یا شمارهٔ تماس جستجو کنید.",
+  "descriptionAll": "همهٔ شاگردان. با نام، نام پدر، شمارهٔ شمولیت یا شمارهٔ تماس جستجو کنید.",
+  "search": "نام، شمارهٔ شمولیت یا تماس",
+  "empty": "هیچ شاگردی پیدا نشد.",
+  "retry": "دوباره کوشش کنید",
+  "choose": "انتخاب کنید…",
+  "columns": {
+    "photo": "عکس",
+    "admissionNo": "شمارهٔ شمولیت",
+    "name": "نام",
+    "fatherName": "نام پدر",
+    "class": "صنف",
+    "classValue": "{{grade}} {{section}}",
+    "roll": "نمبر {{roll}}",
+    "status": "وضعیت"
+  },
+  "actions": {
+    "edit": "ویرایش",
+    "changeStatus": "تغییر وضعیت",
+    "admit": "شمولیت شاگرد"
+  },
+  "filters": {
+    "scope": "کدام شاگردان",
+    "workingYear": "شامل در {{year}}",
+    "allStudents": "همهٔ شاگردان",
+    "grade": "صنف",
+    "allGrades": "همهٔ صنف‌ها",
+    "section": "شعبه",
+    "allSections": "همهٔ شعبه‌ها",
+    "status": "وضعیت",
+    "allStatuses": "همهٔ وضعیت‌ها",
+    "gender": "جنسیت",
+    "allGenders": "پسران و دختران"
+  },
+  "status": {
+    "active": "فعال",
+    "suspended": "معطل",
+    "withdrawn": "منفک",
+    "transferred_out": "تبدیل‌شده",
+    "graduated": "فارغ"
+  },
+  "gender": {
+    "male": "پسر",
+    "female": "دختر"
+  },
+  "sectionGender": {
+    "boys": "پسران",
+    "girls": "دختران",
+    "mixed": "مختلط"
+  },
+  "relation": {
+    "father": "پدر",
+    "mother": "مادر",
+    "brother": "برادر",
+    "sister": "خواهر",
+    "uncle": "کاکا/ماما",
+    "grandfather": "پدرکلان",
+    "other": "دیگر"
+  },
+  "fields": {
+    "admission_no": "شمارهٔ شمولیت",
+    "first_name": "نام",
+    "last_name": "تخلص",
+    "father_name": "نام پدر",
+    "grandfather_name": "نام پدرکلان",
+    "name_en": "نام به حروف لاتین",
+    "gender": "جنسیت",
+    "date_of_birth": "تاریخ تولد",
+    "place_of_birth": "محل تولد",
+    "tazkira_no": "شمارهٔ تذکره",
+    "phone": "شمارهٔ تماس",
+    "province": "ولایت",
+    "district": "ولسوالی",
+    "address": "آدرس",
+    "previous_school": "مکتب قبلی",
+    "admission_date": "تاریخ شمولیت",
+    "notes": "یادداشت‌ها"
+  },
+  "groups": {
+    "identity": "شاگرد",
+    "contact": "تماس و آدرس",
+    "school": "شمولیت"
+  },
+  "errors": {
+    "phone": "شمارهٔ تماس را با اعداد، فاصله، +، - یا قوس وارد کنید.",
+    "birthInFuture": "تاریخ تولد نمی‌تواند در آینده باشد.",
+    "pickGuardian": "یکی از سرپرستان پیدا شده را انتخاب کنید.",
+    "pickSection": "یک شعبه انتخاب کنید یا «همین حالا شامل شود» را بردارید.",
+    "enrollDateOutside": "تاریخ شمولیت بیرون از سال تعلیمی است. با تاریخی در داخل سال شامل کنید.",
+    "statusUnchanged": "شاگرد همین حالا همین وضعیت را دارد."
+  },
+  "admission": {
+    "title": "شمولیت شاگرد",
+    "description": "مشخصات، سرپرست و صنف؛ سپس بررسی و شمولیت.",
+    "steps": "مراحل شمولیت",
+    "step": {
+      "details": "مشخصات شاگرد",
+      "guardian": "سرپرست",
+      "enrollment": "صنف",
+      "review": "بررسی و شمولیت"
+    },
+    "alreadyAdmitted": "{{name}} با شمارهٔ {{number}} شامل شد. اینجا تنها صنف را می‌توان تغییر داد.",
+    "admissionNoHint": "خالی بگذارید تا شمارهٔ بعدی داده شود.",
+    "back": "قبلی",
+    "next": "بعدی",
+    "submit": "شمولیت شاگرد",
+    "retryEnroll": "شامل کردن در صنف",
+    "finishWithoutEnrolling": "پایان بدون صنف",
+    "fullTitle": "این شعبه پر است",
+    "fullBody": "این شعبه {{enrolled}} شاگرد برای {{capacity}} جای دارد. با این هم این شاگرد شامل شود؟",
+    "enrollAnyway": "با این هم شامل شود",
+    "done": "{{name}} با شمارهٔ {{number}} شامل شد."
+  },
+  "guardian": {
+    "title": "سرپرست",
+    "mode": {
+      "new": "سرپرست جدید",
+      "existing": "سرپرست موجود (برادر یا خواهر)",
+      "none": "بعداً اضافه شود"
+    },
+    "name": "نام کامل سرپرست",
+    "phone": "شمارهٔ تماس سرپرست",
+    "searchByPhone": "جستجو با شمارهٔ تماس",
+    "typeThree": "دست کم سه رقم از شمارهٔ تماس را بنویسید.",
+    "searching": "در حال جستجو…",
+    "searchFailed": "جستجو انجام نشد. دوباره کوشش کنید.",
+    "noneFound": "هیچ سرپرستی این شمارهٔ تماس را ندارد.",
+    "results": "سرپرستان پیدا شده",
+    "guardianOf": "سرپرست {{names}}",
+    "relation": "رابطه با شاگرد",
+    "later": "سرپرستان را می‌توان بعداً از ریکارد شاگرد اضافه کرد.",
+    "existingChosen": "سرپرست موجود"
+  },
+  "enrollment": {
+    "title": "صنف در {{year}}",
+    "enrollNow": "همین حالا شامل شود",
+    "yearClosed": "{{year}} بسته است. حالا شامل کنید و بعداً در صنف بگذارید.",
+    "noYear": "هنوز سال تعلیمی وجود ندارد. حالا شامل کنید و بعداً در صنف بگذارید.",
+    "grade": "صنف",
+    "section": "شعبه",
+    "loading": "در حال بارگیری شعبه‌ها…",
+    "loadError": "شعبه‌ها بارگیری نشد.",
+    "noSections": "این صنف در این سال شعبه ندارد.",
+    "noLimit": "{{enrolled}} شاگرد، بدون حد",
+    "full": "پر",
+    "free": "{{free}} جای خالی از {{capacity}}",
+    "otherGender": "برای شاگردان جنس دیگر.",
+    "notNow": "حالا نه"
+  },
+  "review": {
+    "change": "تغییر",
+    "automatic": "شمارهٔ بعدی"
+  },
+  "statusDialog": {
+    "title": "تغییر وضعیت {{name}}",
+    "current": "حالا: {{status}}",
+    "newStatus": "وضعیت جدید",
+    "date": "تاریخ",
+    "reason": "دلیل",
+    "save": "تغییر وضعیت",
+    "done": "وضعیت {{name}} اکنون {{status}} است."
+  },
+  "edit": {
+    "title": "ویرایش {{name}}",
+    "description": "شمارهٔ شمولیت {{number}}.",
+    "admissionNoHint": "نباید از شاگرد دیگری باشد.",
+    "saved": "{{name}} ذخیره شد.",
+    "save": "ذخیره"
+  }
+}

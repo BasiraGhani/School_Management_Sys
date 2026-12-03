@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { api, buildUrl, parseResponse, setAccessTokenProvider } from '@/lib/api/client'
+import { api, buildUrl, getBlob, parseResponse, setAccessTokenProvider } from '@/lib/api/client'
 import { ApiError } from '@/lib/api/errors'
 import { HEALTH, envelope, jsonResponse, textResponse } from '@/test/http'
 
@@ -59,6 +59,23 @@ describe('api requests', () => {
     const init = fetchMock.mock.calls[0]?.[1] as RequestInit
     expect(init.body).toBe(body)
     expect(new Headers(init.headers).has('Content-Type')).toBe(false)
+  })
+
+  it('downloads a file as a blob with the token, and reports errors like JSON requests', async () => {
+    const fetchMock = stubFetch(async (input) =>
+      String(input).includes('missing')
+        ? jsonResponse(envelope('not_found', 'No photo.'), 404)
+        : new Response(new Uint8Array([1, 2, 3]), { headers: { 'Content-Type': 'image/jpeg' } }),
+    )
+    setAccessTokenProvider(() => 'token-123')
+
+    const blob = await getBlob('/api/v1/students/1/photo?v=abc')
+
+    expect(blob.size).toBe(3)
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('/api/v1/students/1/photo?v=abc')
+    expect(new Headers(init.headers).get('Authorization')).toBe('Bearer token-123')
+    expect((await caught(getBlob('/api/v1/students/2/photo-missing'))).code).toBe('not_found')
   })
 
   it('passes the abort signal and rethrows cancellation unchanged', async () => {

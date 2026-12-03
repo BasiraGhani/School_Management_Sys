@@ -1,0 +1,172 @@
+{
+  "title": "زده کوونکي",
+  "descriptionYear": "په {{year}} کې شامل زده کوونکي. د نوم، د پلار نوم، د شمولیت شمېرې یا د اړیکې شمېرې له مخې ولټوئ.",
+  "descriptionAll": "ټول زده کوونکي. د نوم، د پلار نوم، د شمولیت شمېرې یا د اړیکې شمېرې له مخې ولټوئ.",
+  "search": "نوم، د شمولیت یا اړیکې شمېره",
+  "empty": "هېڅ زده کوونکی ونه موندل شو.",
+  "retry": "بیا هڅه وکړئ",
+  "choose": "وټاکئ…",
+  "columns": {
+    "photo": "انځور",
+    "admissionNo": "د شمولیت شمېره",
+    "name": "نوم",
+    "fatherName": "د پلار نوم",
+    "class": "ټولګی",
+    "classValue": "{{grade}} {{section}}",
+    "roll": "نمبر {{roll}}",
+    "status": "حالت"
+  },
+  "actions": {
+    "edit": "سمول",
+    "changeStatus": "حالت بدلول",
+    "admit": "زده کوونکی شاملول"
+  },
+  "filters": {
+    "scope": "کوم زده کوونکي",
+    "workingYear": "په {{year}} کې شامل",
+    "allStudents": "ټول زده کوونکي",
+    "grade": "ټولګی",
+    "allGrades": "ټول ټولګي",
+    "section": "څانګه",
+    "allSections": "ټولې څانګې",
+    "status": "حالت",
+    "allStatuses": "ټول حالتونه",
+    "gender": "جنسیت",
+    "allGenders": "هلکان او نجونې"
+  },
+  "status": {
+    "active": "فعال",
+    "suspended": "ځنډول شوی",
+    "withdrawn": "منفک",
+    "transferred_out": "تبدیل شوی",
+    "graduated": "فارغ"
+  },
+  "gender": {
+    "male": "هلک",
+    "female": "نجلۍ"
+  },
+  "sectionGender": {
+    "boys": "هلکان",
+    "girls": "نجونې",
+    "mixed": "ګډ"
+  },
+  "relation": {
+    "father": "پلار",
+    "mother": "مور",
+    "brother": "ورور",
+    "sister": "خور",
+    "uncle": "تره/ماما",
+    "grandfather": "نیکه",
+    "other": "بل"
+  },
+  "fields": {
+    "admission_no": "د شمولیت شمېره",
+    "first_name": "نوم",
+    "last_name": "تخلص",
+    "father_name": "د پلار نوم",
+    "grandfather_name": "د نیکه نوم",
+    "name_en": "نوم په لاتینو تورو",
+    "gender": "جنسیت",
+    "date_of_birth": "د زیږون نېټه",
+    "place_of_birth": "د زیږون ځای",
+    "tazkira_no": "د تذکرې شمېره",
+    "phone": "د اړیکې شمېره",
+    "province": "ولایت",
+    "district": "ولسوالي",
+    "address": "پته",
+    "previous_school": "پخوانی ښوونځی",
+    "admission_date": "د شمولیت نېټه",
+    "notes": "یادښتونه"
+  },
+  "groups": {
+    "identity": "زده کوونکی",
+    "contact": "اړیکه او پته",
+    "school": "شمولیت"
+  },
+  "errors": {
+    "phone": "د اړیکې شمېره په عددونو، تشو، +، - یا قوسونو ولیکئ.",
+    "birthInFuture": "د زیږون نېټه په راتلونکي کې نه شي کېدای.",
+    "pickGuardian": "له موندل شویو سرپرستانو یو وټاکئ.",
+    "pickSection": "یوه څانګه وټاکئ یا «همدا اوس شامل شي» لرې کړئ.",
+    "enrollDateOutside": "د شمولیت نېټه له تعلیمي کال بهر ده. د کال دننه نېټې سره یې شامل کړئ.",
+    "statusUnchanged": "زده کوونکی دا حالت لا له وړاندې لري."
+  },
+  "admission": {
+    "title": "د زده کوونکي شمولیت",
+    "description": "معلومات، سرپرست او ټولګی؛ بیا کتنه او شمولیت.",
+    "steps": "د شمولیت پړاوونه",
+    "step": {
+      "details": "د زده کوونکي معلومات",
+      "guardian": "سرپرست",
+      "enrollment": "ټولګی",
+      "review": "کتنه او شمولیت"
+    },
+    "alreadyAdmitted": "{{name}} د {{number}} شمېرې سره شامل شو. دلته یوازې ټولګی بدلېدای شي.",
+    "admissionNoHint": "تش یې پرېږدئ چې بله شمېره ورکړل شي.",
+    "back": "شاته",
+    "next": "مخته",
+    "submit": "زده کوونکی شامل کړئ",
+    "retryEnroll": "په ټولګي کې شامل کړئ",
+    "finishWithoutEnrolling": "پرته له ټولګي پای",
+    "fullTitle": "دا څانګه ډکه ده",
+    "fullBody": "دا څانګه د {{capacity}} ځایونو لپاره {{enrolled}} زده کوونکي لري. بیا هم دا زده کوونکی شامل شي؟",
+    "enrollAnyway": "بیا هم شامل کړئ",
+    "done": "{{name}} د {{number}} شمېرې سره شامل شو."
+  },
+  "guardian": {
+    "title": "سرپرست",
+    "mode": {
+      "new": "نوی سرپرست",
+      "existing": "موجود سرپرست (ورور یا خور)",
+      "none": "وروسته یې زیات کړئ"
+    },
+    "name": "د سرپرست بشپړ نوم",
+    "phone": "د سرپرست د اړیکې شمېره",
+    "searchByPhone": "د اړیکې شمېرې له مخې لټون",
+    "typeThree": "لږ تر لږه د اړیکې شمېرې درې عددونه ولیکئ.",
+    "searching": "د لټون په حال کې…",
+    "searchFailed": "لټون ونه شو. بیا هڅه وکړئ.",
+    "noneFound": "هېڅ سرپرست دا شمېره نه لري.",
+    "results": "موندل شوي سرپرستان",
+    "guardianOf": "د {{names}} سرپرست",
+    "relation": "له زده کوونکي سره اړیکه",
+    "later": "سرپرستان وروسته د زده کوونکي له ریکارډ څخه زیاتېدای شي.",
+    "existingChosen": "موجود سرپرست"
+  },
+  "enrollment": {
+    "title": "په {{year}} کې ټولګی",
+    "enrollNow": "همدا اوس شامل شي",
+    "yearClosed": "{{year}} تړل شوی دی. اوس یې شامل کړئ او وروسته په ټولګي کې کېږدئ.",
+    "noYear": "تر اوسه تعلیمي کال نشته. اوس یې شامل کړئ او وروسته په ټولګي کې کېږدئ.",
+    "grade": "ټولګی",
+    "section": "څانګه",
+    "loading": "څانګې بارېږي…",
+    "loadError": "څانګې بار نه شوې.",
+    "noSections": "دا ټولګی په دې کال کې څانګې نه لري.",
+    "noLimit": "{{enrolled}} زده کوونکي، بې حده",
+    "full": "ډکه",
+    "free": "له {{capacity}} څخه {{free}} ځایونه خالي",
+    "otherGender": "د بل جنس زده کوونکو لپاره.",
+    "notNow": "اوس نه"
+  },
+  "review": {
+    "change": "بدلول",
+    "automatic": "بله شمېره"
+  },
+  "statusDialog": {
+    "title": "د {{name}} حالت بدلول",
+    "current": "اوس: {{status}}",
+    "newStatus": "نوی حالت",
+    "date": "نېټه",
+    "reason": "دلیل",
+    "save": "حالت بدل کړئ",
+    "done": "د {{name}} حالت اوس {{status}} دی."
+  },
+  "edit": {
+    "title": "{{name}} سمول",
+    "description": "د شمولیت شمېره {{number}}.",
+    "admissionNoHint": "باید د بل زده کوونکي نه وي.",
+    "saved": "{{name}} خوندي شو.",
+    "save": "خوندي کړئ"
+  }
+}

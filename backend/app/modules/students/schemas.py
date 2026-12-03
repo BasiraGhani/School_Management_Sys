@@ -250,6 +250,7 @@ class StudentListItem(BaseModel):
     phone: str | None
     status: StudentStatus
     current_enrollment: EnrollmentSummary | None = None
+    photo_url: str | None = None
 
 
 class StudentRead(BaseModel):
@@ -276,5 +277,6 @@ class StudentRead(BaseModel):
     notes: str | None
     guardians: list[StudentGuardianRead]
     current_enrollment: EnrollmentSummary | None
+    photo_url: str | None
     created_at: datetime
     updated_at: datetime

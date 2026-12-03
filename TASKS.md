@@ -20,7 +20,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 0 Foundation | 7 / 7 |
 | 1 Authentication and users | 7 / 7 |
 | 2 School setup | 6 / 6 |
-| 3 Students | 3 / 6 |
+| 3 Students | 4 / 6 |
 | 4 Staff and timetable | 0 / 5 |
 | 5 Attendance | 0 / 5 |
 | 6 Exams and results | 0 / 7 |
@@ -382,7 +382,7 @@ Update the count for your phase when you tick a task.
   - Replacing a photo or deleting a document removes the old file from storage.
 
 ### P3-04 · Frontend: student list and admission form · L
-- [ ] Not started
+- [x] Done 2026-12-03
 - **Depends on:** P3-02, P2-06
 - **Refs:** FR-STU-1…4, FR-ENR-1, FR-ENR-2
 - **Scope**

@@ -203,14 +203,35 @@ async function send(
   }
 }
 
-async function request(method: HttpMethod, path: string, options: RawOptions = {}) {
+/** Send with the access token; after a 401, refresh once and retry. */
+async function sendAuthorized(method: HttpMethod, path: string, options: RawOptions) {
   let response = await send(method, path, options, accessTokenProvider?.() ?? null)
 
   if (response.status === 401 && unauthorizedHandler && !NO_RETRY_PATHS.has(path)) {
     const freshToken = await unauthorizedHandler()
     if (freshToken) response = await send(method, path, options, freshToken)
   }
-  return parseResponse(response)
+  return response
+}
+
+async function request(method: HttpMethod, path: string, options: RawOptions = {}) {
+  return parseResponse(await sendAuthorized(method, path, options))
+}
+
+/**
+ * GET a file the server returns as bytes (a photo, a document) with the user's token, which
+ * a plain `<img src>` cannot send. `url` is a path the server handed out, such as a
+ * `photo_url`, possibly with a query string. Errors are thrown as for JSON requests.
+ */
+export async function getBlob(
+  url: string,
+  { signal }: { signal?: AbortSignal } = {},
+): Promise<Blob> {
+  const response = await sendAuthorized('get', url, { signal })
+  if (!response.ok) {
+    await parseResponse(response) // throws the ApiError
+  }
+  return response.blob()
 }
 
 function method<M extends HttpMethod>(name: M) {

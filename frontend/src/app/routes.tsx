@@ -12,6 +12,9 @@ import { GradesAndShiftsPage } from '@/features/classes/pages/GradesAndShiftsPag
 import { SectionsPage } from '@/features/classes/pages/SectionsPage'
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
 import { SettingsPage } from '@/features/settings/pages/SettingsPage'
+import { AdmissionPage } from '@/features/students/pages/AdmissionPage'
+import { EditStudentPage } from '@/features/students/pages/EditStudentPage'
+import { StudentsPage } from '@/features/students/pages/StudentsPage'
 import { CurriculumPage } from '@/features/subjects/pages/CurriculumPage'
 import { SubjectsPage } from '@/features/subjects/pages/SubjectsPage'
 import { UsersPage } from '@/features/users/pages/UsersPage'
@@ -48,6 +51,30 @@ export const routes: RouteObject[] = [
         element: (
           <RequirePermission permission="audit:read">
             <AuditLogPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'students',
+        element: (
+          <RequirePermission permission="students:read">
+            <StudentsPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'students/new',
+        element: (
+          <RequirePermission permission="students:write">
+            <AdmissionPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'students/:studentId/edit',
+        element: (
+          <RequirePermission permission="students:write">
+            <EditStudentPage />
           </RequirePermission>
         ),
       },

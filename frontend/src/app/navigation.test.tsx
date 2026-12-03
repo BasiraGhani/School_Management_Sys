@@ -45,6 +45,7 @@ describe('Users and Audit log in the sidebar and routes', () => {
     expect(screen.getByRole('heading', { name: 'No access' })).toBeInTheDocument()
     expect(sidebarLinks()).toEqual([
       'Dashboard',
+      'Students',
       'Academic years',
       'Grades and shifts',
       'Sections',

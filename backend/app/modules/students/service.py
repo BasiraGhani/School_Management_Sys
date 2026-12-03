@@ -11,6 +11,7 @@ Rules:
 - status changes carry a date and a reason and are audited.
 """
 
+from pathlib import PurePosixPath
 from typing import Any
 
 from sqlalchemy import Select, exists, or_, select, update
@@ -18,6 +19,7 @@ from sqlalchemy.orm import QueryableAttribute, Session, selectinload
 
 from app.core import audit
 from app.core.audit import AuditAction
+from app.core.config import API_PREFIX
 from app.core.db import delete_or_conflict
 from app.core.errors import Conflict, NotFound, ValidationFailed
 from app.core.pagination import Page, PageParams, paginate, sort_order
@@ -79,6 +81,14 @@ SORTABLE: dict[str, QueryableAttribute[Any]] = {
     "admission_no": Student.admission_no,
 }
 SEARCH_TEXT_LENGTH = 600
+
+
+def photo_url(student: Student) -> str | None:
+    """Versioned URL of the photo (the random file name changes with each upload)."""
+    if not student.photo_path:
+        return None
+    version = PurePosixPath(student.photo_path).stem[:12]
+    return f"{API_PREFIX}/students/{student.id}/photo?v={version}"
 
 
 def student_name(student: Student) -> str:
@@ -169,6 +179,7 @@ def student_read(db: Session, student: Student) -> StudentRead:
         id=student.id,
         guardians=[guardian_read(link) for link in student.guardian_links],
         current_enrollment=current_enrollments(db, [student.id]).get(student.id),
+        photo_url=photo_url(student),
         created_at=student.created_at,
         updated_at=student.updated_at,
     )
@@ -211,7 +222,7 @@ def list_students(
     current = current_enrollments(db, [student.id for student in page.items])
     return page.map(
         lambda student: StudentListItem.model_validate(student).model_copy(
-            update={"current_enrollment": current.get(student.id)}
+            update={"current_enrollment": current.get(student.id), "photo_url": photo_url(student)}
         )
     )
 

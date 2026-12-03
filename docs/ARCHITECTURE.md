@@ -240,7 +240,7 @@ frontend/src/
   assets/fonts/   bundled woff2 fonts + OFL licence
   styles/         fonts.css (@font-face for "Sayeq Sans")
   components/ui/  shadcn/ui primitives (style radix-nova, rtl: true in components.json)
-  components/     shared: DataTable (+ useTableState), FormField, DateField, NumberInput, LanguageSwitcher, ConfirmDialog, PageHeader, SchoolBrand, PrintLayout
+  components/     shared: DataTable (+ useTableState), FormField, DateField, NumberInput, LanguageSwitcher, ConfirmDialog, LeaveGuard, PageHeader, SchoolBrand, PrintLayout
   features/<feature>/
     api.ts        query and mutation hooks
     schemas.ts    zod form schemas
@@ -262,6 +262,8 @@ frontend/src/
 - Direction-implying icons (chevrons, arrows) flip under RTL (`rtl:-scale-x-100`).
 - Dates: `<DateField>` (day / month / year selects in the configured calendar, value an ISO Gregorian string or `null` while incomplete or impossible) and `formatDate(iso, { calendar, lang })` from `src/lib/calendar`. Numbers: `<NumberInput>` (whole numbers, Latin/Persian/Arabic digits, parser in `src/lib/number.ts`), `formatNumber` and `formatMoney` from `src/lib/format.ts`. Both inputs are controlled (`value`, `onChange`) and plug into React Hook Form through `<Controller>`.
 - School settings: `SettingsProvider` (`src/app/providers`) reads `GET /settings/public` before sign-in and `GET /settings` after, and exposes them through `useSchoolSettings()` (`src/lib/settings/context.ts`). Components format through `useFormat()` (`src/lib/settings/useFormat.ts`: `date`, `dateTime`, `number`, `money`, `today`), which binds the UI language and the school's calendar, time zone and currency; `<DateField>` takes the school's calendar unless given one. Saving settings updates the cached query, so every date and field follows without a reload. The school's default language applies on a device where no language has been chosen yet. `<SchoolBrand>` shows the logo and name (the app title while no name is set).
+- Files behind authentication (student photos, documents) are fetched with `getBlob(url)` from `src/lib/api/client.ts`, which sends the access token like any request; a plain `<img src>` cannot. Photos are shown from a `data:` URL (`usePhotoUrl`), cached per versioned URL.
+- Forms with unsaved work use `<LeaveGuard when={dirty}>`: it asks before navigating away inside the app (React Router `useBlocker`) and before closing the tab. Navigate after a successful save from an effect, once the guard has let go.
 - Working year (FR-ACA-8): `useWorkingYear()` (`src/features/academics/workingYear.ts`) gives the year that year-scoped screens show and `setWorkingYear(id)`. It defaults to the current year; a choice is remembered on the device (`sayeq.workingYear`) and ignored once that year no longer exists. The selector sits in the top bar.
 - UI permission checks use `useCan("perm")`, fed from `/auth/me`.
 - Session (`src/lib/auth/session.ts`): the access token is kept in module memory only. On load, `AuthProvider` calls `/auth/refresh` (the httpOnly cookie restores the session after a reload). On a 401 the API client asks the session for a new token once and retries the request; the refresh is single-flight, so simultaneous 401s share one `/auth/refresh`. Login, refresh and logout are never retried.

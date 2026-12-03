@@ -393,3 +393,25 @@ def test_a_missing_file_is_404_not_500(
         == 404
     )
     assert client.get(doc["download_url"], headers=headers[Role.ADMIN]).status_code == 404
+
+
+def test_student_responses_carry_the_photo_url(
+    client: TestClient, headers: H, student: dict[str, Any]
+) -> None:
+    assert (
+        client.get(f"{STUDENTS}/{student['id']}", headers=headers[Role.REGISTRAR]).json()[
+            "photo_url"
+        ]
+        is None
+    )
+
+    url = upload_photo(client, headers[Role.REGISTRAR], student, image("PNG")).json()["photo_url"]
+
+    assert (
+        client.get(f"{STUDENTS}/{student['id']}", headers=headers[Role.REGISTRAR]).json()[
+            "photo_url"
+        ]
+        == url
+    )
+    listed = client.get(STUDENTS, headers=headers[Role.REGISTRAR]).json()["items"]
+    assert [s["photo_url"] for s in listed] == [url]

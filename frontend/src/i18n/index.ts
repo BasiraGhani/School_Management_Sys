@@ -25,6 +25,7 @@ import enCommon from '@/i18n/locales/en/common.json'
 import enDashboard from '@/i18n/locales/en/dashboard.json'
 import enErrors from '@/i18n/locales/en/errors.json'
 import enSettings from '@/i18n/locales/en/settings.json'
+import enStudents from '@/i18n/locales/en/students.json'
 import enSubjects from '@/i18n/locales/en/subjects.json'
 import enUsers from '@/i18n/locales/en/users.json'
 import faAcademics from '@/i18n/locales/fa/academics.json'
@@ -35,6 +36,7 @@ import faCommon from '@/i18n/locales/fa/common.json'
 import faDashboard from '@/i18n/locales/fa/dashboard.json'
 import faErrors from '@/i18n/locales/fa/errors.json'
 import faSettings from '@/i18n/locales/fa/settings.json'
+import faStudents from '@/i18n/locales/fa/students.json'
 import faSubjects from '@/i18n/locales/fa/subjects.json'
 import faUsers from '@/i18n/locales/fa/users.json'
 import psAcademics from '@/i18n/locales/ps/academics.json'
@@ -45,6 +47,7 @@ import psCommon from '@/i18n/locales/ps/common.json'
 import psDashboard from '@/i18n/locales/ps/dashboard.json'
 import psErrors from '@/i18n/locales/ps/errors.json'
 import psSettings from '@/i18n/locales/ps/settings.json'
+import psStudents from '@/i18n/locales/ps/students.json'
 import psSubjects from '@/i18n/locales/ps/subjects.json'
 import psUsers from '@/i18n/locales/ps/users.json'
 import { readPreference, writePreference } from '@/lib/storage'
@@ -60,6 +63,7 @@ export const NAMESPACES = [
   'academics',
   'classes',
   'subjects',
+  'students',
 ] as const
 
 export const resources = {
@@ -74,6 +78,7 @@ export const resources = {
     academics: enAcademics,
     classes: enClasses,
     subjects: enSubjects,
+    students: enStudents,
   },
   fa: {
     common: faCommon,
@@ -86,6 +91,7 @@ export const resources = {
     academics: faAcademics,
     classes: faClasses,
     subjects: faSubjects,
+    students: faStudents,
   },
   ps: {
     common: psCommon,
@@ -98,6 +104,7 @@ export const resources = {
     academics: psAcademics,
     classes: psClasses,
     subjects: psSubjects,
+    students: psStudents,
   },
 } as const
 
