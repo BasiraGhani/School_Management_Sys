@@ -271,6 +271,108 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/enrollments': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Enroll
+     * @description 409 `already_enrolled`, `student_not_active`, `year_closed`, `gender_mismatch`, or
+     *     `section_full` (unless `force`).
+     */
+    post: operations['enroll_api_v1_enrollments_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/enrollments/bulk': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Bulk Enroll
+     * @description All or nothing: 409 `enrollment_rejected` lists each student's problem in
+     *     `details.errors` ([{student_id, code}]).
+     */
+    post: operations['bulk_enroll_api_v1_enrollments_bulk_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/enrollments/{enrollment_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    /**
+     * Update Enrollment
+     * @description Roll number and enrolled date.
+     */
+    patch: operations['update_enrollment_api_v1_enrollments__enrollment_id__patch']
+    trace?: never
+  }
+  '/api/v1/enrollments/{enrollment_id}/transfer': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Transfer
+     * @description Move to another section of the same year; the enrollment (and what hangs on it) stays.
+     */
+    post: operations['transfer_api_v1_enrollments__enrollment_id__transfer_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/enrollments/{enrollment_id}/withdraw': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Withdraw
+     * @description Ends the enrollment and marks the student withdrawn, with the date and reason.
+     */
+    post: operations['withdraw_api_v1_enrollments__enrollment_id__withdraw_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/grade-levels': {
     parameters: {
       query?: never
@@ -422,6 +524,46 @@ export interface paths {
     patch: operations['update_section_api_v1_sections__section_id__patch']
     trace?: never
   }
+  '/api/v1/sections/{section_id}/renumber': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Renumber
+     * @description Roll numbers 1, 2, 3… by name or by admission number.
+     */
+    post: operations['renumber_api_v1_sections__section_id__renumber_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/sections/{section_id}/roster': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Roster
+     * @description Active students by roll number.
+     */
+    get: operations['roster_api_v1_sections__section_id__roster_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/settings': {
     parameters: {
       query?: never
@@ -536,7 +678,8 @@ export interface paths {
     }
     /**
      * List Students
-     * @description By name by default; sortable by `name` or `admission_no`.
+     * @description By name by default; sortable by `name` or `admission_no`. Each student comes with
+     *     their enrollment in the current year.
      */
     get: operations['list_students_api_v1_students_get']
     put?: never
@@ -571,6 +714,26 @@ export interface paths {
     head?: never
     /** Update Student */
     patch: operations['update_student_api_v1_students__student_id__patch']
+    trace?: never
+  }
+  '/api/v1/students/{student_id}/enrollments': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Student History
+     * @description Newest year first.
+     */
+    get: operations['student_history_api_v1_students__student_id__enrollments_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
     trace?: never
   }
   '/api/v1/students/{student_id}/guardians': {
@@ -950,6 +1113,23 @@ export interface components {
        */
       file: string
     }
+    /** BulkEnroll */
+    BulkEnroll: {
+      /**
+       * Enrolled On
+       * @description Default: today.
+       */
+      enrolled_on?: string | null
+      /**
+       * Force
+       * @default false
+       */
+      force: boolean
+      /** Section Id */
+      section_id: number
+      /** Student Ids */
+      student_ids: number[]
+    }
     /**
      * CalendarKind
      * @enum {string}
@@ -991,6 +1171,108 @@ export interface components {
       subject_is_active: boolean
       /** Subject Name */
       subject_name: string
+    }
+    /** EnrollmentCreate */
+    EnrollmentCreate: {
+      /**
+       * Enrolled On
+       * @description Default: today.
+       */
+      enrolled_on?: string | null
+      /**
+       * Force
+       * @description Enroll even if the section is full (audited).
+       * @default false
+       */
+      force: boolean
+      /**
+       * Roll No
+       * @description Default: after the last in the section.
+       */
+      roll_no?: number | null
+      /** Section Id */
+      section_id: number
+      /** Student Id */
+      student_id: number
+    }
+    /** EnrollmentRead */
+    EnrollmentRead: {
+      /** Academic Year Id */
+      academic_year_id: number
+      /** Academic Year Name */
+      academic_year_name: string
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /**
+       * Enrolled On
+       * Format: date
+       */
+      enrolled_on: string
+      /** Grade Level Id */
+      grade_level_id: number
+      /** Grade Level Name */
+      grade_level_name: string
+      /** Id */
+      id: number
+      /** Leave Reason */
+      leave_reason: string | null
+      /** Left On */
+      left_on: string | null
+      /** Roll No */
+      roll_no: number | null
+      /** Section Id */
+      section_id: number
+      /** Section Name */
+      section_name: string
+      status: components['schemas']['EnrollmentStatus']
+      /** Student Id */
+      student_id: number
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string
+    }
+    /**
+     * EnrollmentStatus
+     * @enum {string}
+     */
+    EnrollmentStatus: 'active' | 'withdrawn' | 'completed'
+    /**
+     * EnrollmentSummary
+     * @description The student's enrollment in the current academic year.
+     */
+    EnrollmentSummary: {
+      /** Academic Year Id */
+      academic_year_id: number
+      /** Academic Year Name */
+      academic_year_name: string
+      /** Grade Level Id */
+      grade_level_id: number
+      /** Grade Level Name */
+      grade_level_name: string
+      /** Id */
+      id: number
+      /** Roll No */
+      roll_no: number | null
+      /** Section Id */
+      section_id: number
+      /** Section Name */
+      section_name: string
+      status: components['schemas']['EnrollmentStatus']
+    }
+    /**
+     * EnrollmentUpdate
+     * @description PATCH: omitted fields are unchanged; `roll_no: null` clears the roll number.
+     */
+    EnrollmentUpdate: {
+      /** Enrolled On */
+      enrolled_on?: string | null
+      /** Roll No */
+      roll_no?: number | null
     }
     /** GradeLevelCreate */
     GradeLevelCreate: {
@@ -1215,6 +1497,17 @@ export interface components {
       /** Total */
       total: number
     }
+    /** Page[EnrollmentRead] */
+    Page_EnrollmentRead_: {
+      /** Items */
+      items: components['schemas']['EnrollmentRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
     /** Page[GradeLevelRead] */
     Page_GradeLevelRead_: {
       /** Items */
@@ -1230,6 +1523,17 @@ export interface components {
     Page_GuardianRead_: {
       /** Items */
       items: components['schemas']['GuardianRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[RosterEntry] */
+    Page_RosterEntry_: {
+      /** Items */
+      items: components['schemas']['RosterEntry'][]
       /** Page */
       page: number
       /** Page Size */
@@ -1388,11 +1692,50 @@ export interface components {
       /** School Name */
       school_name: string
     }
+    /** Renumber */
+    Renumber: {
+      /** @default name */
+      order_by: components['schemas']['RenumberOrder']
+    }
+    /**
+     * RenumberOrder
+     * @enum {string}
+     */
+    RenumberOrder: 'name' | 'admission_no'
+    /** RenumberResult */
+    RenumberResult: {
+      /** Renumbered */
+      renumbered: number
+    }
     /**
      * Role
      * @enum {string}
      */
     Role: 'admin' | 'registrar' | 'accountant' | 'teacher'
+    /** RosterEntry */
+    RosterEntry: {
+      /** Admission No */
+      admission_no: string
+      /**
+       * Enrolled On
+       * Format: date
+       */
+      enrolled_on: string
+      /** Enrollment Id */
+      enrollment_id: number
+      /** Father Name */
+      father_name: string
+      /** First Name */
+      first_name: string
+      gender: components['schemas']['StudentGender']
+      /** Last Name */
+      last_name: string | null
+      /** Roll No */
+      roll_no: number | null
+      /** Student Id */
+      student_id: number
+      student_status: components['schemas']['StudentStatus']
+    }
     /**
      * SchoolSettings
      * @description Everything an admin can change on the settings screen (PUT /settings replaces it).
@@ -1497,6 +1840,11 @@ export interface components {
        * Format: date-time
        */
       created_at: string
+      /**
+       * Enrolled Count
+       * @description Students actively enrolled.
+       */
+      enrolled_count: number
       gender: components['schemas']['SectionGender']
       /** Grade Level Id */
       grade_level_id: number
@@ -1749,6 +2097,7 @@ export interface components {
     StudentListItem: {
       /** Admission No */
       admission_no: string
+      current_enrollment?: components['schemas']['EnrollmentSummary'] | null
       /** Date Of Birth */
       date_of_birth: string | null
       /** Father Name */
@@ -1780,6 +2129,7 @@ export interface components {
        * Format: date-time
        */
       created_at: string
+      current_enrollment: components['schemas']['EnrollmentSummary'] | null
       /** Date Of Birth */
       date_of_birth: string | null
       /** District */
@@ -1990,6 +2340,16 @@ export interface components {
       token_type: 'bearer'
       user: components['schemas']['MeRead']
     }
+    /** Transfer */
+    Transfer: {
+      /**
+       * Force
+       * @default false
+       */
+      force: boolean
+      /** Section Id */
+      section_id: number
+    }
     /** UserCreate */
     UserCreate: {
       /** Email */
@@ -2073,6 +2433,16 @@ export interface components {
       msg: string
       /** Error Type */
       type: string
+    }
+    /** Withdraw */
+    Withdraw: {
+      /**
+       * Date
+       * Format: date
+       */
+      date: string
+      /** Reason */
+      reason: string
     }
     /** YearCreate */
     YearCreate: {
@@ -2792,6 +3162,177 @@ export interface operations {
       }
     }
   }
+  enroll_api_v1_enrollments_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['EnrollmentCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['EnrollmentRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  bulk_enroll_api_v1_enrollments_bulk_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BulkEnroll']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['EnrollmentRead'][]
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_enrollment_api_v1_enrollments__enrollment_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        enrollment_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['EnrollmentUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['EnrollmentRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  transfer_api_v1_enrollments__enrollment_id__transfer_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        enrollment_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Transfer']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['EnrollmentRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  withdraw_api_v1_enrollments__enrollment_id__withdraw_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        enrollment_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Withdraw']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['EnrollmentRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   list_grades_api_v1_grade_levels_get: {
     parameters: {
       query?: {
@@ -3241,6 +3782,75 @@ export interface operations {
       }
     }
   }
+  renumber_api_v1_sections__section_id__renumber_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        section_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Renumber']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RenumberResult']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  roster_api_v1_sections__section_id__roster_get: {
+    parameters: {
+      query?: {
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path: {
+        section_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_RosterEntry_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   read_settings_api_v1_settings_get: {
     parameters: {
       query?: never
@@ -3536,6 +4146,9 @@ export interface operations {
         q?: string | null
         status?: components['schemas']['StudentStatus'] | null
         gender?: components['schemas']['StudentGender'] | null
+        academic_year_id?: number | null
+        grade_level_id?: number | null
+        section_id?: number | null
         /** @description Field to sort by; prefix with '-' for descending. */
         sort?: string | null
         page?: number
@@ -3682,6 +4295,40 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['StudentRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  student_history_api_v1_students__student_id__enrollments_get: {
+    parameters: {
+      query?: {
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path: {
+        student_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_EnrollmentRead_']
         }
       }
       /** @description Validation Error */

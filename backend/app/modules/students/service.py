@@ -22,6 +22,9 @@ from app.core.db import delete_or_conflict
 from app.core.errors import Conflict, NotFound, ValidationFailed
 from app.core.pagination import Page, PageParams, paginate, sort_order
 from app.core.text import LIKE_ESCAPE, contains_pattern, normalize_digits, normalize_search_text
+from app.modules.academics.models import AcademicYear
+from app.modules.classes.models import Section
+from app.modules.enrollments.models import Enrollment
 from app.modules.settings.service import next_number
 from app.modules.students.models import (
     Guardian,
@@ -32,6 +35,7 @@ from app.modules.students.models import (
 )
 from app.modules.students.schemas import (
     MAX_GUARDIANS,
+    EnrollmentSummary,
     GuardianCreate,
     GuardianLinkCreate,
     GuardianLinkUpdate,
@@ -130,11 +134,41 @@ def guardian_read(link: StudentGuardian) -> StudentGuardianRead:
     )
 
 
-def student_read(student: Student) -> StudentRead:
+def current_enrollments(db: Session, student_ids: list[int]) -> dict[int, EnrollmentSummary]:
+    """Each student's enrollment in the current academic year, in one query."""
+    if not student_ids:
+        return {}
+    rows = db.scalars(
+        select(Enrollment)
+        .join(Enrollment.academic_year)
+        .where(AcademicYear.is_current.is_(True), Enrollment.student_id.in_(student_ids))
+        .options(
+            selectinload(Enrollment.academic_year),
+            selectinload(Enrollment.section).selectinload(Section.grade_level),
+        )
+    )
+    return {
+        e.student_id: EnrollmentSummary(
+            id=e.id,
+            academic_year_id=e.academic_year_id,
+            academic_year_name=e.academic_year.name,
+            section_id=e.section_id,
+            section_name=e.section.name,
+            grade_level_id=e.section.grade_level_id,
+            grade_level_name=e.section.grade_level.name,
+            roll_no=e.roll_no,
+            status=e.status,
+        )
+        for e in rows
+    }
+
+
+def student_read(db: Session, student: Student) -> StudentRead:
     return StudentRead(
         **{field: getattr(student, field) for field in STUDENT_FIELDS},
         id=student.id,
         guardians=[guardian_read(link) for link in student.guardian_links],
+        current_enrollment=current_enrollments(db, [student.id]).get(student.id),
         created_at=student.created_at,
         updated_at=student.updated_at,
     )
@@ -147,10 +181,14 @@ def list_students(
     q: str | None = None,
     status: StudentStatus | None = None,
     gender: StudentGender | None = None,
+    academic_year_id: int | None = None,
+    grade_level_id: int | None = None,
+    section_id: int | None = None,
     sort: str | None = None,
 ) -> Page[StudentListItem]:
     """Every word of `q` must appear in the student's names, admission number or phone;
-    Persian and Arabic digits and letter forms match either way (FR-I18N-4)."""
+    Persian and Arabic digits and letter forms match either way (FR-I18N-4). The year, grade
+    and section filters match the student's enrollments (any status)."""
     stmt = select(Student)
     for word in normalize_search_text(q or "").split():
         stmt = stmt.where(Student.search_text.ilike(contains_pattern(word), escape=LIKE_ESCAPE))
@@ -158,9 +196,24 @@ def list_students(
         stmt = stmt.where(Student.status == status)
     if gender is not None:
         stmt = stmt.where(Student.gender == gender)
+    if academic_year_id is not None or grade_level_id is not None or section_id is not None:
+        enrolled = select(Enrollment.student_id).join(Enrollment.section)
+        if academic_year_id is not None:
+            enrolled = enrolled.where(Enrollment.academic_year_id == academic_year_id)
+        if grade_level_id is not None:
+            enrolled = enrolled.where(Section.grade_level_id == grade_level_id)
+        if section_id is not None:
+            enrolled = enrolled.where(Enrollment.section_id == section_id)
+        stmt = stmt.where(Student.id.in_(enrolled))
     extra = [Student.father_name] if (sort or "name").lstrip("-") == "name" else []
     stmt = stmt.order_by(*sort_order(sort, SORTABLE, default="name"), *extra, Student.id)
-    return paginate(db, stmt, params).map(StudentListItem.model_validate)
+    page = paginate(db, stmt, params)
+    current = current_enrollments(db, [student.id for student in page.items])
+    return page.map(
+        lambda student: StudentListItem.model_validate(student).model_copy(
+            update={"current_enrollment": current.get(student.id)}
+        )
+    )
 
 
 # --- writing ----------------------------------------------------------------------------------
