@@ -11,6 +11,7 @@ from app.core.middleware import REQUEST_ID_HEADER, RequestContextMiddleware
 from app.modules.auth.router import router as auth_router
 from app.modules.system.router import router as system_router
 from app.modules.system.service import app_version
+from app.modules.users.router import router as users_router
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -48,6 +49,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api = APIRouter(prefix=API_PREFIX)
     api.include_router(system_router)
     api.include_router(auth_router)
+    api.include_router(users_router)
     app.include_router(api)
 
     return app

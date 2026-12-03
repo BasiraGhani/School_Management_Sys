@@ -77,7 +77,7 @@ Rules:
   { "items": [], "total": 0, "page": 1, "page_size": 25 }
   ```
 
-  Every list has a deterministic order (the requested sort, then `id`).
+  Every list has a deterministic order (the requested sort, then `id`). Services build it with `sort_order(sort, allowed_fields, default)` from `core/pagination.py`; an unknown field is 422 on `sort`. Text filters use `contains_pattern()` from `core/text.py` with `escape=LIKE_ESCAPE`, so `%` and `_` in a search are literal.
 - **Dates** are `YYYY-MM-DD` Gregorian. **Datetimes** are ISO 8601 UTC with `Z`. **Money** and **marks** are integers.
 - **Errors** always use this envelope:
 
@@ -94,7 +94,7 @@ Rules:
 | 403 | Signed in but not allowed | `forbidden`, `out_of_scope`, `password_change_required` |
 | 404 | Missing resource | `not_found` |
 | 405 | Wrong HTTP method for the route | `method_not_allowed` |
-| 409 | Business rule conflict | `duplicate`, `section_full`, `year_closed`, `sheet_locked`, `has_dependents`, `timetable_conflict` |
+| 409 | Business rule conflict | `duplicate`, `section_full`, `year_closed`, `sheet_locked`, `has_dependents`, `timetable_conflict`, `last_admin`, `cannot_deactivate_self` |
 | 422 | Field validation | `validation_error` |
 
 The frontend client adds three codes of its own when there is no envelope to read: `network_error` (status 0, no response), `server_unavailable` (5xx without an envelope, e.g. a proxy with the backend down) and `unexpected_response` (anything else it cannot read). Every code the UI may show has an `errors:<code>` translation; unknown codes fall back to `errors:unknown`.

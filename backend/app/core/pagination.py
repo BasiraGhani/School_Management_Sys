@@ -8,14 +8,16 @@ Usage in a router:
         return paginate(db, stmt, params).map(ThingRead.model_validate)
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import Depends, Query
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import Select, func, select
-from sqlalchemy.orm import Session
+from sqlalchemy import ColumnElement, Select, func, select
+from sqlalchemy.orm import QueryableAttribute, Session
+
+from app.core.errors import ValidationFailed
 
 DEFAULT_PAGE_SIZE = 25
 MAX_PAGE_SIZE = 100
@@ -73,3 +75,27 @@ def paginate[M](db: Session, stmt: Select[M], params: PageParams) -> Page[M]:
     total = db.scalar(count_stmt) or 0
     items = list(db.scalars(stmt.limit(params.page_size).offset(params.offset)))
     return Page[M](items=items, total=total, page=params.page, page_size=params.page_size)
+
+
+def sort_order(
+    sort: str | None,
+    allowed: Mapping[str, ColumnElement[Any] | QueryableAttribute[Any]],
+    default: str,
+) -> list[ColumnElement[Any]]:
+    """ORDER BY clauses for `sort` ("field" ascending, "-field" descending).
+
+    `allowed` maps public field names to columns; anything else is a 422 on `sort`. The caller
+    appends the primary key so the order is deterministic (ARCHITECTURE.md §3).
+    """
+    requested = sort or default
+    descending = requested.startswith("-")
+    column = allowed.get(requested.removeprefix("-"))
+    if column is None:
+        raise ValidationFailed([{"field": "sort", "code": "invalid_choice"}])
+    return [column.desc() if descending else column.asc()]
+
+
+SortParam = Annotated[
+    str | None,
+    Query(description="Field to sort by; prefix with '-' for descending.", max_length=50),
+]

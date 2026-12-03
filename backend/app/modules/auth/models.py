@@ -16,6 +16,7 @@ class RevokeReason(StrEnum):
     ROTATED = "rotated"  # replaced by a newer token through /auth/refresh
     LOGOUT = "logout"
     PASSWORD_CHANGE = "password_change"
+    PASSWORD_RESET = "password_reset"  # an admin set a temporary password
     REUSE_DETECTED = "reuse_detected"  # revoked because a rotated token was replayed
     USER_INACTIVE = "user_inactive"
 

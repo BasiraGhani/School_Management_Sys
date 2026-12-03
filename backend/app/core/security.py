@@ -120,3 +120,17 @@ def new_refresh_token() -> tuple[str, str]:
 
 def hash_refresh_token(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+# --- temporary passwords --------------------------------------------------------------------
+
+# No look-alike characters (0/O, 1/l/I), so a password read aloud or copied by hand works.
+_TEMPORARY_ALPHABET = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+def generate_temporary_password(groups: int = 3, group_size: int = 4) -> str:
+    """A random password like 'k7Qm-xP4n-Hc9t' (about 70 bits), shown to an admin once."""
+    return "-".join(
+        "".join(secrets.choice(_TEMPORARY_ALPHABET) for _ in range(group_size))
+        for _ in range(groups)
+    )

@@ -128,6 +128,108 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/users': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Users
+     * @description Sortable by username (default), full_name, created_at, last_login_at.
+     */
+    get: operations['list_users_api_v1_users_get']
+    put?: never
+    /**
+     * Create User
+     * @description Create a user. The temporary password is returned once and must be changed at sign-in.
+     */
+    post: operations['create_user_api_v1_users_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/users/{user_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read User */
+    get: operations['read_user_api_v1_users__user_id__get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    /**
+     * Update User
+     * @description Change name, email, phone or roles (roles replace the current set).
+     */
+    patch: operations['update_user_api_v1_users__user_id__patch']
+    trace?: never
+  }
+  '/api/v1/users/{user_id}/activate': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Activate User */
+    post: operations['activate_user_api_v1_users__user_id__activate_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/users/{user_id}/deactivate': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Deactivate User
+     * @description Users are deactivated, never deleted. Their sessions end immediately.
+     */
+    post: operations['deactivate_user_api_v1_users__user_id__deactivate_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/users/{user_id}/reset-password': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Reset Password
+     * @description Set a temporary password (returned once), require a change, end the user's sessions.
+     */
+    post: operations['reset_password_api_v1_users__user_id__reset_password_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -201,6 +303,17 @@ export interface components {
       phone?: string | null
       preferred_language?: components['schemas']['Language'] | null
     }
+    /** Page[UserRead] */
+    Page_UserRead_: {
+      /** Items */
+      items: components['schemas']['UserRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
     /**
      * Permission
      * @enum {string}
@@ -246,6 +359,14 @@ export interface components {
      * @enum {string}
      */
     Role: 'admin' | 'registrar' | 'accountant' | 'teacher'
+    /** TemporaryPassword */
+    TemporaryPassword: {
+      /**
+       * Temporary Password
+       * @description Shown once. The user must change it at next sign-in.
+       */
+      temporary_password: string
+    }
     /**
      * TokenRead
      * @description Returned by login, refresh and change-password. The refresh token is in a cookie.
@@ -265,6 +386,77 @@ export interface components {
        */
       token_type: 'bearer'
       user: components['schemas']['MeRead']
+    }
+    /** UserCreate */
+    UserCreate: {
+      /** Email */
+      email?: string | null
+      /** Full Name */
+      full_name: string
+      /** Phone */
+      phone?: string | null
+      preferred_language?: components['schemas']['Language'] | null
+      /** Roles */
+      roles: components['schemas']['Role'][]
+      /** Username */
+      username: string
+    }
+    /** UserCreated */
+    UserCreated: {
+      /**
+       * Temporary Password
+       * @description Shown once. The user must change it at first sign-in.
+       */
+      temporary_password: string
+      user: components['schemas']['UserRead']
+    }
+    /** UserRead */
+    UserRead: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Email */
+      email: string | null
+      /** Full Name */
+      full_name: string
+      /** Id */
+      id: number
+      /** Is Active */
+      is_active: boolean
+      /** Last Login At */
+      last_login_at: string | null
+      /** Locked Until */
+      locked_until: string | null
+      /** Must Change Password */
+      must_change_password: boolean
+      /** Phone */
+      phone: string | null
+      preferred_language: components['schemas']['Language'] | null
+      /** Roles */
+      roles: components['schemas']['Role'][]
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string
+      /** Username */
+      username: string
+    }
+    /**
+     * UserUpdate
+     * @description PATCH: omitted fields are unchanged; `null` clears email or phone.
+     */
+    UserUpdate: {
+      /** Email */
+      email?: string | null
+      /** Full Name */
+      full_name?: string | null
+      /** Phone */
+      phone?: string | null
+      /** Roles */
+      roles?: components['schemas']['Role'][] | null
     }
     /** ValidationError */
     ValidationError: {
@@ -483,6 +675,236 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['HealthRead']
+        }
+      }
+    }
+  }
+  list_users_api_v1_users_get: {
+    parameters: {
+      query?: {
+        /** @description Username or name contains */
+        q?: string | null
+        role?: components['schemas']['Role'] | null
+        is_active?: boolean | null
+        /** @description Field to sort by; prefix with '-' for descending. */
+        sort?: string | null
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_UserRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_user_api_v1_users_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UserCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UserCreated']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_user_api_v1_users__user_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        user_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UserRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_user_api_v1_users__user_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        user_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UserUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UserRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  activate_user_api_v1_users__user_id__activate_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        user_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UserRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  deactivate_user_api_v1_users__user_id__deactivate_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        user_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UserRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  reset_password_api_v1_users__user_id__reset_password_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        user_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TemporaryPassword']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
         }
       }
     }

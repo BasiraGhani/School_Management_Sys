@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 from functools import cache
 
-from sqlalchemy import select, update
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core import clock
@@ -25,6 +25,7 @@ from app.core.security import (
 )
 from app.modules.auth.models import RefreshToken, RevokeReason
 from app.modules.auth.schemas import MeRead, MeUpdate, TokenRead
+from app.modules.auth.sessions import revoke_all_sessions
 from app.modules.users.models import User
 from app.modules.users.service import get_user_by_username
 
@@ -78,17 +79,6 @@ def issue_session(
         ttl_minutes=settings.ACCESS_TOKEN_TTL_MINUTES,
     )
     return IssuedSession(user, access_token, expires_in, refresh_token)
-
-
-def revoke_all_sessions(db: Session, user_id: int, reason: RevokeReason) -> int:
-    """Revoke every open refresh token of the user; returns how many were open."""
-    result = db.execute(
-        update(RefreshToken)
-        .where(RefreshToken.user_id == user_id, RefreshToken.revoked_at.is_(None))
-        .values(revoked_at=clock.now_utc(), revoked_reason=reason)
-        .execution_options(synchronize_session="fetch")
-    )
-    return int(result.rowcount)  # type: ignore[attr-defined]
 
 
 def login(
