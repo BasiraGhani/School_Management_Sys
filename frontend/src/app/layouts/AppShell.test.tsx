@@ -1,16 +1,9 @@
-import { render, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { createMemoryRouter } from 'react-router'
-import { RouterProvider } from 'react-router/dom'
+import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { routes } from '@/app/routes'
+import { renderApp } from '@/test/render'
 
-function renderAt(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] })
-  render(<RouterProvider router={router} />)
-  return { router, user: userEvent.setup() }
-}
+const renderAt = (path: string) => renderApp(path)
 
 function sidebar() {
   return screen.getByRole('navigation', { name: 'Main menu' }).closest('aside') as HTMLElement

@@ -4,5 +4,8 @@
   "not_found": "The requested item was not found.",
   "forbidden": "You do not have permission to do this.",
   "not_authenticated": "Please sign in.",
-  "validation_error": "Please check the highlighted fields."
+  "validation_error": "Please check the highlighted fields.",
+  "network_error": "Cannot reach the server. Check the network connection.",
+  "server_unavailable": "The server is not responding. Please try again shortly.",
+  "unexpected_response": "The server sent an unexpected response."
 }

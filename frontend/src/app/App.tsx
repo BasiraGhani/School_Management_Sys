@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 
+import { QueryProvider } from '@/app/providers/QueryProvider'
 import { routes } from '@/app/routes'
 import { DirectionProvider } from '@/components/ui/direction'
 import { Toaster } from '@/components/ui/sonner'
@@ -14,8 +15,10 @@ export function App() {
   // <html dir> is kept in sync by src/i18n; Radix primitives also need it through context.
   return (
     <DirectionProvider dir={dir}>
-      <RouterProvider router={router} />
-      <Toaster dir={dir} />
+      <QueryProvider>
+        <RouterProvider router={router} />
+        <Toaster dir={dir} />
+      </QueryProvider>
     </DirectionProvider>
   )
 }

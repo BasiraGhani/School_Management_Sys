@@ -1,16 +1,12 @@
-import { act, render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { createMemoryRouter } from 'react-router'
-import { RouterProvider } from 'react-router/dom'
+import { act, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { routes } from '@/app/routes'
 import i18n, { LANGUAGE_STORAGE_KEY, resources } from '@/i18n'
 import { JALALI_MONTH_NAMES } from '@/lib/calendar'
+import { renderApp } from '@/test/render'
 
 function renderShell() {
-  render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/'] })} />)
-  return userEvent.setup()
+  return renderApp('/').user
 }
 
 describe('i18n setup', () => {

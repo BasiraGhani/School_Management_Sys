@@ -25,7 +25,7 @@ FastAPI application
 ```
 backend/
   app/
-    main.py              create_app()
+    main.py              create_app(); `app` for uvicorn is built on first access, so importing main does not read the environment
     models.py            imports every module's models (used by Alembic and the migration test)
     cli.py               create-admin, seed-reference, seed-demo, export-openapi, backup
     core/
@@ -95,6 +95,8 @@ Rules:
 | 405 | Wrong HTTP method for the route | `method_not_allowed` |
 | 409 | Business rule conflict | `duplicate`, `section_full`, `year_closed`, `sheet_locked`, `has_dependents`, `timetable_conflict` |
 | 422 | Field validation | `validation_error` |
+
+The frontend client adds three codes of its own when there is no envelope to read: `network_error` (status 0, no response), `server_unavailable` (5xx without an envelope, e.g. a proxy with the backend down) and `unexpected_response` (anything else it cannot read). Every code the UI may show has an `errors:<code>` translation; unknown codes fall back to `errors:unknown`.
 | 500 | Unexpected server error (no details or stack trace in the body) | `internal_error` |
 
 Every response carries an `X-Request-ID` header (a safe incoming value is reused), and the same id appears in the request's log line.
@@ -242,6 +244,9 @@ frontend/src/
 - The app shell (`app/layouts/AppShell.tsx`) puts the sidebar on the inline-start side; from `md` up it is always shown and collapsible to icons, below `md` it opens as an overlay. Sidebar entries come from `app/navigation.ts`.
 - Server state lives in TanStack Query. Components never call `fetch`. Query keys are arrays starting with the feature name; mutations invalidate the affected keys.
 - API types come from `npm run gen:api` (openapi-typescript against the backend's exported schema). When a backend task changes the API, regenerate in the same pull request.
+- Requests go through `api.get/post/put/patch/delete(path, { path, query, body, signal })` from `src/lib/api/client.ts`. Paths, parameters, bodies and responses are typed from `paths` in `api.d.ts`, so a wrong path or field is a compile error. The client sends cookies (`credentials: "include"`), adds `Authorization: Bearer` from `setAccessTokenProvider` (P1-06), and throws `ApiError` (`status`, `code`, `message`, `details`, `fieldErrors`, `requestId`).
+- Error handling: queries are not retried on 4xx; network and 5xx errors are retried twice. Unexpected errors (no response, 5xx, unreadable response, non-API errors) raise one translated toast from the global query and mutation caches. Expected errors (validation, conflict, forbidden, not found) are shown by the screen or form. A query or mutation with its own error UI sets `meta: { silentErrors: true }`. `errorMessage(error)` gives the translated text.
+- Development: `npm run dev` proxies `/api` to `VITE_API_PROXY_TARGET` (default `http://localhost:8000`); the built app calls `VITE_API_BASE_URL` (default: same origin).
 - Forms use React Hook Form with Zod. Server field errors from the 422 envelope are mapped back onto fields.
 - Styling is Tailwind with shadcn/ui. Only logical utilities are allowed (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`). `npm run check:rtl` fails on physical ones (`ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`, `text-left`, `text-right`, and also `border-l/r`, `rounded-l/r`, `float-`, `scroll-m/p l/r`, plus `margin-left`-style properties in `.css`). A line may opt out with a comment containing `rtl-ignore` and the reason.
 - Direction-implying icons (chevrons, arrows) flip under RTL (`rtl:-scale-x-100`).

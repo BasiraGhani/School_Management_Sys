@@ -81,7 +81,7 @@ npm run typecheck
 npm run build          type-check, vite build, then check:offline
 npm run check:offline  fail if built HTML/CSS references an external host
 npm run format         prettier --write (format:check to verify only)
-npm run gen:api        regenerate src/types/api.d.ts from the backend OpenAPI schema
+npm run gen:api        regenerate src/types/api.d.ts from the backend OpenAPI schema (runs the backend CLI through uv)
 npm run check:rtl      fail on physical-direction CSS utilities
 npm run check:i18n     fail on missing translation keys
 ```

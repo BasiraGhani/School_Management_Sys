@@ -28,5 +28,10 @@
   },
   "numberInput": {
     "invalid": "Enter a whole number."
+  },
+  "footer": {
+    "checking": "Connecting to the server…",
+    "version": "Server version",
+    "offline": "Server unavailable"
   }
 }

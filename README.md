@@ -47,7 +47,9 @@ npm install                                 # install dependencies
 npm run dev                                 # app on http://localhost:5173
 ```
 
-- Checks: `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`
+- Run the backend at the same time: the dev server forwards `/api` to http://localhost:8000, and the footer shows the backend version.
+- After changing the backend API: `npm run gen:api` regenerates `src/types/api.d.ts` (commit it).
+- Checks: `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`, `npm run check:rtl`, `npm run check:i18n`
 - `npm run build` also fails if the built HTML or CSS references any external host (the app must work offline).
 
 ## Documentation

@@ -53,4 +53,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     return app
 
 
-app = create_app()
+_app: FastAPI | None = None
+
+
+def __getattr__(name: str) -> FastAPI:
+    """`app.main:app` for uvicorn, built on first access (PEP 562).
+
+    Importing this module (tests, the CLI) does not build an app from the environment, so a
+    production environment without a secret does not break `python -m app.cli`.
+    """
+    global _app
+    if name == "app":
+        if _app is None:
+            _app = create_app()
+        return _app
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

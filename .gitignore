@@ -43,3 +43,6 @@ Thumbs.db
 *.swp
 *.log
 .claude/settings.local.json
+
+# OpenAPI schema exported by `npm run gen:api` (intermediate; src/types/api.d.ts is committed)
+frontend/openapi.json

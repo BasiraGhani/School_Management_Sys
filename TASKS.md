@@ -17,7 +17,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 
 | Phase | Done / Total |
 |---|---|
-| 0 Foundation | 5 / 7 |
+| 0 Foundation | 6 / 7 |
 | 1 Authentication and users | 0 / 7 |
 | 2 School setup | 0 / 6 |
 | 3 Students | 0 / 6 |
@@ -118,7 +118,7 @@ Update the count for your phase when you tick a task.
   - `check:i18n` fails when a key is removed from one language (demonstrated by a test of the script).
 
 ### P0-06 · API client, generated types and query layer · M
-- [ ] Not started
+- [x] Done 2026-12-03
 - **Depends on:** P0-02, P0-05
 - **Refs:** ARCH §3, §7
 - **Scope**
