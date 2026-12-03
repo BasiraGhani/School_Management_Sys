@@ -61,7 +61,7 @@ Rules:
 
 - **Routers** parse input, check permission, call one service function, return a response model. No queries in routers.
 - **Services** hold all business logic. They take `db: Session` and the acting user, call `db.flush()` when they need ids, and never commit.
-- **Unit of work**: `get_db` opens a session per request, commits when the request succeeds and rolls back on any exception. A service call is therefore atomic with its audit record. Routers take the session as `db: DbSession` (from `core/db.py`), which ends the unit of work *before* the response is sent, so a failed commit becomes an error response. Sessions use `expire_on_commit=False`; load what the response needs inside the handler.
+- **Unit of work**: `get_db` opens a session per request, commits when the request succeeds and rolls back on any exception — except an `AppError` raised with `keep_changes=True`, which commits first (used where the failure itself must be recorded: a failed sign-in counter, sessions revoked after token replay). A service call is therefore atomic with its audit record. Routers take the session as `db: DbSession` (from `core/db.py`), which ends the unit of work *before* the response is sent, so a failed commit becomes an error response. Sessions use `expire_on_commit=False`; load what the response needs inside the handler.
 - **Engine**: each app owns its engine and session factory (`app.state.engine`, `app.state.session_factory`), built in `create_app()` from `DATABASE_URL`. The engine uses `hide_parameters=True` so bound values never appear in error messages or logs.
 - **Lists**: `paginate(db, stmt, params).map(XRead.model_validate)` with `params: Pagination`; `paginate` refuses an unordered statement.
 - **Schemas**: `XCreate`, `XUpdate` (all fields optional, `PATCH` semantics), `XRead`. Every route sets `response_model`.
@@ -108,9 +108,11 @@ Every response carries an `X-Request-ID` header (a safe incoming value is reused
 
 - Sign-in returns an **access token**: JWT HS256, 15 minutes, claims `sub`, `roles`, `exp`, `iat`. The frontend keeps it in memory only.
 - A **refresh token** is a random 256-bit value set as a cookie: `HttpOnly`, `SameSite=Lax`, `Secure` in production, path `/api/v1/auth`, 14 days. Only its SHA-256 hash is stored (`refresh_tokens`).
-- `/auth/refresh` rotates: the old token is revoked and a new one issued. Presenting a revoked token revokes every token of that user.
+- `/auth/refresh` rotates: the old token is revoked (`revoked_reason = rotated`) and a new one issued. Presenting a *rotated* token again means it was copied: every token of that user is revoked (`reuse_detected`). A token revoked for another reason (logout, password change, deactivation) is simply refused, so a stale device cannot sign the user out of a session they just started.
 - Changing or resetting a password revokes all of the user's refresh tokens.
-- While `must_change_password` is true, every endpoint except `/auth/me`, `/auth/change-password`, `/auth/logout` returns 403 `password_change_required`.
+- While `must_change_password` is true, every endpoint except `/auth/me`, `/auth/change-password`, `/auth/logout` returns 403 `password_change_required`. Endpoints take the user as `user: CurrentUser` (enforces this) or, for those three only, `CurrentUserAllowingPasswordChange` (`modules/auth/dependencies.py`).
+- Sign-in: wrong username and wrong password give the same 401 `invalid_credentials` (an unknown username is still checked against a dummy hash, so timing matches). Five consecutive failures lock the account for 15 minutes (401 `account_locked`, with `details.locked_until`); success resets the counter. Inactive users get `invalid_credentials`.
+- Access-token expiry is checked against `clock.now_utc()`, not the system clock.
 
 ### 4.2 Permissions
 

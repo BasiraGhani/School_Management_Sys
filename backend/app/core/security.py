@@ -1,11 +1,23 @@
-"""Password hashing and policy (NFR-SEC-1). JWT helpers arrive in P1-02.
+"""Passwords and tokens (NFR-SEC-1, ARCHITECTURE.md §4.1).
 
-Hashes are Argon2id through pwdlib. Plaintext passwords are never stored, logged or put in
-error messages; only the policy *codes* below are reported.
+- Passwords: Argon2id through pwdlib. Plaintext passwords are never stored, logged or put
+  in error messages; only the policy *codes* below are reported.
+- Access tokens: JWT HS256 with claims sub, roles, iat, exp. Expiry is checked against
+  `clock.now_utc()`, not the system clock, so tests can move time.
+- Refresh tokens: 256 random bits; only their SHA-256 hash is stored.
 """
 
+import hashlib
+import secrets
+from collections.abc import Iterable
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+
+import jwt
 from pwdlib import PasswordHash
 from pwdlib.hashers.argon2 import Argon2Hasher
+
+from app.core import clock
 
 PASSWORD_MIN_LENGTH = 8
 
@@ -41,3 +53,70 @@ def validate_password_policy(password: str, username: str) -> list[str]:
     if password.strip().casefold() == username.strip().casefold():
         problems.append(PASSWORD_SAME_AS_USERNAME)
     return problems
+
+
+# --- access tokens (JWT) --------------------------------------------------------------------
+
+JWT_ALGORITHM = "HS256"
+
+
+class InvalidToken(Exception):
+    """The access token is missing, malformed, tampered with or expired."""
+
+
+@dataclass(frozen=True)
+class AccessTokenClaims:
+    user_id: int
+    roles: tuple[str, ...]
+    issued_at: datetime
+    expires_at: datetime
+
+
+def create_access_token(
+    user_id: int, roles: Iterable[str], *, secret_key: str, ttl_minutes: int
+) -> tuple[str, int]:
+    """A signed access token and its lifetime in seconds."""
+    now = clock.now_utc()
+    ttl = timedelta(minutes=ttl_minutes)
+    payload = {
+        "sub": str(user_id),
+        "roles": sorted(roles),
+        "iat": int(now.timestamp()),
+        "exp": int((now + ttl).timestamp()),
+    }
+    return jwt.encode(payload, secret_key, algorithm=JWT_ALGORITHM), int(ttl.total_seconds())
+
+
+def decode_access_token(token: str, *, secret_key: str) -> AccessTokenClaims:
+    """Verify signature, algorithm and required claims, then expiry against the app clock."""
+    try:
+        payload = jwt.decode(
+            token,
+            secret_key,
+            algorithms=[JWT_ALGORITHM],
+            options={"require": ["sub", "iat", "exp"], "verify_exp": False, "verify_iat": False},
+        )
+        user_id = int(payload["sub"])
+        issued_at = datetime.fromtimestamp(int(payload["iat"]), UTC)
+        expires_at = datetime.fromtimestamp(int(payload["exp"]), UTC)
+        roles = payload.get("roles", [])
+        if not isinstance(roles, list) or not all(isinstance(r, str) for r in roles):
+            raise InvalidToken("bad roles claim")
+    except (jwt.PyJWTError, ValueError, TypeError, KeyError) as exc:
+        raise InvalidToken(str(exc)) from exc
+    if expires_at <= clock.now_utc():
+        raise InvalidToken("expired")
+    return AccessTokenClaims(user_id, tuple(roles), issued_at, expires_at)
+
+
+# --- refresh tokens ---------------------------------------------------------------------------
+
+
+def new_refresh_token() -> tuple[str, str]:
+    """A new refresh token (sent to the browser) and its hash (stored)."""
+    token = secrets.token_urlsafe(32)  # 256 bits
+    return token, hash_refresh_token(token)
+
+
+def hash_refresh_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()

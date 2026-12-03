@@ -18,7 +18,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | Phase | Done / Total |
 |---|---|
 | 0 Foundation | 7 / 7 |
-| 1 Authentication and users | 1 / 7 |
+| 1 Authentication and users | 2 / 7 |
 | 2 School setup | 0 / 6 |
 | 3 Students | 0 / 6 |
 | 4 Staff and timetable | 0 / 5 |
@@ -166,7 +166,7 @@ Update the count for your phase when you tick a task.
   - `create-admin` creates an active admin with `must_change_password = false`; running it again for the same username exits with a clear message and changes nothing.
 
 ### P1-02 · Authentication API · L
-- [ ] Not started
+- [x] Done 2026-12-03
 - **Depends on:** P1-01
 - **Refs:** FR-AUTH-1…4; NFR-SEC-1; ARCH §4.1; DATA_MODEL refresh_tokens
 - **Scope**

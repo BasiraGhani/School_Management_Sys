@@ -20,7 +20,12 @@ FieldError = dict[str, str]
 
 
 class AppError(Exception):
-    """Base class for errors that map to an HTTP response with a stable `code`."""
+    """Base class for errors that map to an HTTP response with a stable `code`.
+
+    By default the request's unit of work is rolled back. Pass `keep_changes=True` when the
+    work done before the error must be saved anyway, e.g. counting a failed sign-in or
+    revoking sessions after a reused refresh token (see `core.db.unit_of_work`).
+    """
 
     status_code: int = HTTPStatus.BAD_REQUEST
     code: str = "bad_request"
@@ -32,10 +37,12 @@ class AppError(Exception):
         *,
         code: str | None = None,
         details: dict[str, Any] | None = None,
+        keep_changes: bool = False,
     ) -> None:
         self.message = message or self.message
         self.code = code or self.code
         self.details: dict[str, Any] = details or {}
+        self.keep_changes = keep_changes
         super().__init__(self.message)
 
 
