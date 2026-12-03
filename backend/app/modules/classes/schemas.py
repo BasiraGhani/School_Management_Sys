@@ -137,5 +137,6 @@ class SectionRead(BaseModel):
     gender: SectionGender
     capacity: int | None
     room: str | None
+    enrolled_count: int = Field(description="Students actively enrolled.")
     created_at: datetime
     updated_at: datetime

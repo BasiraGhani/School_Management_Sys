@@ -21,6 +21,7 @@ from pydantic_core import PydanticCustomError
 
 from app.core import clock
 from app.core.text import normalize_digits
+from app.modules.enrollments.models import EnrollmentStatus
 from app.modules.students.models import GuardianRelation, StudentGender, StudentStatus
 
 MAX_GUARDIANS = 10
@@ -222,6 +223,20 @@ class StatusChange(BaseModel):
     reason: Text500
 
 
+class EnrollmentSummary(BaseModel):
+    """The student's enrollment in the current academic year."""
+
+    id: int
+    academic_year_id: int
+    academic_year_name: str
+    section_id: int
+    section_name: str
+    grade_level_id: int
+    grade_level_name: str
+    roll_no: int | None
+    status: EnrollmentStatus
+
+
 class StudentListItem(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -234,6 +249,7 @@ class StudentListItem(BaseModel):
     date_of_birth: date | None
     phone: str | None
     status: StudentStatus
+    current_enrollment: EnrollmentSummary | None = None
 
 
 class StudentRead(BaseModel):
@@ -259,5 +275,6 @@ class StudentRead(BaseModel):
     status_reason: str | None
     notes: str | None
     guardians: list[StudentGuardianRead]
+    current_enrollment: EnrollmentSummary | None
     created_at: datetime
     updated_at: datetime
