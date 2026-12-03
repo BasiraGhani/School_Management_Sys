@@ -117,3 +117,9 @@ Revisit when: openapi-typescript supports TypeScript 6 (drop the override), or t
 Decision: Besides the server's codes, the client produces `network_error` (no response), `server_unavailable` (5xx without an envelope, e.g. Vite's 502 when the backend is down) and `unexpected_response`. Queries are not retried on 4xx. Only unexpected errors raise a global toast; expected ones (4xx with an envelope) are the screen's job; `meta.silentErrors` opts out. `app.main:app` is built lazily (PEP 562) so the CLI and tests can import the module without building an app from the environment.
 Why: A form can map a 422 onto fields and a list can show "not found", but a dropped connection needs telling wherever the user is. The lazy app keeps `python -m app.cli export-openapi` working on a server whose environment would refuse to start the app (tested).
 Revisit when: Offline queueing or a connection banner replaces per-error toasts.
+
+## D-022 · Backend test client uses httpx2 instead of httpx · 2026-12-03 · P0-06
+Decision: The dev dependency `httpx` is replaced by `httpx2` (Pydantic's successor to httpx), and `CLAUDE.md` §3 is updated. pytest turns `StarletteDeprecationWarning` into an error so a fallback to plain httpx fails the suite.
+Why: Starlette's `TestClient` (used through FastAPI's) now prefers `httpx2` and warns that using `httpx` is deprecated. The application itself makes no HTTP calls, so only the tests are affected. httpx2 also brings `truststore` (system certificate store), which matters only for outgoing HTTPS.
+Revisit when: The backend needs an HTTP client at runtime; use httpx2 there too.
+

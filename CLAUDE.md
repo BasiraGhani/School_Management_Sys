@@ -29,7 +29,7 @@ Before starting a task, read its entry in `TASKS.md` and the sections of the doc
 | ORM / migrations | SQLAlchemy 2.0 (synchronous, typed), Alembic |
 | Database | SQLite in development; PostgreSQL (psycopg 3) in Phase 9. Code must run on both from day one |
 | Auth | PyJWT, `pwdlib[argon2]` |
-| Backend tooling | uv, ruff (lint and format), mypy, pytest, httpx |
+| Backend tooling | uv, ruff (lint and format), mypy, pytest, httpx2 (test client) |
 | Frontend | React, TypeScript (strict), Vite, React Router |
 | Data and forms | TanStack Query, React Hook Form, Zod, openapi-typescript |
 | UI | Tailwind CSS, shadcn/ui, i18next |
