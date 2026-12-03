@@ -20,7 +20,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 0 Foundation | 7 / 7 |
 | 1 Authentication and users | 7 / 7 |
 | 2 School setup | 6 / 6 |
-| 3 Students | 2 / 6 |
+| 3 Students | 3 / 6 |
 | 4 Staff and timetable | 0 / 5 |
 | 5 Attendance | 0 / 5 |
 | 6 Exams and results | 0 / 7 |
@@ -354,7 +354,7 @@ Update the count for your phase when you tick a task.
   - Status changes require a date and reason and are audited; date of birth cannot be in the future.
 
 ### P3-02 · Enrollment API · L
-- [ ] Not started
+- [x] Done 2026-12-03
 - **Depends on:** P3-01
 - **Refs:** FR-ENR-1…6; DATA_MODEL enrollments
 - **Scope**

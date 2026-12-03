@@ -54,10 +54,24 @@ def list_students(
     ] = None,
     status: StudentStatus | None = None,
     gender: StudentGender | None = None,
+    academic_year_id: Annotated[int | None, Query(ge=1)] = None,
+    grade_level_id: Annotated[int | None, Query(ge=1)] = None,
+    section_id: Annotated[int | None, Query(ge=1)] = None,
     sort: SortParam = None,
 ) -> Page[StudentListItem]:
-    """By name by default; sortable by `name` or `admission_no`."""
-    return service.list_students(db, params, q=q, status=status, gender=gender, sort=sort)
+    """By name by default; sortable by `name` or `admission_no`. Each student comes with
+    their enrollment in the current year."""
+    return service.list_students(
+        db,
+        params,
+        q=q,
+        status=status,
+        gender=gender,
+        academic_year_id=academic_year_id,
+        grade_level_id=grade_level_id,
+        section_id=section_id,
+        sort=sort,
+    )
 
 
 @router.post(
@@ -65,12 +79,12 @@ def list_students(
 )
 def create_student(body: StudentCreate, actor: Writer, db: DbSession) -> StudentRead:
     """Admit a student, optionally with guardians (new or existing)."""
-    return service.student_read(service.create_student(db, actor=actor, data=body))
+    return service.student_read(db, service.create_student(db, actor=actor, data=body))
 
 
 @router.get("/students/{student_id}", response_model=StudentRead, tags=["students"])
 def read_student(student_id: StudentId, _: Reader, db: DbSession) -> StudentRead:
-    return service.student_read(service.get_student(db, student_id))
+    return service.student_read(db, service.get_student(db, student_id))
 
 
 @router.patch("/students/{student_id}", response_model=StudentRead, tags=["students"])
@@ -80,7 +94,7 @@ def update_student(
     student = service.update_student(
         db, actor=actor, student=service.get_student(db, student_id), changes=body
     )
-    return service.student_read(student)
+    return service.student_read(db, student)
 
 
 @router.post("/students/{student_id}/status", response_model=StudentRead, tags=["students"])
@@ -91,7 +105,7 @@ def change_status(
     student = service.change_status(
         db, actor=actor, student=service.get_student(db, student_id), change=body
     )
-    return service.student_read(student)
+    return service.student_read(db, student)
 
 
 @router.delete(
@@ -137,7 +151,7 @@ def add_guardian(
     student = service.add_guardian(
         db, actor=actor, student=service.get_student(db, student_id), data=body
     )
-    return service.student_read(student)
+    return service.student_read(db, student)
 
 
 @router.patch(
@@ -160,7 +174,7 @@ def update_guardian(
         guardian_id=guardian_id,
         changes=body,
     )
-    return service.student_read(student)
+    return service.student_read(db, student)
 
 
 @router.delete(
@@ -175,7 +189,7 @@ def remove_guardian(
     student = service.remove_guardian(
         db, actor=actor, student=service.get_student(db, student_id), guardian_id=guardian_id
     )
-    return service.student_read(student)
+    return service.student_read(db, student)
 
 
 @router.get("/students/{student_id}/siblings", response_model=Page[StudentBrief], tags=["students"])

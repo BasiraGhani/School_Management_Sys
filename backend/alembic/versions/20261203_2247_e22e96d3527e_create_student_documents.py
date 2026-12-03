@@ -1,7 +1,7 @@
 """Create student_documents (P3-03).
 
 Revision ID: e22e96d3527e
-Revises: 852dd9a1bac7
+Revises: 4dd4f7fef732
 Create Date: 2026-12-03 22:47:09.289318
 
 """
@@ -13,7 +13,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "e22e96d3527e"
-down_revision: str | Sequence[str] | None = "852dd9a1bac7"
+down_revision: str | Sequence[str] | None = "4dd4f7fef732"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

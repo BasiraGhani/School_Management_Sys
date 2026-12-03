@@ -13,7 +13,7 @@ Rules:
 from collections.abc import Sequence
 from typing import Any
 
-from sqlalchemy import Select, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.orm import QueryableAttribute, Session, contains_eager
 
 from app.core import audit
@@ -36,6 +36,7 @@ from app.modules.classes.schemas import (
     ShiftRead,
     ShiftUpdate,
 )
+from app.modules.enrollments.models import Enrollment, EnrollmentStatus
 from app.modules.settings.service import get_school_settings
 from app.modules.users.models import User
 
@@ -214,7 +215,26 @@ def _sections() -> Select[Section]:
     )
 
 
-def section_read(section: Section) -> SectionRead:
+def enrolled_counts(db: Session, section_ids: list[int]) -> dict[int, int]:
+    """Active enrollments per section, in one query."""
+    if not section_ids:
+        return {}
+    rows = db.execute(
+        select(Enrollment.section_id, func.count())
+        .where(
+            Enrollment.section_id.in_(section_ids),
+            Enrollment.status == EnrollmentStatus.ACTIVE,
+        )
+        .group_by(Enrollment.section_id)
+    )
+    return {section_id: count for section_id, count in rows}
+
+
+def section_read(db: Session, section: Section) -> SectionRead:
+    return _section_read(section, enrolled_counts(db, [section.id]).get(section.id, 0))
+
+
+def _section_read(section: Section, enrolled: int) -> SectionRead:
     return SectionRead(
         id=section.id,
         academic_year_id=section.academic_year_id,
@@ -228,6 +248,7 @@ def section_read(section: Section) -> SectionRead:
         gender=section.gender,
         capacity=section.capacity,
         room=section.room,
+        enrolled_count=enrolled,
         created_at=section.created_at,
         updated_at=section.updated_at,
     )
@@ -266,7 +287,9 @@ def list_sections(
         Section.name,
         Section.id,
     )
-    return paginate(db, stmt, params).map(section_read)
+    page = paginate(db, stmt, params)
+    counts = enrolled_counts(db, [section.id for section in page.items])
+    return page.map(lambda section: _section_read(section, counts.get(section.id, 0)))
 
 
 def _referenced[M: Base](db: Session, model: type[M], obj_id: int, field: str) -> M:

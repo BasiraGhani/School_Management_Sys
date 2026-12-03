@@ -148,12 +148,12 @@ def list_sections(
 )
 def create_section(body: SectionCreate, actor: Manager, db: DbSession) -> SectionRead:
     """Refused in a closed year (409 `year_closed`)."""
-    return service.section_read(service.create_section(db, actor=actor, data=body))
+    return service.section_read(db, service.create_section(db, actor=actor, data=body))
 
 
 @router.get("/sections/{section_id}", response_model=SectionRead, tags=["sections"])
 def read_section(section_id: Id, _: Reader, db: DbSession) -> SectionRead:
-    return service.section_read(service.get_section(db, section_id))
+    return service.section_read(db, service.get_section(db, section_id))
 
 
 @router.patch("/sections/{section_id}", response_model=SectionRead, tags=["sections"])
@@ -164,7 +164,7 @@ def update_section(
     section = service.update_section(
         db, actor=actor, section=service.get_section(db, section_id), changes=body
     )
-    return service.section_read(section)
+    return service.section_read(db, section)
 
 
 @router.delete(
