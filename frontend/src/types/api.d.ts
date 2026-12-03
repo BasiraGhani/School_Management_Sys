@@ -311,6 +311,31 @@ export interface paths {
     patch: operations['update_grade_api_v1_grade_levels__grade_id__patch']
     trace?: never
   }
+  '/api/v1/grade-levels/{grade_id}/subjects': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Curriculum
+     * @description The grade's subjects in `sort_order`.
+     */
+    get: operations['list_curriculum_api_v1_grade_levels__grade_id__subjects_get']
+    /**
+     * Replace Curriculum
+     * @description Replace the grade's whole subject list; returns it in `sort_order`. Nothing changes if
+     *     any item is invalid: a subject may appear once and must exist and be active.
+     */
+    put: operations['replace_curriculum_api_v1_grade_levels__grade_id__subjects_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/health': {
     parameters: {
       query?: never
@@ -480,6 +505,89 @@ export interface paths {
     head?: never
     /** Update Shift */
     patch: operations['update_shift_api_v1_shifts__shift_id__patch']
+    trace?: never
+  }
+  '/api/v1/subjects': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Subjects
+     * @description By name by default; sortable by name or code.
+     */
+    get: operations['list_subjects_api_v1_subjects_get']
+    put?: never
+    /**
+     * Create Subject
+     * @description The code is stored in upper case and is unique regardless of case.
+     */
+    post: operations['create_subject_api_v1_subjects_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/subjects/{subject_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Subject */
+    get: operations['read_subject_api_v1_subjects__subject_id__get']
+    put?: never
+    post?: never
+    /**
+     * Delete Subject
+     * @description 409 `has_dependents` when the subject is in use; deactivate it instead.
+     */
+    delete: operations['delete_subject_api_v1_subjects__subject_id__delete']
+    options?: never
+    head?: never
+    /** Update Subject */
+    patch: operations['update_subject_api_v1_subjects__subject_id__patch']
+    trace?: never
+  }
+  '/api/v1/subjects/{subject_id}/activate': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Activate Subject */
+    post: operations['activate_subject_api_v1_subjects__subject_id__activate_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/subjects/{subject_id}/deactivate': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Deactivate Subject
+     * @description Use instead of delete for a subject that is in use.
+     */
+    post: operations['deactivate_subject_api_v1_subjects__subject_id__deactivate_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
     trace?: never
   }
   '/api/v1/users': {
@@ -700,6 +808,36 @@ export interface components {
       /** New Password */
       new_password: string
     }
+    /**
+     * CurriculumItem
+     * @description One subject of a grade, as sent in `PUT /grade-levels/{id}/subjects`.
+     */
+    CurriculumItem: {
+      /**
+       * Counts In Total
+       * @default true
+       */
+      counts_in_total: boolean
+      /** Sort Order */
+      sort_order: number
+      /** Subject Id */
+      subject_id: number
+    }
+    /** CurriculumItemRead */
+    CurriculumItemRead: {
+      /** Counts In Total */
+      counts_in_total: boolean
+      /** Sort Order */
+      sort_order: number
+      /** Subject Code */
+      subject_code: string
+      /** Subject Id */
+      subject_id: number
+      /** Subject Is Active */
+      subject_is_active: boolean
+      /** Subject Name */
+      subject_name: string
+    }
     /** GradeLevelCreate */
     GradeLevelCreate: {
       /** Level Number */
@@ -830,6 +968,17 @@ export interface components {
       /** Total */
       total: number
     }
+    /** Page[CurriculumItemRead] */
+    Page_CurriculumItemRead_: {
+      /** Items */
+      items: components['schemas']['CurriculumItemRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
     /** Page[GradeLevelRead] */
     Page_GradeLevelRead_: {
       /** Items */
@@ -856,6 +1005,17 @@ export interface components {
     Page_ShiftRead_: {
       /** Items */
       items: components['schemas']['ShiftRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[SubjectRead] */
+    Page_SubjectRead_: {
+      /** Items */
+      items: components['schemas']['SubjectRead'][]
       /** Page */
       page: number
       /** Page Size */
@@ -1207,6 +1367,50 @@ export interface components {
       name?: string | null
       /** Start Time */
       start_time?: string | null
+    }
+    /** SubjectCreate */
+    SubjectCreate: {
+      /**
+       * Code
+       * @example MATH
+       */
+      code: string
+      /**
+       * Name
+       * @example Mathematics
+       */
+      name: string
+    }
+    /** SubjectRead */
+    SubjectRead: {
+      /** Code */
+      code: string
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Id */
+      id: number
+      /** Is Active */
+      is_active: boolean
+      /** Name */
+      name: string
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string
+    }
+    /**
+     * SubjectUpdate
+     * @description PATCH: omitted fields are unchanged. Activation has its own endpoints.
+     */
+    SubjectUpdate: {
+      /** Code */
+      code?: string | null
+      /** Name */
+      name?: string | null
     }
     /** TemporaryPassword */
     TemporaryPassword: {
@@ -2250,6 +2454,75 @@ export interface operations {
       }
     }
   }
+  list_curriculum_api_v1_grade_levels__grade_id__subjects_get: {
+    parameters: {
+      query?: {
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path: {
+        grade_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_CurriculumItemRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  replace_curriculum_api_v1_grade_levels__grade_id__subjects_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        grade_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CurriculumItem'][]
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CurriculumItemRead'][]
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   health_api_v1_health_get: {
     parameters: {
       query?: never
@@ -2711,6 +2984,233 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['ShiftRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_subjects_api_v1_subjects_get: {
+    parameters: {
+      query?: {
+        /** @description Name or code contains */
+        q?: string | null
+        is_active?: boolean | null
+        /** @description Field to sort by; prefix with '-' for descending. */
+        sort?: string | null
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_SubjectRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_subject_api_v1_subjects_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SubjectCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SubjectRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_subject_api_v1_subjects__subject_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        subject_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SubjectRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  delete_subject_api_v1_subjects__subject_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        subject_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_subject_api_v1_subjects__subject_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        subject_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SubjectUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SubjectRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  activate_subject_api_v1_subjects__subject_id__activate_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        subject_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SubjectRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  deactivate_subject_api_v1_subjects__subject_id__deactivate_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        subject_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SubjectRead']
         }
       }
       /** @description Validation Error */

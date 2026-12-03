@@ -54,6 +54,7 @@ backend/
         models.py  schemas.py  service.py  router.py
       academics/         academic years and terms; ensure_year_open()
       classes/           grade levels, shifts, sections; seed_reference()
+      subjects/          subjects and each grade's curriculum
       system/            health check (later: system info, backups)
   alembic/
   tests/
