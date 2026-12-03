@@ -11,6 +11,7 @@ from app.modules.academics.models import AcademicYear, Term
 from app.modules.auth.models import RefreshToken
 from app.modules.classes.models import GradeLevel, Section, Shift
 from app.modules.settings.models import Setting
+from app.modules.students.models import Guardian, Student, StudentGuardian
 from app.modules.subjects.models import GradeSubject, Subject
 from app.modules.users.models import User, UserRole
 
@@ -20,11 +21,14 @@ __all__ = [
     "Base",
     "GradeLevel",
     "GradeSubject",
+    "Guardian",
     "RefreshToken",
     "Section",
     "SequenceCounter",
     "Setting",
     "Shift",
+    "Student",
+    "StudentGuardian",
     "Subject",
     "Term",
     "User",

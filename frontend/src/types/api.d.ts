@@ -336,6 +336,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/guardians': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Find Guardians
+     * @description Find an existing guardian to link, by phone.
+     */
+    get: operations['find_guardians_api_v1_guardians_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/health': {
     parameters: {
       query?: never
@@ -505,6 +525,140 @@ export interface paths {
     head?: never
     /** Update Shift */
     patch: operations['update_shift_api_v1_shifts__shift_id__patch']
+    trace?: never
+  }
+  '/api/v1/students': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Students
+     * @description By name by default; sortable by `name` or `admission_no`.
+     */
+    get: operations['list_students_api_v1_students_get']
+    put?: never
+    /**
+     * Create Student
+     * @description Admit a student, optionally with guardians (new or existing).
+     */
+    post: operations['create_student_api_v1_students_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/students/{student_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Student */
+    get: operations['read_student_api_v1_students__student_id__get']
+    put?: never
+    post?: never
+    /**
+     * Delete Student
+     * @description Admin only, and only for a student nothing else refers to (409 `has_dependents`).
+     */
+    delete: operations['delete_student_api_v1_students__student_id__delete']
+    options?: never
+    head?: never
+    /** Update Student */
+    patch: operations['update_student_api_v1_students__student_id__patch']
+    trace?: never
+  }
+  '/api/v1/students/{student_id}/guardians': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Guardians
+     * @description In the order they were linked.
+     */
+    get: operations['list_guardians_api_v1_students__student_id__guardians_get']
+    put?: never
+    /**
+     * Add Guardian
+     * @description Link a new or existing guardian. The first guardian becomes primary.
+     */
+    post: operations['add_guardian_api_v1_students__student_id__guardians_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/students/{student_id}/guardians/{guardian_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /**
+     * Remove Guardian
+     * @description Unlink a guardian; the next one becomes primary if this was the primary.
+     */
+    delete: operations['remove_guardian_api_v1_students__student_id__guardians__guardian_id__delete']
+    options?: never
+    head?: never
+    /**
+     * Update Guardian
+     * @description Change the relation, make this guardian primary, or edit the guardian's details.
+     */
+    patch: operations['update_guardian_api_v1_students__student_id__guardians__guardian_id__patch']
+    trace?: never
+  }
+  '/api/v1/students/{student_id}/siblings': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Siblings
+     * @description Students who share a guardian with this one.
+     */
+    get: operations['list_siblings_api_v1_students__student_id__siblings_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/students/{student_id}/status': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Change Status
+     * @description Suspend, withdraw, transfer out, graduate or reactivate, with a date and reason.
+     */
+    post: operations['change_status_api_v1_students__student_id__status_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
     trace?: never
   }
   '/api/v1/subjects': {
@@ -864,6 +1018,88 @@ export interface components {
       /** Name */
       name?: string | null
     }
+    /** GuardianCreate */
+    GuardianCreate: {
+      /** Address */
+      address?: string | null
+      /** Full Name */
+      full_name: string
+      /** Occupation */
+      occupation?: string | null
+      /**
+       * Phone
+       * @example 0700 123 456
+       */
+      phone: string
+      /** Phone Alt */
+      phone_alt?: string | null
+      /** Tazkira No */
+      tazkira_no?: string | null
+    }
+    /**
+     * GuardianLinkCreate
+     * @description Link a guardian to a student: an existing one (`guardian_id`) or a new one (`guardian`).
+     *     The first guardian of a student is primary whatever `is_primary` says.
+     */
+    GuardianLinkCreate: {
+      guardian?: components['schemas']['GuardianCreate'] | null
+      /** Guardian Id */
+      guardian_id?: number | null
+      /**
+       * Is Primary
+       * @default false
+       */
+      is_primary: boolean
+      relation: components['schemas']['GuardianRelation']
+    }
+    /**
+     * GuardianLinkUpdate
+     * @description PATCH a student's guardian: the link (relation, primary) and the guardian's details.
+     *     The details are shared by every student the guardian is linked to.
+     */
+    GuardianLinkUpdate: {
+      /** Address */
+      address?: string | null
+      /** Full Name */
+      full_name?: string | null
+      /**
+       * Is Primary
+       * @description Only `true`: make another guardian primary to change the primary.
+       */
+      is_primary?: boolean | null
+      /** Occupation */
+      occupation?: string | null
+      /** Phone */
+      phone?: string | null
+      /** Phone Alt */
+      phone_alt?: string | null
+      relation?: components['schemas']['GuardianRelation'] | null
+      /** Tazkira No */
+      tazkira_no?: string | null
+    }
+    /**
+     * GuardianRead
+     * @description A guardian found by phone, with the students already linked (to recognise them).
+     */
+    GuardianRead: {
+      /** Full Name */
+      full_name: string
+      /** Id */
+      id: number
+      /** Occupation */
+      occupation: string | null
+      /** Phone */
+      phone: string
+      /** Phone Alt */
+      phone_alt: string | null
+      /** Students */
+      students: components['schemas']['StudentBrief'][]
+    }
+    /**
+     * GuardianRelation
+     * @enum {string}
+     */
+    GuardianRelation: 'father' | 'mother' | 'brother' | 'sister' | 'uncle' | 'grandfather' | 'other'
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
@@ -990,6 +1226,17 @@ export interface components {
       /** Total */
       total: number
     }
+    /** Page[GuardianRead] */
+    Page_GuardianRead_: {
+      /** Items */
+      items: components['schemas']['GuardianRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
     /** Page[SectionRead] */
     Page_SectionRead_: {
       /** Items */
@@ -1005,6 +1252,39 @@ export interface components {
     Page_ShiftRead_: {
       /** Items */
       items: components['schemas']['ShiftRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[StudentBrief] */
+    Page_StudentBrief_: {
+      /** Items */
+      items: components['schemas']['StudentBrief'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[StudentGuardianRead] */
+    Page_StudentGuardianRead_: {
+      /** Items */
+      items: components['schemas']['StudentGuardianRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[StudentListItem] */
+    Page_StudentListItem_: {
+      /** Items */
+      items: components['schemas']['StudentListItem'][]
       /** Page */
       page: number
       /** Page Size */
@@ -1367,6 +1647,224 @@ export interface components {
       name?: string | null
       /** Start Time */
       start_time?: string | null
+    }
+    /** StatusChange */
+    StatusChange: {
+      /**
+       * Date
+       * Format: date
+       */
+      date: string
+      /** Reason */
+      reason: string
+      status: components['schemas']['StudentStatus']
+    }
+    /** StudentBrief */
+    StudentBrief: {
+      /** Admission No */
+      admission_no: string
+      /** Father Name */
+      father_name: string
+      /** First Name */
+      first_name: string
+      /** Id */
+      id: number
+      /** Last Name */
+      last_name: string | null
+      status: components['schemas']['StudentStatus']
+    }
+    /** StudentCreate */
+    StudentCreate: {
+      /** Address */
+      address?: string | null
+      /**
+       * Admission Date
+       * Format: date
+       */
+      admission_date: string
+      /**
+       * Admission No
+       * @description Leave out to get the next number in the school's format.
+       */
+      admission_no?: string | null
+      /** Date Of Birth */
+      date_of_birth?: string | null
+      /** District */
+      district?: string | null
+      /** Father Name */
+      father_name: string
+      /** First Name */
+      first_name: string
+      gender: components['schemas']['StudentGender']
+      /** Grandfather Name */
+      grandfather_name?: string | null
+      /** Guardians */
+      guardians?: components['schemas']['GuardianLinkCreate'][]
+      /** Last Name */
+      last_name?: string | null
+      /** Name En */
+      name_en?: string | null
+      /** Notes */
+      notes?: string | null
+      /** Phone */
+      phone?: string | null
+      /** Place Of Birth */
+      place_of_birth?: string | null
+      /** Previous School */
+      previous_school?: string | null
+      /** Province */
+      province?: string | null
+      /** Tazkira No */
+      tazkira_no?: string | null
+    }
+    /**
+     * StudentGender
+     * @enum {string}
+     */
+    StudentGender: 'male' | 'female'
+    /**
+     * StudentGuardianRead
+     * @description A guardian as linked to one student.
+     */
+    StudentGuardianRead: {
+      /** Address */
+      address: string | null
+      /** Full Name */
+      full_name: string
+      /** Guardian Id */
+      guardian_id: number
+      /** Is Primary */
+      is_primary: boolean
+      /** Occupation */
+      occupation: string | null
+      /** Phone */
+      phone: string
+      /** Phone Alt */
+      phone_alt: string | null
+      relation: components['schemas']['GuardianRelation']
+      /** Tazkira No */
+      tazkira_no: string | null
+    }
+    /** StudentListItem */
+    StudentListItem: {
+      /** Admission No */
+      admission_no: string
+      /** Date Of Birth */
+      date_of_birth: string | null
+      /** Father Name */
+      father_name: string
+      /** First Name */
+      first_name: string
+      gender: components['schemas']['StudentGender']
+      /** Id */
+      id: number
+      /** Last Name */
+      last_name: string | null
+      /** Phone */
+      phone: string | null
+      status: components['schemas']['StudentStatus']
+    }
+    /** StudentRead */
+    StudentRead: {
+      /** Address */
+      address: string | null
+      /**
+       * Admission Date
+       * Format: date
+       */
+      admission_date: string
+      /** Admission No */
+      admission_no: string
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Date Of Birth */
+      date_of_birth: string | null
+      /** District */
+      district: string | null
+      /** Father Name */
+      father_name: string
+      /** First Name */
+      first_name: string
+      gender: components['schemas']['StudentGender']
+      /** Grandfather Name */
+      grandfather_name: string | null
+      /** Guardians */
+      guardians: components['schemas']['StudentGuardianRead'][]
+      /** Id */
+      id: number
+      /** Last Name */
+      last_name: string | null
+      /** Name En */
+      name_en: string | null
+      /** Notes */
+      notes: string | null
+      /** Phone */
+      phone: string | null
+      /** Place Of Birth */
+      place_of_birth: string | null
+      /** Previous School */
+      previous_school: string | null
+      /** Province */
+      province: string | null
+      status: components['schemas']['StudentStatus']
+      /** Status Date */
+      status_date: string | null
+      /** Status Reason */
+      status_reason: string | null
+      /** Tazkira No */
+      tazkira_no: string | null
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string
+    }
+    /**
+     * StudentStatus
+     * @enum {string}
+     */
+    StudentStatus: 'active' | 'suspended' | 'withdrawn' | 'transferred_out' | 'graduated'
+    /**
+     * StudentUpdate
+     * @description PATCH: omitted fields are unchanged. Status changes go through `POST …/status`.
+     */
+    StudentUpdate: {
+      /** Address */
+      address?: string | null
+      /** Admission Date */
+      admission_date?: string | null
+      /** Admission No */
+      admission_no?: string | null
+      /** Date Of Birth */
+      date_of_birth?: string | null
+      /** District */
+      district?: string | null
+      /** Father Name */
+      father_name?: string | null
+      /** First Name */
+      first_name?: string | null
+      gender?: components['schemas']['StudentGender'] | null
+      /** Grandfather Name */
+      grandfather_name?: string | null
+      /** Last Name */
+      last_name?: string | null
+      /** Name En */
+      name_en?: string | null
+      /** Notes */
+      notes?: string | null
+      /** Phone */
+      phone?: string | null
+      /** Place Of Birth */
+      place_of_birth?: string | null
+      /** Previous School */
+      previous_school?: string | null
+      /** Province */
+      province?: string | null
+      /** Tazkira No */
+      tazkira_no?: string | null
     }
     /** SubjectCreate */
     SubjectCreate: {
@@ -2523,6 +3021,40 @@ export interface operations {
       }
     }
   }
+  find_guardians_api_v1_guardians_get: {
+    parameters: {
+      query: {
+        /** @description Part of a phone */
+        phone: string
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_GuardianRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   health_api_v1_health_get: {
     parameters: {
       query?: never
@@ -2984,6 +3516,378 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['ShiftRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_students_api_v1_students_get: {
+    parameters: {
+      query?: {
+        /** @description Names, admission number or phone; every word must match */
+        q?: string | null
+        status?: components['schemas']['StudentStatus'] | null
+        gender?: components['schemas']['StudentGender'] | null
+        /** @description Field to sort by; prefix with '-' for descending. */
+        sort?: string | null
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_StudentListItem_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_student_api_v1_students_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StudentCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StudentRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_student_api_v1_students__student_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        student_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StudentRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  delete_student_api_v1_students__student_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        student_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_student_api_v1_students__student_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        student_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StudentUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StudentRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_guardians_api_v1_students__student_id__guardians_get: {
+    parameters: {
+      query?: {
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path: {
+        student_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_StudentGuardianRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  add_guardian_api_v1_students__student_id__guardians_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        student_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GuardianLinkCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StudentRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  remove_guardian_api_v1_students__student_id__guardians__guardian_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        student_id: number
+        guardian_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StudentRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_guardian_api_v1_students__student_id__guardians__guardian_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        student_id: number
+        guardian_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GuardianLinkUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StudentRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_siblings_api_v1_students__student_id__siblings_get: {
+    parameters: {
+      query?: {
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path: {
+        student_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_StudentBrief_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  change_status_api_v1_students__student_id__status_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        student_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StatusChange']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StudentRead']
         }
       }
       /** @description Validation Error */

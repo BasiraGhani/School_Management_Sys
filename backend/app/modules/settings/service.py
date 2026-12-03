@@ -1,15 +1,19 @@
 """School settings: read with defaults, replace, logo (FR-SET-1…4). Services never commit."""
 
-from typing import Any
+import string
+from collections.abc import Callable
+from typing import Any, Literal
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core import audit, clock
 from app.core.audit import AuditAction
+from app.core.calendar import period_of
 from app.core.config import API_PREFIX
 from app.core.errors import NotFound, ValidationFailed
 from app.core.files import IMAGE_MAX_BYTES, IMAGE_TYPES, SUFFIXES, detect_type
+from app.core.sequences import next_sequence
 from app.core.storage import Storage
 from app.modules.settings.models import Setting
 from app.modules.settings.schemas import PublicSettings, SchoolSettings, SettingsRead
@@ -129,3 +133,26 @@ def load_timezone(db: Session) -> None:
     row = db.scalars(select(Setting).where(Setting.key == "timezone")).one_or_none()
     if row is not None:
         clock.set_school_timezone(SchoolSettings(timezone=row.value).timezone)
+
+
+NumberKind = Literal["admission", "staff", "invoice", "receipt"]
+
+
+def next_number(
+    db: Session, kind: NumberKind, *, taken: Callable[[str], bool] = lambda _: False
+) -> str:
+    """The next running number of `kind` in the school's format (FR-SET-4, CLAUDE.md rule 7).
+
+    `{year}` is the current year in the school's calendar. A format with `{year}` counts from
+    1 again each year (the sequence key includes the year); one without counts on for ever.
+    Numbers for which `taken(number)` is true (entered by hand earlier) are skipped.
+    """
+    settings = get_school_settings(db)
+    template: str = getattr(settings.number_formats, kind)
+    uses_year = "year" in {name for _, name, _, _ in string.Formatter().parse(template)}
+    year, _ = period_of(clock.today(), settings.calendar)
+    key = f"{kind}:{year}" if uses_year else kind
+    while True:
+        number: str = template.format(seq=next_sequence(db, key), year=year)
+        if not taken(number):
+            return number

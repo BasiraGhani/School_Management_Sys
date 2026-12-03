@@ -52,6 +52,8 @@ known-third-party = ["alembic"]
 [tool.ruff.lint.per-file-ignores]
 # clock.py is the one place allowed to read the system clock (CLAUDE.md rule 8).
 "app/core/clock.py" = ["DTZ"]
+# Tests type Persian and Arabic digits on purpose (FR-I18N-4); they look like Latin letters.
+"tests/**" = ["RUF001", "RUF003"]
 
 [tool.mypy]
 python_version = "3.12"
