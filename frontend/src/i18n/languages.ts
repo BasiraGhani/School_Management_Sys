@@ -10,7 +10,7 @@ export type Direction = (typeof LANGUAGES)[Language]['dir']
 
 export const SUPPORTED_LANGUAGES = Object.keys(LANGUAGES) as Language[]
 
-/** Used until the school's default language is read from settings (P2-05). */
+/** Used until the school's default language arrives from settings (see `applySchoolDefaultLanguage`). */
 export const DEFAULT_LANGUAGE: Language = 'fa'
 
 export function isLanguage(value: unknown): value is Language {

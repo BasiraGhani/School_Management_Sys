@@ -12,5 +12,10 @@
   "last_admin": "This is the last active admin. Make another user an admin first.",
   "cannot_deactivate_self": "You cannot deactivate your own account.",
   "password_change_required": "Change your password first.",
-  "out_of_scope": "This is outside your classes."
+  "out_of_scope": "This is outside your classes.",
+  "year_closed": "This academic year is closed. Reopen it to make changes.",
+  "has_dependents": "This is still in use and cannot be deleted.",
+  "date_overlap": "These dates overlap another record.",
+  "year_is_current": "This is the current year. Make another year current first.",
+  "terms_outside_year": "Some terms would fall outside the new dates. Change the terms first."
 }

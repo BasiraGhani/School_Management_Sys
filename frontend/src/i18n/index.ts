@@ -17,27 +17,42 @@ import {
   isLanguage,
   type Language,
 } from '@/i18n/languages'
+import enAcademics from '@/i18n/locales/en/academics.json'
 import enAudit from '@/i18n/locales/en/audit.json'
 import enAuth from '@/i18n/locales/en/auth.json'
 import enCommon from '@/i18n/locales/en/common.json'
 import enDashboard from '@/i18n/locales/en/dashboard.json'
 import enErrors from '@/i18n/locales/en/errors.json'
+import enSettings from '@/i18n/locales/en/settings.json'
 import enUsers from '@/i18n/locales/en/users.json'
+import faAcademics from '@/i18n/locales/fa/academics.json'
 import faAudit from '@/i18n/locales/fa/audit.json'
 import faAuth from '@/i18n/locales/fa/auth.json'
 import faCommon from '@/i18n/locales/fa/common.json'
 import faDashboard from '@/i18n/locales/fa/dashboard.json'
 import faErrors from '@/i18n/locales/fa/errors.json'
+import faSettings from '@/i18n/locales/fa/settings.json'
 import faUsers from '@/i18n/locales/fa/users.json'
+import psAcademics from '@/i18n/locales/ps/academics.json'
 import psAudit from '@/i18n/locales/ps/audit.json'
 import psAuth from '@/i18n/locales/ps/auth.json'
 import psCommon from '@/i18n/locales/ps/common.json'
 import psDashboard from '@/i18n/locales/ps/dashboard.json'
 import psErrors from '@/i18n/locales/ps/errors.json'
+import psSettings from '@/i18n/locales/ps/settings.json'
 import psUsers from '@/i18n/locales/ps/users.json'
 import { readPreference, writePreference } from '@/lib/storage'
 
-export const NAMESPACES = ['common', 'errors', 'dashboard', 'auth', 'users', 'audit'] as const
+export const NAMESPACES = [
+  'common',
+  'errors',
+  'dashboard',
+  'auth',
+  'users',
+  'audit',
+  'settings',
+  'academics',
+] as const
 
 export const resources = {
   en: {
@@ -47,6 +62,8 @@ export const resources = {
     auth: enAuth,
     users: enUsers,
     audit: enAudit,
+    settings: enSettings,
+    academics: enAcademics,
   },
   fa: {
     common: faCommon,
@@ -55,6 +72,8 @@ export const resources = {
     auth: faAuth,
     users: faUsers,
     audit: faAudit,
+    settings: faSettings,
+    academics: faAcademics,
   },
   ps: {
     common: psCommon,
@@ -63,6 +82,8 @@ export const resources = {
     auth: psAuth,
     users: psUsers,
     audit: psAudit,
+    settings: psSettings,
+    academics: psAcademics,
   },
 } as const
 
@@ -78,6 +99,15 @@ export function applyDocumentLanguage(language: Language): void {
   const root = document.documentElement
   root.lang = language
   root.dir = directionOf(language)
+}
+
+/**
+ * Switch to the school's default language (from settings), unless a language has been chosen
+ * on this device already: by the user, or from their profile at sign-in.
+ */
+export function applySchoolDefaultLanguage(language: Language): void {
+  if (readPreference(LANGUAGE_STORAGE_KEY) !== null) return
+  if (i18n.language !== language) void i18n.changeLanguage(language)
 }
 
 /** The active UI language, narrowed to a supported one. */

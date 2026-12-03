@@ -2,17 +2,16 @@ import { useTranslation } from 'react-i18next'
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useLanguage } from '@/i18n/useLanguage'
-import { formatDate, todayIso } from '@/lib/calendar'
+import { useFormat } from '@/lib/settings/useFormat'
 
 const CARDS = ['students', 'attendance', 'fees'] as const
 
 /** Placeholder until the role dashboards arrive in P8-01. */
 export function DashboardPage() {
   const { t } = useTranslation('dashboard')
-  const { language } = useLanguage()
+  const format = useFormat()
   // The calendar comes from school settings in P2-05; Jalali is the default.
-  const today = formatDate(todayIso(), { calendar: 'jalali', lang: language })
+  const today = format.date(format.today())
 
   return (
     <section className="flex flex-col gap-6">

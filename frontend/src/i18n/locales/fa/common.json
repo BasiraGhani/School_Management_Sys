@@ -6,7 +6,9 @@
     "main": "مینوی اصلی",
     "dashboard": "داشبورد",
     "users": "کاربران",
-    "audit": "گزارش فعالیت‌ها"
+    "audit": "گزارش فعالیت‌ها",
+    "academicYears": "سال‌های تعلیمی",
+    "settings": "تنظیمات"
   },
   "shell": {
     "openNavigation": "باز کردن مینو",

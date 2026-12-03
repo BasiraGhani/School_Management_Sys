@@ -3,6 +3,7 @@ import { RouterProvider } from 'react-router/dom'
 
 import { AuthProvider } from '@/app/providers/AuthProvider'
 import { QueryProvider } from '@/app/providers/QueryProvider'
+import { SettingsProvider } from '@/app/providers/SettingsProvider'
 import { routes } from '@/app/routes'
 import { DirectionProvider } from '@/components/ui/direction'
 import { Toaster } from '@/components/ui/sonner'
@@ -18,7 +19,9 @@ export function App() {
     <DirectionProvider dir={dir}>
       <QueryProvider>
         <AuthProvider>
-          <RouterProvider router={router} />
+          <SettingsProvider>
+            <RouterProvider router={router} />
+          </SettingsProvider>
         </AuthProvider>
         <Toaster dir={dir} />
       </QueryProvider>

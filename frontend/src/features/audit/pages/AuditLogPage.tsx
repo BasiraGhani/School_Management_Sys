@@ -16,16 +16,15 @@ import {
   type AuditEntry,
 } from '@/features/audit/api'
 import { useUsers } from '@/features/users/api'
-import { useLanguage } from '@/i18n/useLanguage'
 import { useCan } from '@/lib/auth/context'
-import { formatDateTime } from '@/lib/calendar'
+import { useFormat } from '@/lib/settings/useFormat'
 
 const selectClass = 'h-8 rounded-lg border border-input bg-transparent px-2 text-sm'
 
 /** Browse and filter the audit log (FR-AUD-2). Behind `audit:read`. */
 export function AuditLogPage() {
   const { t } = useTranslation('audit')
-  const { language } = useLanguage()
+  const format = useFormat()
   const table = useTableState()
   const [action, setAction] = useState<AuditAction | ''>('')
   const [userId, setUserId] = useState<number | ''>('')
@@ -50,9 +49,7 @@ export function AuditLogPage() {
       id: 'created_at',
       header: t('columns.time'),
       cell: (entry) => (
-        <span className="whitespace-nowrap">
-          {formatDateTime(entry.created_at, { calendar: 'jalali', lang: language })}
-        </span>
+        <span className="whitespace-nowrap">{format.dateTime(entry.created_at)}</span>
       ),
     },
     {

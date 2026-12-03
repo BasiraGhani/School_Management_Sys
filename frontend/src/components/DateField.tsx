@@ -15,6 +15,7 @@ import {
   type DateParts,
 } from '@/lib/calendar'
 import { formatNumber } from '@/lib/format'
+import { useSchoolSettings } from '@/lib/settings/context'
 
 type PartialParts = { [K in keyof DateParts]: number | null }
 
@@ -49,7 +50,7 @@ export interface DateFieldProps {
   /** Called with an ISO Gregorian date, or `null` while the date is incomplete or does not exist. */
   onChange: (value: string | null) => void
   onBlur?: () => void
-  /** Calendar for display and entry. Settings feed this from P2-05. */
+  /** Calendar for display and entry; default: the school's calendar setting. */
   calendar?: CalendarKind
   /** Year range in the chosen calendar; defaults to 100 years back and 10 ahead. */
   minYear?: number
@@ -80,7 +81,7 @@ export function DateField({
   value,
   onChange,
   onBlur,
-  calendar = 'jalali',
+  calendar: calendarProp,
   minYear,
   maxYear,
   id,
@@ -94,6 +95,8 @@ export function DateField({
 }: DateFieldProps) {
   const { t } = useTranslation()
   const { language } = useLanguage()
+  const settings = useSchoolSettings()
+  const calendar = calendarProp ?? settings.calendar
   const errorId = useId()
 
   const [parts, setParts] = useState<PartialParts>(() => partsOf(value, calendar))
@@ -107,7 +110,7 @@ export function DateField({
     }
   }
 
-  const thisYear = toCalendarParts(todayIso(), calendar).year
+  const thisYear = toCalendarParts(todayIso(settings.timeZone), calendar).year
   const firstYear = Math.min(minYear ?? thisYear - 100, parts.year ?? Infinity)
   const lastYear = Math.max(maxYear ?? thisYear + 10, parts.year ?? -Infinity)
 

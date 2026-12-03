@@ -49,6 +49,18 @@ describe('api requests', () => {
     expect(new Headers(init.headers).get('Authorization')).toBe('Bearer token-123')
   })
 
+  it('sends a FormData body as multipart, leaving the Content-Type to the browser', async () => {
+    const fetchMock = stubFetch(async () => jsonResponse({ logo_url: '/api/v1/settings/logo?v=1' }))
+    const body = new FormData()
+    body.append('file', new Blob(['png'], { type: 'image/png' }), 'logo.png')
+
+    await api.post('/api/v1/settings/logo', { body })
+
+    const init = fetchMock.mock.calls[0]?.[1] as RequestInit
+    expect(init.body).toBe(body)
+    expect(new Headers(init.headers).has('Content-Type')).toBe(false)
+  })
+
   it('passes the abort signal and rethrows cancellation unchanged', async () => {
     const controller = new AbortController()
     stubFetch(async (_input, init) => {

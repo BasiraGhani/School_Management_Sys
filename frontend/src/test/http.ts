@@ -2,6 +2,8 @@
 
 import { vi, type Mock } from 'vitest'
 
+import type { Year } from '@/features/academics/api'
+import type { PublicSettings, Settings } from '@/features/settings/api'
 import type { Me, Tokens } from '@/lib/auth/session'
 
 export function jsonResponse(body: unknown, status = 200, requestId = 'req-test'): Response {
@@ -99,4 +101,77 @@ export function callCount(mock: Mock<typeof fetch>, key: string): number {
     const url = new URL(String(input), 'http://localhost')
     return `${(init?.method ?? 'GET').toUpperCase()} ${url.pathname}` === key
   }).length
+}
+
+/** An admin with every permission the settings and academic-years screens use. */
+export const PRINCIPAL: Me = {
+  ...ME,
+  id: 2,
+  username: 'principal',
+  full_name: 'School Principal',
+  roles: ['admin'],
+  permissions: [
+    'users:manage',
+    'audit:read',
+    'settings:manage',
+    'academics:read',
+    'academics:manage',
+  ],
+}
+
+/** GET /settings as the server returns it for a configured school. */
+export const SETTINGS: Settings = {
+  school_name: 'Sayeq High School',
+  address: 'Kabul',
+  phone: '0700 000 000',
+  email: 'office@example.org',
+  document_header: '',
+  receipt_footer: '',
+  default_language: 'fa',
+  calendar: 'jalali',
+  timezone: 'Asia/Kabul',
+  currency_code: 'AFN',
+  currency_symbol: '؋',
+  week_days_off: [6],
+  assessment: {
+    midterm_max: 40,
+    final_max: 60,
+    subject_pass_mark: 40,
+    max_failed_subjects_for_conditional: 2,
+    max_absence_percent: 25,
+    ranking: 'competition',
+  },
+  attendance_edit_window_days: 2,
+  number_formats: {
+    admission: '{seq:05d}',
+    staff: 'S-{seq:04d}',
+    invoice: 'INV-{year}-{seq:06d}',
+    receipt: 'RCP-{year}-{seq:06d}',
+  },
+  logo_url: null,
+}
+
+/** GET /settings/public for `SETTINGS`. */
+export function publicSettings(settings: Settings = SETTINGS): PublicSettings {
+  return {
+    school_name: settings.school_name,
+    logo_url: settings.logo_url,
+    default_language: settings.default_language,
+    calendar: settings.calendar,
+  }
+}
+
+/** An academic year as GET /academic-years returns it. */
+export function year(overrides: Partial<Year> = {}): Year {
+  return {
+    id: 1,
+    name: '1405',
+    start_date: '2026-03-21',
+    end_date: '2027-03-20',
+    is_current: true,
+    status: 'active',
+    created_at: '2026-03-01T04:00:00Z',
+    updated_at: '2026-03-01T04:00:00Z',
+    ...overrides,
+  }
 }

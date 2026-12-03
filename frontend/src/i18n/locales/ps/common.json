@@ -6,7 +6,9 @@
     "main": "اصلي مینو",
     "dashboard": "ډشبورډ",
     "users": "کارنان",
-    "audit": "د فعالیتونو راپور"
+    "audit": "د فعالیتونو راپور",
+    "academicYears": "تعلیمي کلونه",
+    "settings": "تنظیمات"
   },
   "shell": {
     "openNavigation": "مینو پرانیستل",

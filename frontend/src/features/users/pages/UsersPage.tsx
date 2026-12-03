@@ -24,8 +24,7 @@ import {
   type Role,
   type User,
 } from '@/features/users/api'
-import { useLanguage } from '@/i18n/useLanguage'
-import { formatDateTime } from '@/lib/calendar'
+import { useFormat } from '@/lib/settings/useFormat'
 import { notifyError, notifySuccess } from '@/lib/toast'
 
 type StatusFilter = '' | 'active' | 'inactive'
@@ -36,7 +35,7 @@ const selectClass = 'h-8 rounded-lg border border-input bg-transparent px-2 text
 export function UsersPage() {
   const { t } = useTranslation('users')
   const { t: tCommon } = useTranslation()
-  const { language } = useLanguage()
+  const format = useFormat()
   const table = useTableState({ sort: 'username' })
   const [role, setRole] = useState<Role | ''>('')
   const [status, setStatus] = useState<StatusFilter>('')
@@ -103,10 +102,7 @@ export function UsersPage() {
       id: 'last_login_at',
       header: t('columns.lastSignIn'),
       sortable: true,
-      cell: (user) =>
-        user.last_login_at
-          ? formatDateTime(user.last_login_at, { calendar: 'jalali', lang: language })
-          : t('never'),
+      cell: (user) => (user.last_login_at ? format.dateTime(user.last_login_at) : t('never')),
     },
   ]
 

@@ -19,14 +19,16 @@ export interface FormatMoneyOptions {
 }
 
 /**
- * A whole-unit amount with the currency symbol after it, e.g. "1,500 ؋" / "۱٬۵۰۰ ؋".
+ * A whole-unit amount with the currency symbol after it, e.g. "1,500 ؋" / "۱٬۵۰۰ ؋" (just the
+ * number while the symbol is not known yet).
  * Money is always an integer (CLAUDE.md rule 4); anything else is a programming error.
  */
 export function formatMoney(amount: number, { symbol, lang }: FormatMoneyOptions): string {
   if (!Number.isSafeInteger(amount)) {
     throw new RangeError(`Money must be a whole number, got ${amount}`)
   }
-  return `${formatNumber(amount, { lang })}\u00a0${symbol}`
+  const number = formatNumber(amount, { lang })
+  return symbol ? `${number}\u00a0${symbol}` : number
 }
 
 /** A time of day such as "14:05" / "۱۴:۰۵" in the given time zone (default Kabul). */

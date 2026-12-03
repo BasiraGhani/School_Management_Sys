@@ -1,0 +1,85 @@
+{
+  "title": "Settings",
+  "description": "The school's profile, language and calendar, assessment rules and numbering.",
+  "loadError": "The settings could not be loaded.",
+  "retry": "Try again",
+  "saved": "Settings saved.",
+  "save": "Save settings",
+  "saving": "Saving…",
+  "discard": "Discard changes",
+  "tabHasErrors": "has errors",
+  "numberingHelp": "Templates for running numbers. {seq} is the number itself (required), {seq:05d} pads it to 5 digits, and {year} is the year.",
+  "tabs": {
+    "profile": "School profile",
+    "localisation": "Language and calendar",
+    "assessment": "Assessment rules",
+    "numbering": "Numbering"
+  },
+  "fields": {
+    "school_name": "School name",
+    "address": "Address",
+    "phone": "Phone",
+    "email": "Email",
+    "document_header": "Header text for documents",
+    "receipt_footer": "Footer text for receipts",
+    "default_language": "Default language",
+    "calendar": "Calendar",
+    "timezone": "Time zone",
+    "currency_code": "Currency code",
+    "currency_symbol": "Currency symbol",
+    "week_days_off": "Weekly days off",
+    "attendance_edit_window_days": "Days a teacher may correct attendance",
+    "assessment": {
+      "midterm_max": "Midterm maximum mark",
+      "final_max": "Final maximum mark",
+      "subject_pass_mark": "Pass mark per subject",
+      "max_failed_subjects_for_conditional": "Most failed subjects for a conditional pass",
+      "max_absence_percent": "Highest absence percentage allowed",
+      "ranking": "Ranking rule"
+    },
+    "number_formats": {
+      "admission": "Admission number",
+      "staff": "Staff number",
+      "invoice": "Invoice number",
+      "receipt": "Receipt number"
+    }
+  },
+  "calendar": {
+    "jalali": "Solar Hijri (Jalali)",
+    "gregorian": "Gregorian"
+  },
+  "ranking": {
+    "competition": "Competition ranking (1, 2, 2, 4)"
+  },
+  "weekDays": {
+    "sat": "Saturday",
+    "sun": "Sunday",
+    "mon": "Monday",
+    "tue": "Tuesday",
+    "wed": "Wednesday",
+    "thu": "Thursday",
+    "fri": "Friday"
+  },
+  "errors": {
+    "range": "Enter a whole number from {{min}} to {{max}}.",
+    "currencyCode": "Enter three capital letters, such as AFN.",
+    "allDaysOff": "At least one day must be a school day.",
+    "unknown_timezone": "This time zone is not known. Choose one from the list.",
+    "pass_mark_above_max_total": "The pass mark cannot be higher than the midterm and final maximums together.",
+    "invalid_number_format": "Use {seq} once, and optionally {year}, for example INV-{year}-{seq:06d}.",
+    "number_too_long": "Numbers made from this template would be longer than 30 characters.",
+    "duplicate_days": "Each day can be chosen once.",
+    "invalid_email": "Enter a valid email address."
+  },
+  "logo": {
+    "label": "Logo",
+    "alt": "School logo",
+    "none": "No logo",
+    "choose": "Upload logo",
+    "uploading": "Uploading…",
+    "hint": "JPEG, PNG or WebP, at most 2 MB. It is saved at once.",
+    "uploaded": "Logo uploaded.",
+    "tooLarge": "The file is larger than 2 MB.",
+    "wrongType": "Choose a JPEG, PNG or WebP image."
+  }
+}

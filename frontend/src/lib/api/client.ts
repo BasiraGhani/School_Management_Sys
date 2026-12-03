@@ -31,7 +31,12 @@ export type ResponseOf<O> = O extends { responses: infer R }
       : undefined
   : never
 
-type BodyOf<O> = O extends { requestBody: { content: { 'application/json': infer B } } } ? B : never
+/** JSON bodies are typed from the schema; a multipart upload takes a `FormData`. */
+type BodyOf<O> = O extends { requestBody: { content: { 'application/json': infer B } } }
+  ? B
+  : O extends { requestBody: { content: { 'multipart/form-data': unknown } } }
+    ? FormData
+    : never
 type QueryOf<O> = O extends { parameters: { query?: infer Q } } ? Q : never
 type PathParamsOf<O> = O extends { parameters: { path: infer PP } } ? PP : never
 
@@ -83,6 +88,11 @@ const NO_RETRY_PATHS = new Set([
 
 type QueryValue = string | number | boolean | null | undefined
 type RawQuery = Record<string, QueryValue | readonly QueryValue[]>
+
+/** The full URL of an API path the server returned (e.g. an image's `logo_url`). */
+export function apiUrl(path: string): string {
+  return `${BASE_URL}${path}`
+}
 
 /** Fill `{name}` segments and append the query string (undefined and null are left out). */
 export function buildUrl(path: string, pathParams?: object, query?: object): string {
@@ -173,7 +183,9 @@ async function send(
     credentials: 'include', // refresh-token cookie (ARCHITECTURE.md §4.1)
     signal: options.signal,
   }
-  if (options.body !== undefined) {
+  if (options.body instanceof FormData) {
+    init.body = options.body // the browser sets the multipart Content-Type with its boundary
+  } else if (options.body !== undefined) {
     headers.set('Content-Type', 'application/json')
     init.body = JSON.stringify(options.body)
   }

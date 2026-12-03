@@ -1,0 +1,92 @@
+{
+  "title": "Academic years",
+  "description": "School years and their terms. Exactly one year is current.",
+  "empty": "No academic years yet.",
+  "current": "Current",
+  "retry": "Try again",
+  "closedNotice": "This year is closed. Reopen it to make changes.",
+  "columns": {
+    "name": "Year",
+    "start": "Starts",
+    "end": "Ends",
+    "status": "Status"
+  },
+  "status": {
+    "planning": "Planning",
+    "active": "Active",
+    "closed": "Closed"
+  },
+  "actions": {
+    "new": "New year",
+    "terms": "Terms",
+    "view": "View",
+    "edit": "Edit",
+    "setCurrent": "Make current",
+    "close": "Close year",
+    "reopen": "Reopen",
+    "delete": "Delete"
+  },
+  "confirm": {
+    "closeTitle": "Close {{name}}?",
+    "closeBody": "A closed year and its terms can no longer be changed until an admin reopens it.",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteBody": "This cannot be undone. A year that has terms or other records cannot be deleted."
+  },
+  "toast": {
+    "yearCreated": "Year {{name}} created.",
+    "yearUpdated": "Year {{name}} saved.",
+    "set-current": "{{name}} is now the current year.",
+    "close": "Year {{name}} closed.",
+    "reopen": "Year {{name}} reopened.",
+    "deleted": "Year {{name}} deleted.",
+    "termCreated": "Term {{name}} added.",
+    "termUpdated": "Term {{name}} saved.",
+    "termDeleted": "Term {{name}} deleted."
+  },
+  "yearForm": {
+    "createTitle": "New academic year",
+    "editTitle": "Edit {{name}}",
+    "viewTitle": "Year {{name}}",
+    "name": "Name",
+    "start": "Start date",
+    "end": "End date",
+    "create": "Create year",
+    "save": "Save"
+  },
+  "termForm": {
+    "createTitle": "New term in {{year}}",
+    "editTitle": "Edit {{name}}",
+    "name": "Name",
+    "start": "Start date",
+    "end": "End date",
+    "order": "Order",
+    "orderHint": "Leave empty to put the term after the others.",
+    "create": "Add term",
+    "save": "Save"
+  },
+  "terms": {
+    "title": "Terms of {{year}}",
+    "description": "Terms lie inside the year and do not overlap.",
+    "add": "Add term",
+    "loadError": "The terms could not be loaded.",
+    "empty": "No terms yet.",
+    "listLabel": "Terms of {{year}}",
+    "range": "{{start}} to {{end}}",
+    "edit": "Edit {{name}}",
+    "delete": "Delete {{name}}",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteBody": "This cannot be undone.",
+    "deleteConfirm": "Delete"
+  },
+  "errors": {
+    "end_before_start": "The end date must be after the start date.",
+    "outside_year": "This date is outside the academic year.",
+    "dateOverlap": "These dates overlap {{name}}.",
+    "sortOrder": "Enter a whole number from 0 to 100."
+  },
+  "workingYear": {
+    "label": "Working year",
+    "currentOption": "{{name}} (current)",
+    "closedOption": "{{name}} (closed)"
+  }
+}

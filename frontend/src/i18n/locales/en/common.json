@@ -6,7 +6,9 @@
     "main": "Main menu",
     "dashboard": "Dashboard",
     "users": "Users",
-    "audit": "Audit log"
+    "audit": "Audit log",
+    "academicYears": "Academic years",
+    "settings": "Settings"
   },
   "shell": {
     "openNavigation": "Open menu",

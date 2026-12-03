@@ -7,6 +7,7 @@ import { expect, vi } from 'vitest'
 
 import { AuthProvider } from '@/app/providers/AuthProvider'
 import { QueryProvider } from '@/app/providers/QueryProvider'
+import { SettingsProvider } from '@/app/providers/SettingsProvider'
 import { routes as appRoutes } from '@/app/routes'
 import { Toaster } from '@/components/ui/sonner'
 import { createQueryClient } from '@/lib/api/queryClient'
@@ -30,7 +31,9 @@ export function renderApp(path = '/', { client, routes = appRoutes }: RenderAppO
   render(
     <QueryProvider client={queryClient}>
       <AuthProvider>
-        <RouterProvider router={router} />
+        <SettingsProvider>
+          <RouterProvider router={router} />
+        </SettingsProvider>
       </AuthProvider>
       <Toaster />
     </QueryProvider>,

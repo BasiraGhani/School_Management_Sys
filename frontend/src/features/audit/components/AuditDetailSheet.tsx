@@ -17,8 +17,7 @@ import {
 } from '@/components/ui/table'
 import type { AuditEntry } from '@/features/audit/api'
 import { displayValue } from '@/features/audit/format'
-import { useLanguage } from '@/i18n/useLanguage'
-import { formatDateTime } from '@/lib/calendar'
+import { useFormat } from '@/lib/settings/useFormat'
 
 /** The full record and its field-by-field changes, in a side drawer. */
 export function AuditDetailSheet({
@@ -29,7 +28,7 @@ export function AuditDetailSheet({
   onClose: () => void
 }) {
   const { t } = useTranslation('audit')
-  const { language } = useLanguage()
+  const format = useFormat()
   const changes = Object.entries(entry?.changes ?? {})
 
   return (
@@ -44,7 +43,7 @@ export function AuditDetailSheet({
             </SheetHeader>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 px-4 text-sm">
               <dt className="text-muted-foreground">{t('detail.time')}</dt>
-              <dd>{formatDateTime(entry.created_at, { calendar: 'jalali', lang: language })}</dd>
+              <dd>{format.dateTime(entry.created_at)}</dd>
               <dt className="text-muted-foreground">{t('detail.user')}</dt>
               <dd>
                 {entry.user ? `${entry.user.full_name} (${entry.user.username})` : t('system')}

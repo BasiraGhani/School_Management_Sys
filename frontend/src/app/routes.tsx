@@ -6,8 +6,10 @@ import { NotFoundPage } from '@/app/pages/NotFoundPage'
 import { ChangePasswordPage } from '@/features/auth/pages/ChangePasswordPage'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { ProfilePage } from '@/features/auth/pages/ProfilePage'
+import { AcademicYearsPage } from '@/features/academics/pages/AcademicYearsPage'
 import { AuditLogPage } from '@/features/audit/pages/AuditLogPage'
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
+import { SettingsPage } from '@/features/settings/pages/SettingsPage'
 import { UsersPage } from '@/features/users/pages/UsersPage'
 
 export const routes: RouteObject[] = [
@@ -42,6 +44,22 @@ export const routes: RouteObject[] = [
         element: (
           <RequirePermission permission="audit:read">
             <AuditLogPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'academic-years',
+        element: (
+          <RequirePermission permission="academics:read">
+            <AcademicYearsPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'settings',
+        element: (
+          <RequirePermission permission="settings:manage">
+            <SettingsPage />
           </RequirePermission>
         ),
       },

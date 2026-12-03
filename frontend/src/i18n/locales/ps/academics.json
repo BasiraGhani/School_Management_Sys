@@ -1,0 +1,92 @@
+{
+  "title": "تعلیمي کلونه",
+  "description": "تعلیمي کلونه او د هغوی دورې. تل یوازې یو کال روان وي.",
+  "empty": "تر اوسه تعلیمي کال نشته.",
+  "current": "روان",
+  "retry": "بیا هڅه وکړئ",
+  "closedNotice": "دا کال تړل شوی دی. د بدلون لپاره یې بیا پرانیزئ.",
+  "columns": {
+    "name": "کال",
+    "start": "پیل",
+    "end": "پای",
+    "status": "حالت"
+  },
+  "status": {
+    "planning": "د پلان کولو په حال کې",
+    "active": "فعال",
+    "closed": "تړل شوی"
+  },
+  "actions": {
+    "new": "نوی کال",
+    "terms": "دورې",
+    "view": "کتل",
+    "edit": "سمول",
+    "setCurrent": "روان یې کړئ",
+    "close": "کال وتړئ",
+    "reopen": "بیا پرانیستل",
+    "delete": "ړنګول"
+  },
+  "confirm": {
+    "closeTitle": "{{name}} وتړل شي؟",
+    "closeBody": "تړل شوی کال او د هغه دورې تر هغه نه بدلېږي چې اډمین یې بیا پرانیزي.",
+    "deleteTitle": "{{name}} ړنګ شي؟",
+    "deleteBody": "دا کار بېرته نه راګرځي. هغه کال چې دورې یا نور ریکارډونه لري نه ړنګېږي."
+  },
+  "toast": {
+    "yearCreated": "کال {{name}} جوړ شو.",
+    "yearUpdated": "کال {{name}} خوندي شو.",
+    "set-current": "اوس {{name}} روان کال دی.",
+    "close": "کال {{name}} وتړل شو.",
+    "reopen": "کال {{name}} بیا پرانیستل شو.",
+    "deleted": "کال {{name}} ړنګ شو.",
+    "termCreated": "دوره {{name}} زیاته شوه.",
+    "termUpdated": "دوره {{name}} خوندي شوه.",
+    "termDeleted": "دوره {{name}} ړنګه شوه."
+  },
+  "yearForm": {
+    "createTitle": "نوی تعلیمي کال",
+    "editTitle": "{{name}} سمول",
+    "viewTitle": "کال {{name}}",
+    "name": "نوم",
+    "start": "د پیل نېټه",
+    "end": "د پای نېټه",
+    "create": "کال جوړ کړئ",
+    "save": "خوندي کړئ"
+  },
+  "termForm": {
+    "createTitle": "په {{year}} کې نوې دوره",
+    "editTitle": "{{name}} سمول",
+    "name": "نوم",
+    "start": "د پیل نېټه",
+    "end": "د پای نېټه",
+    "order": "ترتیب",
+    "orderHint": "که تش پاتې شي، دوره به له نورو دورو وروسته راشي.",
+    "create": "دوره زیاته کړئ",
+    "save": "خوندي کړئ"
+  },
+  "terms": {
+    "title": "د {{year}} دورې",
+    "description": "دورې د کال دننه دي او یو له بل سره نه ټکر کوي.",
+    "add": "دوره زیاته کړئ",
+    "loadError": "دورې بار نه شوې.",
+    "empty": "تر اوسه دوره نشته.",
+    "listLabel": "د {{year}} دورې",
+    "range": "له {{start}} څخه تر {{end}} پورې",
+    "edit": "{{name}} سمول",
+    "delete": "{{name}} ړنګول",
+    "deleteTitle": "{{name}} ړنګ شي؟",
+    "deleteBody": "دا کار بېرته نه راګرځي.",
+    "deleteConfirm": "ړنګول"
+  },
+  "errors": {
+    "end_before_start": "د پای نېټه باید د پیل له نېټې وروسته وي.",
+    "outside_year": "دا نېټه له تعلیمي کال بهر ده.",
+    "dateOverlap": "دا نېټې له {{name}} سره ټکر کوي.",
+    "sortOrder": "له ۰ څخه تر ۱۰۰ پورې یوه بشپړه شمېره ولیکئ."
+  },
+  "workingYear": {
+    "label": "کاري کال",
+    "currentOption": "{{name}} (روان)",
+    "closedOption": "{{name}} (تړل شوی)"
+  }
+}

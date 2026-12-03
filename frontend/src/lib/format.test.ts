@@ -21,6 +21,10 @@ describe('formatMoney', () => {
     expect(formatMoney(0, { symbol: 'AFN', lang: 'ps' })).toBe('۰\u00a0AFN')
   })
 
+  it('shows just the amount while the symbol is not known', () => {
+    expect(formatMoney(1500, { symbol: '', lang: 'en' })).toBe('1,500')
+  })
+
   it('refuses amounts that are not whole numbers (money is an integer)', () => {
     expect(() => formatMoney(10.5, { symbol: '؋', lang: 'en' })).toThrow(RangeError)
     expect(() => formatMoney(Number.NaN, { symbol: '؋', lang: 'en' })).toThrow(RangeError)

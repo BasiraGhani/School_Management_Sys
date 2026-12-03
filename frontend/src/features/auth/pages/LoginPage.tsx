@@ -7,6 +7,7 @@ import { z } from 'zod'
 
 import { FormField } from '@/components/FormField'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { SchoolBrand } from '@/components/SchoolBrand'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -24,7 +25,6 @@ function returnPath(state: unknown): string {
 
 export function LoginPage() {
   const { t } = useTranslation('auth')
-  const { t: tCommon } = useTranslation()
   const { language } = useLanguage()
   const { state, login } = useAuth()
   const location = useLocation()
@@ -92,8 +92,7 @@ export function LoginPage() {
       </div>
       <Card className="w-full max-w-sm">
         <CardHeader>
-          {/* The school's name and logo from settings replace this title in P2-05. */}
-          <p className="text-sm text-muted-foreground">{tCommon('app.title')}</p>
+          <SchoolBrand size="lg" className="mb-2" />
           <CardTitle>
             <h1 className="text-xl font-semibold">{t('login.title')}</h1>
           </CardTitle>
