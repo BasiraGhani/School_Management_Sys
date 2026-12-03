@@ -20,6 +20,7 @@ next_value   int       default 1
 ```
 
 ### users (P1-01)
+Boolean and counter defaults are also database defaults (`server_default`), written portably (`sa.true()`, `text("0")`).
 ```
 username              str(50)   UQ, stored lower-case
 full_name             str(150)
@@ -36,7 +37,7 @@ last_login_at         datetime?
 
 ### user_roles (P1-01) — *no timestamps*
 ```
-user_id   → users (CASCADE)
+user_id   → users (CASCADE)   IX
 role      enum(admin, registrar, accountant, teacher)
 UQ(user_id, role)
 ```

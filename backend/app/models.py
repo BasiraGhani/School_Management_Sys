@@ -6,5 +6,6 @@ When a task adds a `models.py`, import it here.
 
 from app.core.db import Base
 from app.core.sequences import SequenceCounter
+from app.modules.users.models import User, UserRole
 
-__all__ = ["Base", "SequenceCounter"]
+__all__ = ["Base", "SequenceCounter", "User", "UserRole"]

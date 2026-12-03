@@ -128,3 +128,8 @@ Decision: One workflow, two jobs (backend, frontend) on `ubuntu-latest`, trigger
 Why: Matches P0-07; two jobs give separate, readable results. Checking with `git status` rather than `git diff` also flags the file when it was never committed.
 Revisit when: The PostgreSQL matrix arrives (P9-01), the dependency audit job is added (P9-02), or the 80% coverage floor from NFR-MNT-2 should be enforced (`--cov-fail-under=80`).
 
+## D-024 · Users: username normalisation, password policy codes, create-admin · 2026-12-03 · P1-01
+Decision: Usernames are trimmed and lower-cased by the model (`@validates`) and the service, and the unique constraint on the stored value makes them unique regardless of case. `validate_password_policy` returns codes (`password_too_short`, `password_same_as_username`; the username comparison ignores case) that the API will use as field-error codes; `create_user` raises `ValidationFailed` / `Conflict(code="duplicate")` and never commits. `create-admin` reads `ADMIN_PASSWORD` or prompts twice without echo, creates an active admin with `must_change_password = false`, and on a duplicate or invalid input exits 1 with a message and no change. `user_roles.user_id` is indexed even though `UQ(user_id, role)` leads with it, to follow CLAUDE.md rule 5 literally.
+Why: Case-insensitive uniqueness without database-specific collations; policy codes keep messages translatable and keep the plaintext out of errors and logs.
+Revisit when: The password policy grows (breached-password list, maximum length), or usernames need a character whitelist (P1-04 schemas).
+
