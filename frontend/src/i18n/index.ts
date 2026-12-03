@@ -17,26 +17,53 @@ import {
   isLanguage,
   type Language,
 } from '@/i18n/languages'
+import enAudit from '@/i18n/locales/en/audit.json'
 import enAuth from '@/i18n/locales/en/auth.json'
 import enCommon from '@/i18n/locales/en/common.json'
 import enDashboard from '@/i18n/locales/en/dashboard.json'
 import enErrors from '@/i18n/locales/en/errors.json'
+import enUsers from '@/i18n/locales/en/users.json'
+import faAudit from '@/i18n/locales/fa/audit.json'
 import faAuth from '@/i18n/locales/fa/auth.json'
 import faCommon from '@/i18n/locales/fa/common.json'
 import faDashboard from '@/i18n/locales/fa/dashboard.json'
 import faErrors from '@/i18n/locales/fa/errors.json'
+import faUsers from '@/i18n/locales/fa/users.json'
+import psAudit from '@/i18n/locales/ps/audit.json'
 import psAuth from '@/i18n/locales/ps/auth.json'
 import psCommon from '@/i18n/locales/ps/common.json'
 import psDashboard from '@/i18n/locales/ps/dashboard.json'
 import psErrors from '@/i18n/locales/ps/errors.json'
+import psUsers from '@/i18n/locales/ps/users.json'
 import { readPreference, writePreference } from '@/lib/storage'
 
-export const NAMESPACES = ['common', 'errors', 'dashboard', 'auth'] as const
+export const NAMESPACES = ['common', 'errors', 'dashboard', 'auth', 'users', 'audit'] as const
 
 export const resources = {
-  en: { common: enCommon, errors: enErrors, dashboard: enDashboard, auth: enAuth },
-  fa: { common: faCommon, errors: faErrors, dashboard: faDashboard, auth: faAuth },
-  ps: { common: psCommon, errors: psErrors, dashboard: psDashboard, auth: psAuth },
+  en: {
+    common: enCommon,
+    errors: enErrors,
+    dashboard: enDashboard,
+    auth: enAuth,
+    users: enUsers,
+    audit: enAudit,
+  },
+  fa: {
+    common: faCommon,
+    errors: faErrors,
+    dashboard: faDashboard,
+    auth: faAuth,
+    users: faUsers,
+    audit: faAudit,
+  },
+  ps: {
+    common: psCommon,
+    errors: psErrors,
+    dashboard: psDashboard,
+    auth: psAuth,
+    users: psUsers,
+    audit: psAudit,
+  },
 } as const
 
 export const LANGUAGE_STORAGE_KEY = 'sayeq.language'

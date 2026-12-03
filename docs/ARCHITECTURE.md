@@ -236,7 +236,7 @@ frontend/src/
   assets/fonts/   bundled woff2 fonts + OFL licence
   styles/         fonts.css (@font-face for "Sayeq Sans")
   components/ui/  shadcn/ui primitives (style radix-nova, rtl: true in components.json)
-  components/     shared: DataTable, FormField, DateField, NumberInput, LanguageSwitcher, ConfirmDialog, PageHeader, PrintLayout
+  components/     shared: DataTable (+ useTableState), FormField, DateField, NumberInput, LanguageSwitcher, ConfirmDialog, PageHeader, PrintLayout
   features/<feature>/
     api.ts        query and mutation hooks
     schemas.ts    zod form schemas
@@ -260,7 +260,8 @@ frontend/src/
 - UI permission checks use `useCan("perm")`, fed from `/auth/me`.
 - Session (`src/lib/auth/session.ts`): the access token is kept in module memory only. On load, `AuthProvider` calls `/auth/refresh` (the httpOnly cookie restores the session after a reload). On a 401 the API client asks the session for a new token once and retries the request; the refresh is single-flight, so simultaneous 401s share one `/auth/refresh`. Login, refresh and logout are never retried.
 - Routes: `/login` is public; everything else is inside `<RequireAuth>`, which sends anonymous users to `/login` (and back afterwards) and a user who must change their password to `/change-password` until they do. `<RequirePermission permission=…>` guards a route; sidebar entries with a `permission` are hidden from users without it. The user's saved language is applied at sign-in and on reload, not on every token refresh.
-- Forms: React Hook Form with Zod schemas built inside the component (`useMemo` on `t`), so validation messages follow the UI language; `applyServerFieldErrors()` (`src/lib/forms.ts`) puts a 422's field errors onto the form. `FormField` (`src/components/FormField.tsx`) wires label, control and error for screen readers.
+- Lists: `<DataTable>` with `useTableState()`; the parent passes the query result (`useXxx(query)` with `placeholderData: keepPreviousData` and `meta: { silentErrors: true }`, since the table shows its own loading, empty and error states). Search is debounced (300 ms); changing search, sort or a filter returns to page 1. Row actions go in a menu per row; destructive ones ask first through `<ConfirmDialog>`. Success and failure messages use `notifySuccess()` / `notifyError()` (`src/lib/toast.ts`); the global "unexpected error" toast uses the same helper.
+- Forms: React Hook Form with Zod schemas built inside the component (`useMemo` on `t`), so validation messages follow the UI language; `applyServerFieldErrors()` (`src/lib/forms.ts`) puts a 422's field errors, and a 409 `duplicate` naming a field, onto the form, translating server codes through `fieldErrorMessage()` (`common:validation.*`); other errors are shown above the form. `FormField` (`src/components/FormField.tsx`) wires label, control and error for screen readers.
 - Fonts are bundled in the repository. The font must cover Dari and Pashto, including ټ ډ ړ ږ ښ ڼ ګ ې ۍ (for example Noto Sans Arabic). The family "Sayeq Sans" (`src/styles/fonts.css`) combines Noto Sans Arabic (Arabic script, Persian/Arabic digits, ؋, ZWNJ) and Noto Sans (Latin) by `unicode-range`. `npm run build` fails if built HTML or CSS references an external host.
 - Browser storage is used only for language choice and UI preferences, wrapped in try/catch. Tokens are never stored there.
 

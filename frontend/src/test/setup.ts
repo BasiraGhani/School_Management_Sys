@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
+import { toast } from 'sonner'
 import { afterEach, beforeEach } from 'vitest'
 
 import i18n from '@/i18n'
@@ -32,6 +33,7 @@ beforeEach(async () => {
 })
 
 afterEach(() => {
+  toast.dismiss() // Sonner keeps toasts in a module-level store; do not show them in the next test
   cleanup()
   endSession() // the access token lives in module memory; do not leak it between tests
 })

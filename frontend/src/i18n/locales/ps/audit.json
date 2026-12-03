@@ -1,0 +1,58 @@
+{
+  "title": "د فعالیتونو راپور",
+  "description": "چا، څه، کله بدل کړل.",
+  "columns": {
+    "time": "وخت",
+    "user": "کارن",
+    "action": "کړنه",
+    "entity": "توکی",
+    "summary": "لنډیز"
+  },
+  "filters": {
+    "action": "کړنه",
+    "anyAction": "ټولې کړنې",
+    "user": "کارن",
+    "anyUser": "ټول کارنان",
+    "from": "له",
+    "to": "تر"
+  },
+  "system": "سیستم",
+  "details": "جزئیات",
+  "detail": {
+    "title": "د فعالیت ثبت",
+    "time": "وخت",
+    "user": "کارن",
+    "action": "کړنه",
+    "entity": "توکی",
+    "ip": "IP پته",
+    "summary": "لنډیز"
+  },
+  "changes": {
+    "title": "بدلونونه",
+    "field": "ځای",
+    "before": "مخکې",
+    "after": "وروسته",
+    "none": "د ځایونو هېڅ بدلون نه دی ثبت شوی."
+  },
+  "entities": {
+    "user": "کارن"
+  },
+  "actions": {
+    "create": "جوړول",
+    "update": "بدلول",
+    "delete": "ړنګول",
+    "void": "باطلول",
+    "lock": "قفلول",
+    "unlock": "قفل خلاصول",
+    "override": "لاسي بدلون",
+    "login": "ننوتل",
+    "login_failed": "ناکامه ننوتنه",
+    "logout": "وتل",
+    "password_change": "د پټنوم بدلون",
+    "generate": "تولیدول",
+    "finalize": "وروستی کول",
+    "promote": "ارتقا",
+    "import": "راوړل",
+    "backup": "خوندي کاپي"
+  }
+}

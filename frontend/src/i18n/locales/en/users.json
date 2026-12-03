@@ -1,0 +1,64 @@
+{
+  "title": "Users",
+  "description": "Staff accounts and their roles.",
+  "new": "New user",
+  "columns": {
+    "username": "Username",
+    "fullName": "Full name",
+    "roles": "Roles",
+    "status": "Status",
+    "lastSignIn": "Last sign-in"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "mustChange": "Must change password"
+  },
+  "filters": {
+    "role": "Role",
+    "anyRole": "All roles",
+    "status": "Status",
+    "anyStatus": "All"
+  },
+  "searchPlaceholder": "Search by username or name",
+  "never": "Never",
+  "actions": {
+    "edit": "Edit",
+    "resetPassword": "Reset password",
+    "deactivate": "Deactivate",
+    "activate": "Activate"
+  },
+  "form": {
+    "createTitle": "New user",
+    "editTitle": "Edit {{name}}",
+    "username": "Username",
+    "usernameHint": "Latin letters, digits and . _ - (3 to 50)",
+    "fullName": "Full name",
+    "email": "Email",
+    "phone": "Phone",
+    "roles": "Roles",
+    "language": "Language",
+    "languageNotSet": "Not set",
+    "save": "Save",
+    "create": "Create user"
+  },
+  "temporaryPassword": {
+    "title": "Temporary password",
+    "body": "Give this password to {{name}}. It is shown only once, and they must change it when they sign in.",
+    "done": "Done"
+  },
+  "confirm": {
+    "deactivateTitle": "Deactivate {{name}}?",
+    "deactivateBody": "They will be signed out and cannot sign in until the account is activated again.",
+    "deactivate": "Deactivate",
+    "resetTitle": "Reset the password of {{name}}?",
+    "resetBody": "They will be signed out, and a new temporary password will be shown once.",
+    "reset": "Reset password"
+  },
+  "toast": {
+    "created": "User created.",
+    "updated": "User saved.",
+    "activated": "{{name}} can sign in again.",
+    "deactivated": "{{name}} has been deactivated."
+  }
+}

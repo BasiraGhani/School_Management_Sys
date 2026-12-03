@@ -1,0 +1,58 @@
+{
+  "title": "گزارش فعالیت‌ها",
+  "description": "چه کسی، چه چیزی را، چه وقت تغییر داد.",
+  "columns": {
+    "time": "زمان",
+    "user": "کاربر",
+    "action": "عمل",
+    "entity": "مورد",
+    "summary": "خلاصه"
+  },
+  "filters": {
+    "action": "عمل",
+    "anyAction": "همه عمل‌ها",
+    "user": "کاربر",
+    "anyUser": "همه کاربران",
+    "from": "از",
+    "to": "تا"
+  },
+  "system": "سیستم",
+  "details": "جزئیات",
+  "detail": {
+    "title": "ثبت فعالیت",
+    "time": "زمان",
+    "user": "کاربر",
+    "action": "عمل",
+    "entity": "مورد",
+    "ip": "آدرس IP",
+    "summary": "خلاصه"
+  },
+  "changes": {
+    "title": "تغییرات",
+    "field": "خانه",
+    "before": "قبل",
+    "after": "بعد",
+    "none": "هیچ تغییری در خانه‌ها ثبت نشده است."
+  },
+  "entities": {
+    "user": "کاربر"
+  },
+  "actions": {
+    "create": "ایجاد",
+    "update": "تغییر",
+    "delete": "حذف",
+    "void": "باطل کردن",
+    "lock": "قفل کردن",
+    "unlock": "باز کردن قفل",
+    "override": "تغییر دستی",
+    "login": "ورود",
+    "login_failed": "ورود ناموفق",
+    "logout": "خروج",
+    "password_change": "تغییر رمز عبور",
+    "generate": "تولید",
+    "finalize": "نهایی کردن",
+    "promote": "ارتقا",
+    "import": "وارد کردن",
+    "backup": "پشتیبان‌گیری"
+  }
+}

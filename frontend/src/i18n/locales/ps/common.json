@@ -4,7 +4,9 @@
   },
   "nav": {
     "main": "اصلي مینو",
-    "dashboard": "ډشبورډ"
+    "dashboard": "ډشبورډ",
+    "users": "کارنان",
+    "audit": "د فعالیتونو راپور"
   },
   "shell": {
     "openNavigation": "مینو پرانیستل",
@@ -33,5 +35,41 @@
     "checking": "له سرور سره نښلول کېږي…",
     "version": "د سرور نسخه",
     "offline": "سرور د لاسرسي وړ نه دی"
+  },
+  "all": "ټول",
+  "table": {
+    "search": "لټون",
+    "previous": "مخکنۍ پاڼه",
+    "next": "بله پاڼه",
+    "range": "له {{total}} څخه {{from}} تر {{to}}",
+    "empty": "د ښودلو لپاره څه نشته.",
+    "error": "لړلیک پورته نه شو.",
+    "retry": "بیا هڅه وکړئ",
+    "actions": "کړنې",
+    "loading": "پورته کېږي…",
+    "rowActions": "د {{name}} لپاره کړنې"
+  },
+  "dialog": {
+    "cancel": "لغوه",
+    "close": "بندول"
+  },
+  "copy": {
+    "copy": "کاپي",
+    "copied": "کاپي شو"
+  },
+  "roles": {
+    "admin": "د سیستم مدیر",
+    "registrar": "د ثبت مسؤل",
+    "accountant": "محاسب",
+    "teacher": "ښوونکی"
+  },
+  "validation": {
+    "required": "دا ځای اړین دی.",
+    "tooLong": "دا ډېر اوږد دی.",
+    "tooShort": "دا ډېر لنډ دی.",
+    "invalidFormat": "دا په سمه بڼه نه دی.",
+    "invalidChoice": "یو له انتخابونو څخه وټاکئ.",
+    "invalid": "دا ارزښت سم نه دی.",
+    "duplicate": "دا مخکې کارول شوی دی."
   }
 }

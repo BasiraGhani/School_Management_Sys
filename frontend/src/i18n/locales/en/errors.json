@@ -7,5 +7,10 @@
   "validation_error": "Please check the highlighted fields.",
   "network_error": "Cannot reach the server. Check the network connection.",
   "server_unavailable": "The server is not responding. Please try again shortly.",
-  "unexpected_response": "The server sent an unexpected response."
+  "unexpected_response": "The server sent an unexpected response.",
+  "duplicate": "This already exists.",
+  "last_admin": "This is the last active admin. Make another user an admin first.",
+  "cannot_deactivate_self": "You cannot deactivate your own account.",
+  "password_change_required": "Change your password first.",
+  "out_of_scope": "This is outside your classes."
 }

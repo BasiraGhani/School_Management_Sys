@@ -8,6 +8,7 @@ import { expect, vi } from 'vitest'
 import { AuthProvider } from '@/app/providers/AuthProvider'
 import { QueryProvider } from '@/app/providers/QueryProvider'
 import { routes as appRoutes } from '@/app/routes'
+import { Toaster } from '@/components/ui/sonner'
 import { createQueryClient } from '@/lib/api/queryClient'
 
 /** A query client for tests: no retries, and unexpected errors go to a spy. */
@@ -31,6 +32,7 @@ export function renderApp(path = '/', { client, routes = appRoutes }: RenderAppO
       <AuthProvider>
         <RouterProvider router={router} />
       </AuthProvider>
+      <Toaster />
     </QueryProvider>,
   )
   return { router, client: queryClient, user: userEvent.setup() }

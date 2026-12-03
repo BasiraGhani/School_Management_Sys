@@ -4,7 +4,9 @@
   },
   "nav": {
     "main": "Main menu",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "users": "Users",
+    "audit": "Audit log"
   },
   "shell": {
     "openNavigation": "Open menu",
@@ -33,5 +35,41 @@
     "checking": "Connecting to the server…",
     "version": "Server version",
     "offline": "Server unavailable"
+  },
+  "all": "All",
+  "table": {
+    "search": "Search",
+    "previous": "Previous page",
+    "next": "Next page",
+    "range": "{{from}} to {{to}} of {{total}}",
+    "empty": "Nothing to show.",
+    "error": "The list could not be loaded.",
+    "retry": "Try again",
+    "actions": "Actions",
+    "loading": "Loading…",
+    "rowActions": "Actions for {{name}}"
+  },
+  "dialog": {
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "copy": {
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "roles": {
+    "admin": "Admin",
+    "registrar": "Registrar",
+    "accountant": "Accountant",
+    "teacher": "Teacher"
+  },
+  "validation": {
+    "required": "This field is required.",
+    "tooLong": "This is too long.",
+    "tooShort": "This is too short.",
+    "invalidFormat": "This is not in the right format.",
+    "invalidChoice": "Choose one of the options.",
+    "invalid": "This value is not valid.",
+    "duplicate": "This is already in use."
   }
 }
