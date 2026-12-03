@@ -17,23 +17,26 @@ import {
   isLanguage,
   type Language,
 } from '@/i18n/languages'
+import enAuth from '@/i18n/locales/en/auth.json'
 import enCommon from '@/i18n/locales/en/common.json'
 import enDashboard from '@/i18n/locales/en/dashboard.json'
 import enErrors from '@/i18n/locales/en/errors.json'
+import faAuth from '@/i18n/locales/fa/auth.json'
 import faCommon from '@/i18n/locales/fa/common.json'
 import faDashboard from '@/i18n/locales/fa/dashboard.json'
 import faErrors from '@/i18n/locales/fa/errors.json'
+import psAuth from '@/i18n/locales/ps/auth.json'
 import psCommon from '@/i18n/locales/ps/common.json'
 import psDashboard from '@/i18n/locales/ps/dashboard.json'
 import psErrors from '@/i18n/locales/ps/errors.json'
 import { readPreference, writePreference } from '@/lib/storage'
 
-export const NAMESPACES = ['common', 'errors', 'dashboard'] as const
+export const NAMESPACES = ['common', 'errors', 'dashboard', 'auth'] as const
 
 export const resources = {
-  en: { common: enCommon, errors: enErrors, dashboard: enDashboard },
-  fa: { common: faCommon, errors: faErrors, dashboard: faDashboard },
-  ps: { common: psCommon, errors: psErrors, dashboard: psDashboard },
+  en: { common: enCommon, errors: enErrors, dashboard: enDashboard, auth: enAuth },
+  fa: { common: faCommon, errors: faErrors, dashboard: faDashboard, auth: faAuth },
+  ps: { common: psCommon, errors: psErrors, dashboard: psDashboard, auth: psAuth },
 } as const
 
 export const LANGUAGE_STORAGE_KEY = 'sayeq.language'

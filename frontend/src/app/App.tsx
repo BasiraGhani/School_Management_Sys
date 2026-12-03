@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 
+import { AuthProvider } from '@/app/providers/AuthProvider'
 import { QueryProvider } from '@/app/providers/QueryProvider'
 import { routes } from '@/app/routes'
 import { DirectionProvider } from '@/components/ui/direction'
@@ -16,7 +17,9 @@ export function App() {
   return (
     <DirectionProvider dir={dir}>
       <QueryProvider>
-        <RouterProvider router={router} />
+        <AuthProvider>
+          <RouterProvider router={router} />
+        </AuthProvider>
         <Toaster dir={dir} />
       </QueryProvider>
     </DirectionProvider>

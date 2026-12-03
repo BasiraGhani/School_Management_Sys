@@ -1,9 +1,10 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
-import { afterEach, beforeEach, vi } from 'vitest'
+import { afterEach, beforeEach } from 'vitest'
 
 import i18n from '@/i18n'
-import { HEALTH, jsonResponse } from '@/test/http'
+import { endSession } from '@/lib/auth/session'
+import { mockApi } from '@/test/http'
 
 // jsdom lacks a few browser APIs that Radix primitives (dropdown, select) call.
 if (!Element.prototype.hasPointerCapture) {
@@ -23,11 +24,8 @@ if (!('ResizeObserver' in globalThis)) {
 }
 
 beforeEach(async () => {
-  // Every test starts with a backend that answers /health; tests override as needed.
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => jsonResponse(HEALTH)),
-  )
+  // Every test starts with a working backend and a signed-in user; tests override routes.
+  mockApi()
   window.localStorage.clear()
   // Tests read in English unless they switch language themselves.
   await i18n.changeLanguage('en')
@@ -35,4 +33,5 @@ beforeEach(async () => {
 
 afterEach(() => {
   cleanup()
+  endSession() // the access token lives in module memory; do not leak it between tests
 })
