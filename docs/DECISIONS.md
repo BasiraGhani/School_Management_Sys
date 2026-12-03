@@ -62,3 +62,8 @@ Revisit when: The school runs monthly tests or per-term results that must appear
 Decision: Defaults are midterm 40, final 60, pass mark 40, conditional up to 2 failed subjects, deprived above 25% absence, competition ranking among passing students. All are settings.
 Why: Reasonable starting values so development can proceed.
 Revisit when: Before Phase 6 starts. Confirm every value with the school (see `REQUIREMENTS.md` §7).
+
+## D-011 · Minimum tool versions · 2026-12-03 · P0-01
+Decision: README prerequisites are git 2.39, Python 3.12, uv 0.13, Node.js 26 (current LTS) and npm 11 (bundled with Node 26).
+Why: Python 3.12 is fixed by `CLAUDE.md` §3; Node "current LTS" is 26 as of this date; the other minimums are the versions the project was first set up with, so nothing older has been tested.
+Revisit when: A new Node.js LTS line starts, or a dependency raises its own minimum.

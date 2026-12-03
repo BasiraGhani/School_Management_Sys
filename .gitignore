@@ -1,0 +1,45 @@
+# --- Secrets and environment -------------------------------------------------
+.env*
+!.env.example
+
+# --- Data: databases, uploads, backups (never committed) ---------------------
+*.db
+*.sqlite*
+*.db-journal
+*.db-wal
+*.db-shm
+uploads/
+backups/
+
+# --- Python ------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# --- Node / frontend ---------------------------------------------------------
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.tsbuildinfo
+.vite/
+npm-debug.log*
+
+# --- Tooling and OS ----------------------------------------------------------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.log
+.claude/settings.local.json

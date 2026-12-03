@@ -1,0 +1,57 @@
+# Sayeq Private School Management System
+
+A web application that runs one private school (grades 1–12): students, enrollment, staff, class structure, timetable, attendance, exams and results, fees and finance. It is trilingual (English, Dari, Pashto), right-to-left capable, uses the Solar Hijri calendar, and works with no internet access.
+
+One installation serves one school. The school's name, logo, currency, calendar and language are settings, not code.
+
+## Prerequisites
+
+| Tool | Minimum version | Notes |
+|---|---|---|
+| git | 2.39 | |
+| Python | 3.12 | Backend runtime; `uv` selects it automatically |
+| uv | 0.13 | Python package and project manager |
+| Node.js | 26 (LTS) | Frontend toolchain |
+| npm | 11 | Ships with Node.js 26 |
+
+## Repository layout
+
+```
+backend/    FastAPI application (Python)
+frontend/   React + TypeScript single-page app
+docs/       Requirements, architecture, data model, phases, decisions
+scripts/    Helper scripts
+```
+
+## Quick start
+
+### Backend
+
+_Placeholder: filled in by task P0-02._
+
+```
+cd backend
+cp .env.example .env
+# commands to install and run the backend will be added here
+```
+
+### Frontend
+
+_Placeholder: filled in by task P0-04._
+
+```
+cd frontend
+cp .env.example .env
+# commands to install and run the frontend will be added here
+```
+
+## Documentation
+
+- [CLAUDE.md](CLAUDE.md): stack, commands, hard rules and task protocol
+- [TASKS.md](TASKS.md): the backlog, with scope and acceptance criteria per task
+- [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md): what the system must do
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): conventions, API rules, permissions, domain rules
+- [docs/DATA_MODEL.md](docs/DATA_MODEL.md): tables, columns and constraints
+- [docs/PHASES.md](docs/PHASES.md): phase goals and exit checks
+- [docs/DECISIONS.md](docs/DECISIONS.md): decision log
+- [START_HERE.md](START_HERE.md): how the planning pack and the review loop work
