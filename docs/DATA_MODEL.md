@@ -123,7 +123,7 @@ UQ(academic_year_id, grade_level_id, name)
 ### subjects (P2-04)
 ```
 name         str(100)
-code         str(20)   UQ
+code         str(20)   UQ      stored in upper case, so unique regardless of case
 is_active    bool      default true
 ```
 
