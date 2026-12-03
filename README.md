@@ -52,6 +52,15 @@ npm run dev                                 # app on http://localhost:5173
 - Checks: `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`, `npm run check:rtl`, `npm run check:i18n`
 - `npm run build` also fails if the built HTML or CSS references any external host (the app must work offline).
 
+## Continuous integration
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and on `main`:
+
+- **Backend**: `uv sync --locked`, ruff check, ruff format check, mypy, pytest with a coverage report (uploaded as the `backend-coverage` artifact).
+- **Frontend**: `npm ci`, lint, typecheck, tests, build (with the offline check), `check:rtl`, `check:i18n`, and a check that `src/types/api.d.ts` matches the backend's API.
+
+Run the same checks locally with `scripts/ci.sh` (or `scripts/ci.sh backend` / `scripts/ci.sh frontend`).
+
 ## Documentation
 
 - [CLAUDE.md](CLAUDE.md): stack, commands, hard rules and task protocol

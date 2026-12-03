@@ -1,0 +1,113 @@
+# Continuous integration (NFR-MNT-1, TASKS.md P0-07).
+# The same checks run locally with: scripts/ci.sh
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  # One run per pull request (or per push to main); a newer push cancels an older PR run.
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up uv (cached)
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          working-directory: backend
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Lint (ruff check)
+        run: uv run ruff check .
+
+      - name: Format (ruff format --check)
+        run: uv run ruff format --check .
+
+      - name: Type-check (mypy)
+        run: uv run mypy app
+
+      - name: Tests with coverage
+        run: uv run pytest --cov=app --cov-report=term-missing --cov-report=xml
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-coverage
+          path: backend/coverage.xml
+          if-no-files-found: ignore
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node.js (npm cache)
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # Needed by `npm run gen:api`, which exports the schema through the backend CLI.
+      - name: Set up uv (cached)
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          working-directory: backend
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Tests
+        run: npm run test
+
+      - name: Build (includes offline check)
+        run: npm run build
+
+      - name: RTL check
+        run: npm run check:rtl
+
+      - name: Translation check
+        run: npm run check:i18n
+
+      - name: API types match the backend
+        run: |
+          npm run gen:api
+          if [ -n "$(git status --porcelain -- src/types/api.d.ts)" ]; then
+            echo "::error file=frontend/src/types/api.d.ts::API types are out of date. Run 'npm run gen:api' in frontend/ and commit the result."
+            git --no-pager diff -- src/types/api.d.ts
+            exit 1
+          fi

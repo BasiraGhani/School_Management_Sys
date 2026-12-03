@@ -86,6 +86,12 @@ npm run check:rtl      fail on physical-direction CSS utilities
 npm run check:i18n     fail on missing translation keys
 ```
 
+Whole repository (same checks as CI, `.github/workflows/ci.yml`):
+
+```
+scripts/ci.sh [backend|frontend]   backend and frontend checks, coverage, API types up to date
+```
+
 If a task adds or changes a command, update this section in the same pull request.
 
 ## 6. Hard rules
