@@ -17,7 +17,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 
 | Phase | Done / Total |
 |---|---|
-| 0 Foundation | 2 / 7 |
+| 0 Foundation | 4 / 7 |
 | 1 Authentication and users | 0 / 7 |
 | 2 School setup | 0 / 6 |
 | 3 Students | 0 / 6 |
@@ -85,7 +85,7 @@ Update the count for your phase when you tick a task.
   - Inserting a row with a dangling foreign key fails on SQLite.
 
 ### P0-04 · Frontend skeleton · M
-- [ ] Not started
+- [x] Done 2026-12-03
 - **Depends on:** P0-01
 - **Refs:** ARCH §7; NFR-OFF-1, NFR-UX-1
 - **Scope**

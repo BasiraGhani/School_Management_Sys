@@ -40,13 +40,14 @@ uv run uvicorn app.main:app --reload        # API on http://localhost:8000
 
 ### Frontend
 
-_Placeholder: filled in by task P0-04._
-
 ```
 cd frontend
-cp .env.example .env
-# commands to install and run the frontend will be added here
+npm install                                 # install dependencies
+npm run dev                                 # app on http://localhost:5173
 ```
+
+- Checks: `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`
+- `npm run build` also fails if the built HTML or CSS references any external host (the app must work offline).
 
 ## Documentation
 

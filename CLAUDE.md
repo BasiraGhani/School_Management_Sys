@@ -75,10 +75,12 @@ Frontend (run in `frontend/`):
 ```
 npm install
 npm run dev            dev server on :5173, proxies /api to :8000
-npm run test
-npm run lint
+npm run test           vitest run (npm run test:watch for watch mode)
+npm run lint           eslint, zero warnings allowed
 npm run typecheck
-npm run build
+npm run build          type-check, vite build, then check:offline
+npm run check:offline  fail if built HTML/CSS references an external host
+npm run format         prettier --write (format:check to verify only)
 npm run gen:api        regenerate src/types/api.d.ts from the backend OpenAPI schema
 npm run check:rtl      fail on physical-direction CSS utilities
 npm run check:i18n     fail on missing translation keys

@@ -77,3 +77,15 @@ Revisit when: The backend is distributed in a way that does not install package 
 Decision: `app.*` loggers write JSON lines to stderr through a standard-library formatter (no logging dependency). A pure-ASGI middleware assigns `X-Request-ID` and logs one `request` event per request with method, path (without query string), status and duration.
 Why: Machine-readable logs with no extra package; omitting the query string keeps anything sensitive in a URL out of the logs (CLAUDE.md rule 26). Pure ASGI rather than `BaseHTTPMiddleware` so streaming responses and errors pass through unchanged.
 Revisit when: Logs need shipping to a central system with its own format.
+
+<!-- D-014 and D-015 are used by P0-03 (branch task/P0-03-database-layer). -->
+
+## D-016 · Frontend tooling and shadcn/ui setup · 2026-12-03 · P0-04
+Decision: Vite `react-ts` template with ESLint (the template now defaults to Oxlint; `CLAUDE.md` §3 names ESLint) plus `eslint-config-prettier`, lint run with `--max-warnings=0`. shadcn/ui initialised with `--base radix --preset nova --rtl` (style `radix-nova`). Notifications use shadcn's `sonner` component because `toast` is offered only for Base UI projects; its `next-themes` dependency was removed and the theme defaults to light. The `@/` alias uses `paths` without `baseUrl` (deprecated in TypeScript 6).
+Why: Radix is the long-standing shadcn base; `rtl: true` makes the CLI generate logical classes, which the RTL rules (CLAUDE.md rule 21) need. Sonner is shadcn's notification component for Radix.
+Revisit when: A dark theme is added (restore a theme source for `Toaster`), or the team prefers Base UI.
+
+## D-017 · Bundled font "Sayeq Sans" from Noto Sans Arabic + Noto Sans · 2026-12-03 · P0-04
+Decision: The woff2 files are committed in `frontend/src/assets/fonts/` with the SIL OFL licence (Noto Sans Arabic, Arabic subset; Noto Sans, Latin subset; both variable weight 100–900, from Fontsource 5.3.0) and joined into one family by `unicode-range`.
+Why: `ARCHITECTURE.md` §7 requires fonts in the repository covering Dari and Pashto. Coverage was checked with fontTools: every Pashto letter listed in §7 plus ځ څ, Dari letters, Persian and Arabic digits, ؋ and ZWNJ are in the Arabic file; Latin is in the Noto Sans file. Neither file alone covers both scripts.
+Revisit when: Printouts need a bold/italic cut that the variable font renders poorly, or more Latin (latin-ext) characters are needed.
