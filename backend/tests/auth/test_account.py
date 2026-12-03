@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.core.permissions import ROLE_PERMISSIONS, Role
 from app.core.security import verify_password
 from app.modules.auth.dependencies import CurrentUser
 from tests.auth.helpers import (
@@ -30,9 +31,7 @@ def signed_in(client: TestClient, username: str) -> dict[str, str]:
 # --- /auth/me ---------------------------------------------------------------------------------
 
 
-def test_me_returns_user_roles_and_empty_permissions(
-    client: TestClient, db_session: Session
-) -> None:
+def test_me_returns_user_roles_and_permissions(client: TestClient, db_session: Session) -> None:
     user = make_user(db_session, username="zahra", full_name="Zahra Ahmadi")
 
     body = client.get(ME, headers=signed_in(client, "zahra")).json()
@@ -41,7 +40,7 @@ def test_me_returns_user_roles_and_empty_permissions(
     assert body["username"] == "zahra"
     assert body["full_name"] == "Zahra Ahmadi"
     assert body["roles"] == ["registrar"]
-    assert body["permissions"] == []
+    assert body["permissions"] == sorted(p.value for p in ROLE_PERMISSIONS[Role.REGISTRAR])
     assert body["must_change_password"] is False
     assert "password_hash" not in body
 

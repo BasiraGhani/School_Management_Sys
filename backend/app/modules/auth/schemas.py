@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app.core.languages import Language
-from app.core.permissions import Role
+from app.core.permissions import Permission, Role
 
 # Upper bounds keep absurd inputs away from the password hasher and the database.
 Username = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
@@ -50,8 +50,8 @@ class MeRead(BaseModel):
     must_change_password: bool
     last_login_at: datetime | None
     roles: list[Role]
-    permissions: list[str] = Field(
-        default_factory=list, description="Filled in from P1-03 (role-based permissions)."
+    permissions: list[Permission] = Field(
+        description="Union of the permissions of all the user's roles (ARCHITECTURE.md §4.2)."
     )
 
 
