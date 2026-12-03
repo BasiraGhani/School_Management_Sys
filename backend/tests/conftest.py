@@ -4,6 +4,7 @@
 - Each test runs inside a transaction that is rolled back afterwards; the app's `get_db`
   is overridden to use that same session, and its commits become savepoint releases.
 - `frozen_clock` pins `clock.now_utc()` / `clock.today()`.
+- `headers` signs in one user per role and gives their Authorization headers.
 """
 
 from collections.abc import Callable, Iterator
@@ -21,7 +22,10 @@ from sqlalchemy.orm import Session
 from app.core import clock
 from app.core.config import Settings
 from app.core.db import create_db_engine, get_db, unit_of_work
+from app.core.permissions import Role
 from app.main import create_app
+from tests.auth.helpers import bearer, login
+from tests.factories import make_user
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
@@ -120,3 +124,13 @@ def _real_clock() -> Iterator[None]:
     yield
     clock.reset()
     clock.set_school_timezone(None)
+
+
+@pytest.fixture
+def headers(client: TestClient, db_session: Session) -> dict[Role, dict[str, str]]:
+    """Signed-in headers for one user per role (usernames `as-admin`, `as-teacher`, ...)."""
+    result = {}
+    for role in Role:
+        make_user(db_session, username=f"as-{role.value}", roles=[role])
+        result[role] = bearer(login(client, f"as-{role.value}").json()["access_token"])
+    return result

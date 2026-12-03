@@ -52,6 +52,8 @@ backend/
     modules/
       <feature>/
         models.py  schemas.py  service.py  router.py
+      academics/         academic years and terms; ensure_year_open()
+      classes/           grade levels, shifts, sections; seed_reference()
       system/            health check (later: system info, backups)
   alembic/
   tests/
@@ -87,7 +89,7 @@ Rules:
   { "error": { "code": "section_full", "message": "Section is at capacity.", "details": {} } }
   ```
 
-  `code` is a stable snake_case identifier that the frontend translates; `message` is English for developers. Validation errors use code `validation_error` with `details.fields = [{ "field": "phone", "code": "too_short" }]`.
+  `code` is a stable snake_case identifier that the frontend translates; `message` is English for developers. Validation errors use code `validation_error` with `details.fields = [{ "field": "phone", "code": "too_short" }]`. An id in a request body that points to no row (e.g. `grade_level_id` on a new section) is such a field error with code `not_found`, not a 404, which is kept for the resource in the URL.
 
 | HTTP | Used for | Example codes |
 |---|---|---|

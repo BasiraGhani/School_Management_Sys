@@ -13,11 +13,12 @@ from typing import Annotated, Any
 from fastapi import Depends, Request
 from sqlalchemy import Engine, MetaData, create_engine, event
 from sqlalchemy.engine.interfaces import DBAPIConnection
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 from sqlalchemy.pool import ConnectionPoolEntry
 
 from app.core import clock
-from app.core.errors import AppError
+from app.core.errors import AppError, Conflict
 from app.core.types import UTCDateTime
 
 NAMING_CONVENTION = {
@@ -98,6 +99,22 @@ def unit_of_work(session: Session) -> Iterator[Session]:
     except BaseException:
         session.rollback()
         raise
+
+
+def delete_or_conflict(db: Session, obj: object, what: str) -> None:
+    """Delete `obj`, or 409 `has_dependents` when the database refuses (ON DELETE RESTRICT).
+
+    The delete runs in a savepoint, so the rest of the transaction survives the refusal, and
+    tables added later that point at `obj` are covered without changing the caller.
+    """
+    try:
+        with db.begin_nested():
+            db.delete(obj)
+            db.flush()
+    except IntegrityError:
+        raise Conflict(
+            f"This {what} is still in use and cannot be deleted.", code="has_dependents"
+        ) from None
 
 
 def get_db(request: Request) -> Iterator[Session]:

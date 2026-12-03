@@ -3,8 +3,9 @@
 Commands:
     export-openapi [--output PATH]                write the OpenAPI schema as JSON
     create-admin --username NAME --full-name NAME create the first admin user
+    seed-reference                                add grades 1-12 and two shifts (idempotent)
 
-Later tasks add seed-reference, seed-demo and backup.
+Later tasks add seed-demo and backup.
 """
 
 import argparse
@@ -24,6 +25,7 @@ from app.core.errors import Conflict, ValidationFailed
 from app.core.permissions import Role
 from app.core.security import PASSWORD_MIN_LENGTH, PASSWORD_SAME_AS_USERNAME, PASSWORD_TOO_SHORT
 from app.main import create_app
+from app.modules.classes.service import seed_reference
 from app.modules.users.service import create_user
 
 ADMIN_PASSWORD_ENV = "ADMIN_PASSWORD"
@@ -122,6 +124,23 @@ def _create_admin(args: argparse.Namespace) -> int:
     return 0
 
 
+# --- seed-reference -----------------------------------------------------------------------
+
+
+def _seed_reference(args: argparse.Namespace) -> int:
+    engine = create_db_engine(get_settings().DATABASE_URL)
+    try:
+        with create_session_factory(engine)() as db, db.begin():
+            grades, shifts = seed_reference(db)
+    except (OperationalError, ProgrammingError):
+        return _fail("the database is not set up; run `uv run alembic upgrade head` first")
+    finally:
+        engine.dispose()
+
+    sys.stdout.write(f"Reference data: {grades} grade levels and {shifts} shifts added.\n")
+    return 0
+
+
 # --- entry point --------------------------------------------------------------------------
 
 
@@ -142,6 +161,14 @@ def build_parser() -> argparse.ArgumentParser:
     admin.add_argument("--username", required=True)
     admin.add_argument("--full-name", required=True)
     admin.set_defaults(handler=_create_admin)
+
+    seed = commands.add_parser(
+        "seed-reference",
+        help="add grades 1-12 and a morning and an afternoon shift",
+        description="Add grades 1-12 and a morning and an afternoon shift, named in the "
+        "school's default language. Safe to run again: existing grades and shifts are kept.",
+    )
+    seed.set_defaults(handler=_seed_reference)
 
     return parser
 

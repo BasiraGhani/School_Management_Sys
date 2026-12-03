@@ -271,6 +271,46 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/grade-levels': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Grades
+     * @description In level order.
+     */
+    get: operations['list_grades_api_v1_grade_levels_get']
+    put?: never
+    /** Create Grade */
+    post: operations['create_grade_api_v1_grade_levels_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/grade-levels/{grade_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Grade */
+    get: operations['read_grade_api_v1_grade_levels__grade_id__get']
+    put?: never
+    post?: never
+    /** Delete Grade */
+    delete: operations['delete_grade_api_v1_grade_levels__grade_id__delete']
+    options?: never
+    head?: never
+    /** Update Grade */
+    patch: operations['update_grade_api_v1_grade_levels__grade_id__patch']
+    trace?: never
+  }
   '/api/v1/health': {
     parameters: {
       query?: never
@@ -289,6 +329,52 @@ export interface paths {
     options?: never
     head?: never
     patch?: never
+    trace?: never
+  }
+  '/api/v1/sections': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Sections
+     * @description By grade, then name; sortable by `grade` or `name`.
+     */
+    get: operations['list_sections_api_v1_sections_get']
+    put?: never
+    /**
+     * Create Section
+     * @description Refused in a closed year (409 `year_closed`).
+     */
+    post: operations['create_section_api_v1_sections_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/sections/{section_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Section */
+    get: operations['read_section_api_v1_sections__section_id__get']
+    put?: never
+    post?: never
+    /** Delete Section */
+    delete: operations['delete_section_api_v1_sections__section_id__delete']
+    options?: never
+    head?: never
+    /**
+     * Update Section
+     * @description Refused in a closed year (409 `year_closed`).
+     */
+    patch: operations['update_section_api_v1_sections__section_id__patch']
     trace?: never
   }
   '/api/v1/settings': {
@@ -354,6 +440,46 @@ export interface paths {
     options?: never
     head?: never
     patch?: never
+    trace?: never
+  }
+  '/api/v1/shifts': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Shifts
+     * @description By start time.
+     */
+    get: operations['list_shifts_api_v1_shifts_get']
+    put?: never
+    /** Create Shift */
+    post: operations['create_shift_api_v1_shifts_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/shifts/{shift_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Shift */
+    get: operations['read_shift_api_v1_shifts__shift_id__get']
+    put?: never
+    post?: never
+    /** Delete Shift */
+    delete: operations['delete_shift_api_v1_shifts__shift_id__delete']
+    options?: never
+    head?: never
+    /** Update Shift */
+    patch: operations['update_shift_api_v1_shifts__shift_id__patch']
     trace?: never
   }
   '/api/v1/users': {
@@ -574,6 +700,32 @@ export interface components {
       /** New Password */
       new_password: string
     }
+    /** GradeLevelCreate */
+    GradeLevelCreate: {
+      /** Level Number */
+      level_number: number
+      /**
+       * Name
+       * @example Grade 7
+       */
+      name: string
+    }
+    /** GradeLevelRead */
+    GradeLevelRead: {
+      /** Id */
+      id: number
+      /** Level Number */
+      level_number: number
+      /** Name */
+      name: string
+    }
+    /** GradeLevelUpdate */
+    GradeLevelUpdate: {
+      /** Level Number */
+      level_number?: number | null
+      /** Name */
+      name?: string | null
+    }
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
@@ -671,6 +823,39 @@ export interface components {
     Page_AuditLogRead_: {
       /** Items */
       items: components['schemas']['AuditLogRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[GradeLevelRead] */
+    Page_GradeLevelRead_: {
+      /** Items */
+      items: components['schemas']['GradeLevelRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[SectionRead] */
+    Page_SectionRead_: {
+      /** Items */
+      items: components['schemas']['SectionRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[ShiftRead] */
+    Page_ShiftRead_: {
+      /** Items */
+      items: components['schemas']['ShiftRead'][]
       /** Page */
       page: number
       /** Page Size */
@@ -835,6 +1020,84 @@ export interface components {
        */
       week_days_off?: number[]
     }
+    /** SectionCreate */
+    SectionCreate: {
+      /** Academic Year Id */
+      academic_year_id: number
+      /** Capacity */
+      capacity?: number | null
+      gender: components['schemas']['SectionGender']
+      /** Grade Level Id */
+      grade_level_id: number
+      /**
+       * Name
+       * @example A
+       */
+      name: string
+      /** Room */
+      room?: string | null
+      /** Shift Id */
+      shift_id?: number | null
+    }
+    /**
+     * SectionGender
+     * @enum {string}
+     */
+    SectionGender: 'boys' | 'girls' | 'mixed'
+    /** SectionRead */
+    SectionRead: {
+      /** Academic Year Id */
+      academic_year_id: number
+      /** Academic Year Name */
+      academic_year_name: string
+      /** Capacity */
+      capacity: number | null
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      gender: components['schemas']['SectionGender']
+      /** Grade Level Id */
+      grade_level_id: number
+      /** Grade Level Name */
+      grade_level_name: string
+      /** Grade Level Number */
+      grade_level_number: number
+      /** Id */
+      id: number
+      /** Name */
+      name: string
+      /** Room */
+      room: string | null
+      /** Shift Id */
+      shift_id: number | null
+      /** Shift Name */
+      shift_name: string | null
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string
+    }
+    /**
+     * SectionUpdate
+     * @description PATCH: omitted fields are unchanged; `null` clears shift, capacity or room. A section
+     *     stays in the academic year it was created in.
+     */
+    SectionUpdate: {
+      /** Capacity */
+      capacity?: number | null
+      gender?: components['schemas']['SectionGender'] | null
+      /** Grade Level Id */
+      grade_level_id?: number | null
+      /** Name */
+      name?: string | null
+      /** Room */
+      room?: string | null
+      /** Shift Id */
+      shift_id?: number | null
+    }
     /** SettingsRead */
     SettingsRead: {
       /**
@@ -903,6 +1166,47 @@ export interface components {
        * @description 0 = Saturday … 6 = Friday (ARCHITECTURE.md §6).
        */
       week_days_off?: number[]
+    }
+    /** ShiftCreate */
+    ShiftCreate: {
+      /**
+       * End Time
+       * @example 12:00
+       */
+      end_time?: string | null
+      /**
+       * Name
+       * @example Morning
+       */
+      name: string
+      /**
+       * Start Time
+       * @example 07:30
+       */
+      start_time?: string | null
+    }
+    /** ShiftRead */
+    ShiftRead: {
+      /** End Time */
+      end_time: string | null
+      /** Id */
+      id: number
+      /** Name */
+      name: string
+      /** Start Time */
+      start_time: string | null
+    }
+    /**
+     * ShiftUpdate
+     * @description PATCH: omitted fields are unchanged; `null` clears a time.
+     */
+    ShiftUpdate: {
+      /** End Time */
+      end_time?: string | null
+      /** Name */
+      name?: string | null
+      /** Start Time */
+      start_time?: string | null
     }
     /** TemporaryPassword */
     TemporaryPassword: {
@@ -1786,6 +2090,166 @@ export interface operations {
       }
     }
   }
+  list_grades_api_v1_grade_levels_get: {
+    parameters: {
+      query?: {
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_GradeLevelRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_grade_api_v1_grade_levels_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GradeLevelCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GradeLevelRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_grade_api_v1_grade_levels__grade_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        grade_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GradeLevelRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  delete_grade_api_v1_grade_levels__grade_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        grade_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_grade_api_v1_grade_levels__grade_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        grade_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GradeLevelUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GradeLevelRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   health_api_v1_health_get: {
     parameters: {
       query?: never
@@ -1802,6 +2266,172 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['HealthRead']
+        }
+      }
+    }
+  }
+  list_sections_api_v1_sections_get: {
+    parameters: {
+      query?: {
+        academic_year_id?: number | null
+        grade_level_id?: number | null
+        shift_id?: number | null
+        gender?: components['schemas']['SectionGender'] | null
+        /** @description Field to sort by; prefix with '-' for descending. */
+        sort?: string | null
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_SectionRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_section_api_v1_sections_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SectionCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SectionRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_section_api_v1_sections__section_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        section_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SectionRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  delete_section_api_v1_sections__section_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        section_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_section_api_v1_sections__section_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        section_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SectionUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SectionRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
         }
       }
     }
@@ -1930,6 +2560,166 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['PublicSettings']
+        }
+      }
+    }
+  }
+  list_shifts_api_v1_shifts_get: {
+    parameters: {
+      query?: {
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_ShiftRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_shift_api_v1_shifts_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ShiftCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ShiftRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_shift_api_v1_shifts__shift_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        shift_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ShiftRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  delete_shift_api_v1_shifts__shift_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        shift_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_shift_api_v1_shifts__shift_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        shift_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ShiftUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ShiftRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
         }
       }
     }

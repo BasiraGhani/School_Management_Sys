@@ -15,11 +15,11 @@ from datetime import date
 from typing import Any
 
 from sqlalchemy import func, select, update
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import QueryableAttribute, Session
 
 from app.core import audit
 from app.core.audit import AuditAction
+from app.core.db import delete_or_conflict
 from app.core.errors import Conflict, NotFound, ValidationFailed
 from app.core.pagination import Page, PageParams, paginate, sort_order
 from app.modules.academics.models import AcademicYear, Term, YearStatus
@@ -59,18 +59,6 @@ def ensure_year_open(year: AcademicYear) -> None:
     """409 `year_closed` when the year is closed. Call before changing anything in a year."""
     if year.status == YearStatus.CLOSED:
         raise Conflict(f"Academic year '{year.name}' is closed.", code="year_closed")
-
-
-def _delete_or_conflict(db: Session, obj: object, what: str) -> None:
-    """Delete, or 409 `has_dependents` when the database refuses (ON DELETE RESTRICT)."""
-    try:
-        with db.begin_nested():
-            db.delete(obj)
-            db.flush()
-    except IntegrityError:
-        raise Conflict(
-            f"This {what} is still in use and cannot be deleted.", code="has_dependents"
-        ) from None
 
 
 def _overlapping(start: date, end: date, starts: Any, ends: Any) -> Any:
@@ -190,7 +178,7 @@ def delete_year(db: Session, *, actor: User, year: AcademicYear) -> None:
             "This is the current year; make another year current first.", code="year_is_current"
         )
     year_id, name = year.id, year.name
-    _delete_or_conflict(db, year, "academic year")
+    delete_or_conflict(db, year, "academic year")
     audit.record(
         db, actor, AuditAction.DELETE, "academic_year", year_id, f"Deleted academic year '{name}'"
     )
@@ -374,7 +362,7 @@ def update_term(
 def delete_term(db: Session, *, actor: User, year: AcademicYear, term: Term) -> None:
     ensure_year_open(year)
     term_id, name = term.id, term.name
-    _delete_or_conflict(db, term, "term")
+    delete_or_conflict(db, term, "term")
     audit.record(
         db, actor, AuditAction.DELETE, "term", term_id, f"Deleted term '{name}' from '{year.name}'"
     )

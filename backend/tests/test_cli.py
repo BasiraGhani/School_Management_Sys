@@ -237,3 +237,39 @@ def test_create_admin_is_audited_as_a_system_action(
     assert (user_id, action, entity_type) == (None, "create", "user")
     assert summary == "Created user 'principal' (admin)"
     assert "a-strong-admin-pass" not in str(changes)
+
+
+# --- seed-reference -------------------------------------------------------------------------
+
+
+def _count(url: str, table: str) -> int:
+    engine = create_db_engine(url)
+    try:
+        with engine.connect() as conn:
+            return int(conn.execute(text(f"SELECT count(*) FROM {table}")).scalar_one())
+    finally:
+        engine.dispose()
+
+
+def test_seed_reference_twice_leaves_twelve_grades_and_two_shifts(
+    cli_database: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert cli.main(["seed-reference"]) == 0
+    assert "12 grade levels and 2 shifts added" in capsys.readouterr().out
+
+    assert cli.main(["seed-reference"]) == 0
+    assert "0 grade levels and 0 shifts added" in capsys.readouterr().out
+    assert (_count(cli_database, "grade_levels"), _count(cli_database, "shifts")) == (12, 2)
+
+
+def test_seed_reference_on_an_unmigrated_database(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", sqlite_url(tmp_path / "empty.db"))
+    get_settings.cache_clear()
+    try:
+        assert cli.main(["seed-reference"]) == 1
+    finally:
+        get_settings.cache_clear()
+
+    assert "alembic upgrade head" in capsys.readouterr().err

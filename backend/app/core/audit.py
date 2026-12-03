@@ -12,7 +12,7 @@ hashes; see `is_secret_field`) at any depth (CLAUDE.md rule 26).
 """
 
 from collections.abc import Iterable, Mapping
-from datetime import date, datetime
+from datetime import date, datetime, time
 from enum import Enum, StrEnum
 from typing import TYPE_CHECKING, Any
 
@@ -95,10 +95,10 @@ def is_secret_field(name: str) -> bool:
 
 
 def _jsonable(value: Any) -> Any:
-    """Values as JSON: enums by value, dates ISO, sets as sorted lists, secrets dropped."""
+    """Values as JSON: enums by value, dates and times ISO, sets sorted, secrets dropped."""
     if isinstance(value, Enum):
         return value.value
-    if isinstance(value, datetime | date):
+    if isinstance(value, datetime | date | time):
         return value.isoformat()
     if isinstance(value, set | frozenset):
         return sorted(_jsonable(v) for v in value)

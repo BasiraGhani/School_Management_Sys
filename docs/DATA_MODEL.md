@@ -97,14 +97,14 @@ UQ(academic_year_id, name)
 ### grade_levels (P2-03)
 ```
 name           str(50)   UQ
-level_number   int       UQ      1..12
+level_number   int       UQ      1..20 (seeded 1..12)
 ```
 
 ### shifts (P2-03)
 ```
 name         str(50)   UQ
 start_time   time?
-end_time     time?
+end_time     time?            after start_time when both are set
 ```
 
 ### sections (P2-03; `class_teacher_id` added in P4-02)
@@ -114,7 +114,7 @@ grade_level_id     → grade_levels     IX
 name               str(50)
 shift_id           → shifts?
 gender             enum(boys, girls, mixed)
-capacity           int?
+capacity           int?             1..500
 room               str(50)?
 class_teacher_id   → staff?
 UQ(academic_year_id, grade_level_id, name)
