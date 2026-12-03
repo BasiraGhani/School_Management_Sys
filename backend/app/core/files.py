@@ -4,7 +4,8 @@ IMAGE_MAX_BYTES = 2 * 1024 * 1024
 DOCUMENT_MAX_BYTES = 5 * 1024 * 1024
 
 IMAGE_TYPES = frozenset({"image/jpeg", "image/png", "image/webp"})
-DOCUMENT_TYPES = IMAGE_TYPES | {"application/pdf"}
+# Scanned documents: PDF, JPEG or PNG (ARCHITECTURE.md §9).
+DOCUMENT_TYPES = frozenset({"application/pdf", "image/jpeg", "image/png"})
 
 SUFFIXES = {
     "image/jpeg": ".jpg",

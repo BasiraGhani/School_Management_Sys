@@ -20,7 +20,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 0 Foundation | 7 / 7 |
 | 1 Authentication and users | 7 / 7 |
 | 2 School setup | 6 / 6 |
-| 3 Students | 1 / 6 |
+| 3 Students | 2 / 6 |
 | 4 Staff and timetable | 0 / 5 |
 | 5 Attendance | 0 / 5 |
 | 6 Exams and results | 0 / 7 |
@@ -370,7 +370,7 @@ Update the count for your phase when you tick a task.
   - Bulk enroll is all-or-nothing and reports per-student errors.
 
 ### P3-03 · Student photo and documents · M
-- [ ] Not started
+- [x] Done 2026-12-03
 - **Depends on:** P3-01
 - **Refs:** FR-STU-5; NFR-SEC-3; ARCH §9; DATA_MODEL student_documents
 - **Scope**

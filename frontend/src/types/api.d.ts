@@ -565,12 +565,68 @@ export interface paths {
     /**
      * Delete Student
      * @description Admin only, and only for a student nothing else refers to (409 `has_dependents`).
+     *     Their photo and documents are removed too.
      */
     delete: operations['delete_student_api_v1_students__student_id__delete']
     options?: never
     head?: never
     /** Update Student */
     patch: operations['update_student_api_v1_students__student_id__patch']
+    trace?: never
+  }
+  '/api/v1/students/{student_id}/documents': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Documents
+     * @description Newest first.
+     */
+    get: operations['list_documents_api_v1_students__student_id__documents_get']
+    put?: never
+    /** Upload Document */
+    post: operations['upload_document_api_v1_students__student_id__documents_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/students/{student_id}/documents/{document_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Delete Document */
+    delete: operations['delete_document_api_v1_students__student_id__documents__document_id__delete']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/students/{student_id}/documents/{document_id}/download': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Download Document */
+    get: operations['download_document_api_v1_students__student_id__documents__document_id__download_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
     trace?: never
   }
   '/api/v1/students/{student_id}/guardians': {
@@ -619,6 +675,28 @@ export interface paths {
      * @description Change the relation, make this guardian primary, or edit the guardian's details.
      */
     patch: operations['update_guardian_api_v1_students__student_id__guardians__guardian_id__patch']
+    trace?: never
+  }
+  '/api/v1/students/{student_id}/photo': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Photo */
+    get: operations['read_photo_api_v1_students__student_id__photo_get']
+    put?: never
+    /**
+     * Upload Photo
+     * @description Replaces any earlier photo. Stored as JPEG of at most 600 px.
+     */
+    post: operations['upload_photo_api_v1_students__student_id__photo_post']
+    /** Delete Photo */
+    delete: operations['delete_photo_api_v1_students__student_id__photo_delete']
+    options?: never
+    head?: never
+    patch?: never
     trace?: never
   }
   '/api/v1/students/{student_id}/siblings': {
@@ -942,8 +1020,25 @@ export interface components {
       summary: string
       user: components['schemas']['AuditActor'] | null
     }
+    /** Body_upload_document_api_v1_students__student_id__documents_post */
+    Body_upload_document_api_v1_students__student_id__documents_post: {
+      /**
+       * File
+       * @description PDF, JPEG or PNG, at most 5 MB
+       */
+      file: string
+      kind: components['schemas']['DocumentKind']
+    }
     /** Body_upload_logo_api_v1_settings_logo_post */
     Body_upload_logo_api_v1_settings_logo_post: {
+      /**
+       * File
+       * @description JPEG, PNG or WebP, at most 2 MB
+       */
+      file: string
+    }
+    /** Body_upload_photo_api_v1_students__student_id__photo_post */
+    Body_upload_photo_api_v1_students__student_id__photo_post: {
       /**
        * File
        * @description JPEG, PNG or WebP, at most 2 MB
@@ -991,6 +1086,35 @@ export interface components {
       subject_is_active: boolean
       /** Subject Name */
       subject_name: string
+    }
+    /**
+     * DocumentKind
+     * @enum {string}
+     */
+    DocumentKind:
+      'tazkira' | 'birth_certificate' | 'previous_results' | 'transfer_letter' | 'photo' | 'other'
+    /** DocumentRead */
+    DocumentRead: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Download Url */
+      download_url: string
+      /** Id */
+      id: number
+      kind: components['schemas']['DocumentKind']
+      /** Mime Type */
+      mime_type: string
+      /** Original Name */
+      original_name: string
+      /** Size Bytes */
+      size_bytes: number
+      /** Student Id */
+      student_id: number
+      /** Uploaded By Name */
+      uploaded_by_name: string
     }
     /** GradeLevelCreate */
     GradeLevelCreate: {
@@ -1215,6 +1339,17 @@ export interface components {
       /** Total */
       total: number
     }
+    /** Page[DocumentRead] */
+    Page_DocumentRead_: {
+      /** Items */
+      items: components['schemas']['DocumentRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
     /** Page[GradeLevelRead] */
     Page_GradeLevelRead_: {
       /** Items */
@@ -1376,6 +1511,11 @@ export interface components {
       | 'finance_reports:read'
       | 'reports:read'
       | 'announcements:manage'
+    /** PhotoRead */
+    PhotoRead: {
+      /** Photo Url */
+      photo_url: string
+    }
     /**
      * PublicSettings
      * @description What the sign-in page needs before anyone signs in. Nothing else (P2-01).
@@ -3695,6 +3835,139 @@ export interface operations {
       }
     }
   }
+  list_documents_api_v1_students__student_id__documents_get: {
+    parameters: {
+      query?: {
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path: {
+        student_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_DocumentRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  upload_document_api_v1_students__student_id__documents_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        student_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'multipart/form-data': components['schemas']['Body_upload_document_api_v1_students__student_id__documents_post']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['DocumentRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  delete_document_api_v1_students__student_id__documents__document_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        student_id: number
+        document_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  download_document_api_v1_students__student_id__documents__document_id__download_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        student_id: number
+        document_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/pdf': unknown
+          'image/jpeg': unknown
+          'image/png': unknown
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   list_guardians_api_v1_students__student_id__guardians_get: {
     parameters: {
       query?: {
@@ -3820,6 +4093,101 @@ export interface operations {
         content: {
           'application/json': components['schemas']['StudentRead']
         }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_photo_api_v1_students__student_id__photo_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        student_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'image/jpeg': unknown
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  upload_photo_api_v1_students__student_id__photo_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        student_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'multipart/form-data': components['schemas']['Body_upload_photo_api_v1_students__student_id__photo_post']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PhotoRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  delete_photo_api_v1_students__student_id__photo_delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        student_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
       }
       /** @description Validation Error */
       422: {

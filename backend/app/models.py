@@ -10,6 +10,7 @@ from app.core.sequences import SequenceCounter
 from app.modules.academics.models import AcademicYear, Term
 from app.modules.auth.models import RefreshToken
 from app.modules.classes.models import GradeLevel, Section, Shift
+from app.modules.documents.models import StudentDocument
 from app.modules.settings.models import Setting
 from app.modules.students.models import Guardian, Student, StudentGuardian
 from app.modules.subjects.models import GradeSubject, Subject
@@ -28,6 +29,7 @@ __all__ = [
     "Setting",
     "Shift",
     "Student",
+    "StudentDocument",
     "StudentGuardian",
     "Subject",
     "Term",

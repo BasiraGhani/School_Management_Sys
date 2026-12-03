@@ -208,3 +208,8 @@ Decision: Deleting a student is admin only, enforced as `students:write` plus `s
 Why: Normalising when writing keeps searches simple and index-friendly on both databases; promoting the next guardian keeps "exactly one primary" true without asking the user to pick first.
 Revisit when: Guardian phones should be searchable from the student list, or status changes need a history table rather than the audit log (P3 reports).
 
+## D-041 · Student photo and documents · 2026-12-03 · P3-03
+Decision: Photo and documents live in a new `documents` module (`/students/{id}/photo`, `/students/{id}/documents`). A photo is re-encoded as JPEG (quality 85) of at most 600 px with Pillow, which proves the content is an image and strips EXIF data such as GPS position; images larger than 40 million pixels are refused before decoding. Documents accept PDF, JPEG and PNG up to 5 MB, as ARCHITECTURE.md §9 says: `core/files.py` `DOCUMENT_TYPES` no longer includes WebP. Read and download need `students:read`, upload and delete `students:write`. Uploads and removals are audited on the student (kind and file name, never contents). The photo URL carries part of the random file name as a version, so a new photo gets a new URL. Deleting a student removes their photo and document files after the rows are gone. New dependency: Pillow (resizing and re-encoding images; CLAUDE.md §3 has no image library).
+Why: Re-encoding is the reliable way to accept only real images and to keep photos small for screens and printed rosters.
+Revisit when: Documents should be scanned for malware, or thumbnails of document images are needed.
+

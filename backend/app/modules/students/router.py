@@ -10,8 +10,11 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Query, Response, status
 
 from app.core.db import DbSession
+from app.core.deps import get_storage
 from app.core.pagination import Page, Pagination, SortParam
 from app.core.permissions import Permission, require
+from app.core.storage import Storage
+from app.modules.documents.service import delete_student_with_files
 from app.modules.students import service
 from app.modules.students.models import StudentGender, StudentStatus
 from app.modules.students.schemas import (
@@ -34,6 +37,7 @@ Reader = Annotated[User, Depends(require(Permission.STUDENTS_READ))]
 Writer = Annotated[User, Depends(require(Permission.STUDENTS_WRITE))]
 Deleter = Annotated[User, Depends(require(Permission.STUDENTS_WRITE, Permission.SETTINGS_MANAGE))]
 StudentId = Annotated[int, Path(ge=1)]
+FileStorage = Annotated[Storage, Depends(get_storage)]
 GuardianId = Annotated[int, Path(ge=1)]
 
 
@@ -96,9 +100,12 @@ def change_status(
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
 )
-def delete_student(student_id: StudentId, actor: Deleter, db: DbSession) -> Response:
-    """Admin only, and only for a student nothing else refers to (409 `has_dependents`)."""
-    service.delete_student(db, actor=actor, student=service.get_student(db, student_id))
+def delete_student(
+    student_id: StudentId, actor: Deleter, db: DbSession, storage: FileStorage
+) -> Response:
+    """Admin only, and only for a student nothing else refers to (409 `has_dependents`).
+    Their photo and documents are removed too."""
+    delete_student_with_files(db, storage, actor=actor, student=service.get_student(db, student_id))
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

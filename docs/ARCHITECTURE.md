@@ -284,7 +284,8 @@ Printouts are HTML pages rendered by the frontend under `/print/...` routes insi
 
 - `Storage` protocol with `save`, `open`, `delete`; `LocalStorage` writes under `UPLOAD_DIR` using random file names in dated sub-folders (`YYYY/MM/<32 hex>.<ext>`). The original name is kept in the database only. Paths are checked to stay inside `UPLOAD_DIR`. The app's instance is `app.state.storage`, injected with `Depends(get_storage)`.
 - Images: JPEG, PNG, WebP up to 2 MB. Documents: PDF, JPEG, PNG up to 5 MB. Type is checked by content sniffing (`core/files.py` `detect_type`), not by extension or the browser's content type; SVG is never accepted (it can carry scripts). Field-error codes: `required`, `file_too_large`, `unsupported_file_type`.
-- Files are downloaded through authenticated endpoints that apply the same permissions as the owning record. The upload directory is never served statically.
+- Student photos are decoded and re-encoded as JPEG of at most 600 px on the longer side (`core/images.py`, library Pillow): turned upright from EXIF, transparency flattened onto white, metadata dropped; an image claiming more than 40 million pixels is refused before decoding. Documents are stored as uploaded. The original file name is cleaned (last path part, no control characters, at most 255 characters) and used only for display and the download's `Content-Disposition`.
+- Files are downloaded through authenticated endpoints that apply the same permissions as the owning record (`private` caching, `nosniff`). The upload directory is never served statically. Replacing or deleting a photo or document deletes its file; deleting a student deletes their files.
 
 ## 10. Results rules
 
