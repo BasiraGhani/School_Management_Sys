@@ -13,6 +13,7 @@ from app.modules.classes.models import GradeLevel, Section, Shift
 from app.modules.documents.models import StudentDocument
 from app.modules.enrollments.models import Enrollment
 from app.modules.settings.models import Setting
+from app.modules.staff.models import Staff
 from app.modules.students.models import Guardian, Student, StudentGuardian
 from app.modules.subjects.models import GradeSubject, Subject
 from app.modules.users.models import User, UserRole
@@ -30,6 +31,7 @@ __all__ = [
     "SequenceCounter",
     "Setting",
     "Shift",
+    "Staff",
     "Student",
     "StudentDocument",
     "StudentGuardian",

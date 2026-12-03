@@ -22,6 +22,7 @@ from app.modules.documents.router import router as documents_router
 from app.modules.enrollments.router import router as enrollments_router
 from app.modules.settings import service as settings_service
 from app.modules.settings.router import router as settings_router
+from app.modules.staff.router import router as staff_router
 from app.modules.students.router import router as students_router
 from app.modules.subjects.router import router as subjects_router
 from app.modules.system.router import router as system_router
@@ -89,6 +90,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(students_router)
     api.include_router(documents_router)
     api.include_router(enrollments_router)
+    api.include_router(staff_router)
     app.include_router(api)
 
     return app

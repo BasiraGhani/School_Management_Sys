@@ -26,12 +26,10 @@ from app.core.errors import NotFound, ValidationFailed
 from app.core.files import (
     DOCUMENT_MAX_BYTES,
     DOCUMENT_TYPES,
-    IMAGE_MAX_BYTES,
-    IMAGE_TYPES,
     SUFFIXES,
     detect_type,
 )
-from app.core.images import NotAnImage, reencode_photo
+from app.core.images import prepare_photo
 from app.core.pagination import Page, PageParams, paginate
 from app.core.storage import Storage
 from app.modules.documents.models import DocumentKind, StudentDocument
@@ -40,7 +38,6 @@ from app.modules.students.models import Student
 from app.modules.students.service import delete_student, photo_url, student_name
 from app.modules.users.models import User
 
-PHOTO_MAX_SIDE = 600
 _UNSAFE = re.compile(r"[\x00-\x1f\x7f]")
 
 
@@ -71,11 +68,7 @@ def display_name(name: str | None, mime: str) -> str:
 
 def save_photo(db: Session, storage: Storage, *, actor: User, student: Student, data: bytes) -> str:
     """Store a new photo (re-encoded, at most 600 px) and remove the old file."""
-    _check(data, max_bytes=IMAGE_MAX_BYTES, allowed=IMAGE_TYPES)
-    try:
-        jpeg = reencode_photo(data, max_side=PHOTO_MAX_SIDE)
-    except NotAnImage:
-        raise ValidationFailed([{"field": "file", "code": "unsupported_file_type"}]) from None
+    jpeg = prepare_photo(data)
     previous = student.photo_path
     student.photo_path = storage.save(jpeg, suffix=".jpg")
     db.flush()

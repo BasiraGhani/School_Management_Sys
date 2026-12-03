@@ -9,6 +9,9 @@ import io
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+from app.core.errors import ValidationFailed
+from app.core.files import IMAGE_MAX_BYTES, IMAGE_TYPES, detect_type
+
 # A 2 MB file can still claim enormous dimensions; refuse before decoding.
 MAX_PIXELS = 40_000_000
 
@@ -38,3 +41,22 @@ def reencode_photo(data: bytes, *, max_side: int = 600, quality: int = 85) -> by
             return out.getvalue()
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
         raise NotAnImage(str(exc)) from exc
+
+
+PHOTO_MAX_SIDE = 600
+
+
+def prepare_photo(data: bytes) -> bytes:
+    """An uploaded photo checked and re-encoded for storage (student and staff photos):
+    JPEG, PNG or WebP up to 2 MB by content, re-encoded as JPEG of at most 600 px. Raises
+    422 on `file` (`required`, `file_too_large`, `unsupported_file_type`)."""
+    if not data:
+        raise ValidationFailed([{"field": "file", "code": "required"}])
+    if len(data) > IMAGE_MAX_BYTES:
+        raise ValidationFailed([{"field": "file", "code": "file_too_large"}])
+    if detect_type(data) not in IMAGE_TYPES:
+        raise ValidationFailed([{"field": "file", "code": "unsupported_file_type"}])
+    try:
+        return reencode_photo(data, max_side=PHOTO_MAX_SIDE)
+    except NotAnImage:
+        raise ValidationFailed([{"field": "file", "code": "unsupported_file_type"}]) from None

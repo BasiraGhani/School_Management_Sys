@@ -21,7 +21,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 1 Authentication and users | 7 / 7 |
 | 2 School setup | 6 / 6 |
 | 3 Students | 5 / 6 |
-| 4 Staff and timetable | 0 / 5 |
+| 4 Staff and timetable | 1 / 5 |
 | 5 Attendance | 0 / 5 |
 | 6 Exams and results | 0 / 7 |
 | 7 Fees and finance | 0 / 10 |
@@ -427,7 +427,7 @@ Update the count for your phase when you tick a task.
 # Phase 4 — Staff and timetable
 
 ### P4-01 · Staff API · M
-- [ ] Not started
+- [x] Done 2026-12-04
 - **Depends on:** P2-01
 - **Refs:** FR-STF-1…4; DATA_MODEL staff
 - **Scope**
