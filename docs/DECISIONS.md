@@ -153,3 +153,8 @@ Decision: Usernames are 3 to 50 Latin letters, digits, `.`, `_` or `-` (stored l
 Why: Latin usernames are easy to type on any keyboard at the sign-in screen; names in Dari or Pashto go in `full_name`. Unlocking on reset is what an admin resetting a locked-out user expects.
 Revisit when: The school wants usernames in Dari or Pashto script, or emailed/SMS password resets (out of scope for v1).
 
+## D-029 · Audit log recording rules · 2026-12-03 · P1-05
+Decision: `AuditLog` lives in `core/audit.py` beside `record()` (like `sequences`). Recorded so far: sign-in (`login`), every failed attempt with its reason (`login_failed`: wrong password n of 5, lockout, locked, deactivated, unknown username), sign-out, own password change, own profile update, and every P1-04 change: create, update, activate/deactivate (`update` with `is_active`), and admin password reset (`password_change` by the admin on the target user). `create-admin` records a `create` with no actor. Token refreshes are not recorded (routine, every 15 minutes per user). No-op changes record nothing. Secret fields are recognised by exact name or by the suffixes `_hash`, `_token`, `_secret`; a substring rule was tried first and wrongly dropped `must_change_password` (caught by test). The list endpoint reads newest first; date filters are whole days in the school time zone.
+Why: One record per real change keeps the log readable; recording unknown usernames shows password-guessing attempts.
+Revisit when: Reuse-detected token replays should be visible to admins (record them as a security event), or the log grows enough to need archiving (P9-03).
+

@@ -5,13 +5,14 @@ revoked after a reused refresh token) are raised with `keep_changes=True`.
 """
 
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta
 from functools import cache
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core import clock
+from app.core import audit, clock
+from app.core.audit import AuditAction
 from app.core.config import Settings
 from app.core.errors import NotAuthenticated, ValidationFailed
 from app.core.permissions import permissions_for
@@ -81,6 +82,20 @@ def issue_session(
     return IssuedSession(user, access_token, expires_in, refresh_token)
 
 
+def _locked(until: datetime, *, keep_changes: bool) -> NotAuthenticated:
+    return NotAuthenticated(
+        "Too many failed sign-ins; the account is temporarily locked.",
+        code="account_locked",
+        details={"locked_until": until.isoformat().replace("+00:00", "Z")},
+        keep_changes=keep_changes,
+    )
+
+
+def _failed(db: Session, user: User | None, summary: str) -> None:
+    """Record a failed sign-in. Saved although the request fails (keep_changes)."""
+    audit.record(db, user, AuditAction.LOGIN_FAILED, "user", user.id if user else None, summary)
+
+
 def login(
     db: Session, *, username: str, password: str, settings: Settings, user_agent: str | None
 ) -> IssuedSession:
@@ -88,43 +103,40 @@ def login(
 
     Wrong username and wrong password give the same `invalid_credentials`. After
     MAX_FAILED_SIGN_INS consecutive failures the account is locked for LOCKOUT, and every
-    attempt meanwhile gets `account_locked`. Success resets the counter.
+    attempt meanwhile gets `account_locked`. Success resets the counter. Every attempt is
+    audited (`login` or `login_failed`); the password never is.
     """
     user = get_user_by_username(db, username)
     if user is None:
         verify_password(password, _dummy_hash())
+        _failed(db, None, f"Failed sign-in for unknown username '{username.strip()[:50]}'")
         raise _invalid_credentials()
 
     now = clock.now_utc()
     if user.locked_until is not None and user.locked_until > now:
-        raise NotAuthenticated(
-            "Too many failed sign-ins; the account is temporarily locked.",
-            code="account_locked",
-            details={"locked_until": user.locked_until.isoformat().replace("+00:00", "Z")},
-        )
+        _failed(db, user, "Sign-in refused: account is locked")
+        raise _locked(user.locked_until, keep_changes=True)
 
     if not verify_password(password, user.password_hash):
         user.failed_login_count += 1
         if user.failed_login_count >= MAX_FAILED_SIGN_INS:
             user.failed_login_count = 0
             user.locked_until = now + LOCKOUT
-            db.flush()
-            raise NotAuthenticated(
-                "Too many failed sign-ins; the account is temporarily locked.",
-                code="account_locked",
-                details={"locked_until": user.locked_until.isoformat().replace("+00:00", "Z")},
-                keep_changes=True,
-            )
-        db.flush()
+            _failed(db, user, f"Wrong password; account locked for {LOCKOUT.seconds // 60} minutes")
+            raise _locked(user.locked_until, keep_changes=True)
+        _failed(db, user, f"Wrong password ({user.failed_login_count} of {MAX_FAILED_SIGN_INS})")
         raise _invalid_credentials()
 
     if not user.is_active:
+        _failed(db, user, "Sign-in refused: account is deactivated")
         raise _invalid_credentials()
 
     user.failed_login_count = 0
     user.locked_until = None
     user.last_login_at = now
-    return issue_session(db, user, settings=settings, user_agent=user_agent)
+    session = issue_session(db, user, settings=settings, user_agent=user_agent)
+    audit.record(db, user, AuditAction.LOGIN, "user", user.id, "Signed in")
+    return session
 
 
 def refresh(
@@ -167,6 +179,7 @@ def refresh(
 
 def logout(db: Session, *, user: User, refresh_token: str | None) -> None:
     """Revoke the session's refresh token, if it belongs to the signed-in user."""
+    audit.record(db, user, AuditAction.LOGOUT, "user", user.id, "Signed out")
     if not refresh_token:
         return
     stored = db.scalars(
@@ -183,6 +196,8 @@ def logout(db: Session, *, user: User, refresh_token: str | None) -> None:
 
 def update_me(db: Session, user: User, changes: MeUpdate) -> User:
     """Update the signed-in user's own name, phone and language."""
+    fields = ("full_name", "phone", "preferred_language")
+    before = audit.snapshot(user, fields)
     data = changes.model_dump(exclude_unset=True)
     if "full_name" in data and data["full_name"] is None:
         raise ValidationFailed([{"field": "full_name", "code": "required"}])
@@ -191,6 +206,9 @@ def update_me(db: Session, user: User, changes: MeUpdate) -> User:
     for field, value in data.items():
         setattr(user, field, value)
     db.flush()
+    changed = audit.diff(before, audit.snapshot(user, fields))
+    if changed:
+        audit.record(db, user, AuditAction.UPDATE, "user", user.id, "Updated own profile", changed)
     return user
 
 
@@ -210,10 +228,21 @@ def change_password(
     if problems:
         raise ValidationFailed([{"field": "new_password", "code": code} for code in problems])
 
+    was_forced = user.must_change_password
     user.password_hash = hash_password(new_password)
     user.must_change_password = False
     revoke_all_sessions(db, user.id, RevokeReason.PASSWORD_CHANGE)
-    return issue_session(db, user, settings=settings, user_agent=user_agent)
+    session = issue_session(db, user, settings=settings, user_agent=user_agent)
+    audit.record(
+        db,
+        user,
+        AuditAction.PASSWORD_CHANGE,
+        "user",
+        user.id,
+        "Changed own password",
+        audit.diff({"must_change_password": was_forced}, {"must_change_password": False}),
+    )
+    return session
 
 
 def me_read(user: User) -> MeRead:

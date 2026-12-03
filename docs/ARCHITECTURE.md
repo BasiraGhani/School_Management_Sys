@@ -42,7 +42,8 @@ backend/
       scope.py           teacher row-scope helpers
       pagination.py      Page[T], paginate()
       sequences.py       next_sequence()
-      audit.py           record()
+      audit.py           AuditLog, AuditAction, record(), diff(), snapshot()
+      request_context.py client IP for the request (context variable set by the middleware)
       calendar.py        Jalali/Gregorian helpers
       clock.py           now_utc(), today() in school time zone
       storage.py         Storage protocol, LocalStorage
@@ -318,7 +319,13 @@ The engine is a pure module (`modules/results/engine.py`) taking plain data clas
 
 ## 12. Audit
 
-`audit.record(db, actor, action, entity_type, entity_id, summary, changes=None)` is called by services for every mutation. `changes` is `{field: [old, new]}` with secrets and file contents excluded. Actions are verbs: `create`, `update`, `delete`, `void`, `lock`, `unlock`, `override`, `login`, `login_failed`, `logout`, `password_change`, `generate`, `finalize`, `promote`, `import`, `backup`.
+`audit.record(db, actor, action, entity_type, entity_id, summary, changes=None)` is called by services for every mutation. `changes` is `{field: [old, new]}` with secrets and file contents excluded.
+
+- Build `changes` with `audit.diff(audit.snapshot(obj, FIELDS) before, … after)`. Secret fields (passwords, tokens, anything ending `_hash`, `_token`, `_secret`) are dropped at any depth by both `diff()` and `record()`; `must_change_password` and similar flags are kept.
+- The record joins the request's transaction: a failed request leaves no record, except errors raised with `keep_changes=True` (failed sign-ins keep their `login_failed` record).
+- A change that changes nothing (a PATCH with the same values, deactivating an inactive user) records nothing.
+- `actor` is the signed-in user; `None` for the command line and for failed sign-ins with an unknown username. A failed sign-in for a known account is recorded with that account as actor (the account that was tried) and the reason in `summary`.
+- `ip_address` comes from the request (`core/request_context.py`); behind a reverse proxy it is the proxy's address unless uvicorn trusts forwarded headers (P9-04). Actions are verbs: `create`, `update`, `delete`, `void`, `lock`, `unlock`, `override`, `login`, `login_failed`, `logout`, `password_change`, `generate`, `finalize`, `promote`, `import`, `backup`.
 
 ## 13. Testing strategy
 

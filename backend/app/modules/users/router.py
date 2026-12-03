@@ -38,9 +38,9 @@ def list_users(
 
 
 @router.post("", response_model=UserCreated, status_code=status.HTTP_201_CREATED)
-def create_user(body: UserCreate, _: UserManager, db: DbSession) -> UserCreated:
+def create_user(body: UserCreate, actor: UserManager, db: DbSession) -> UserCreated:
     """Create a user. The temporary password is returned once and must be changed at sign-in."""
-    user, temporary = service.admin_create_user(db, body)
+    user, temporary = service.admin_create_user(db, actor, body)
     return UserCreated(user=service.user_read(user), temporary_password=temporary)
 
 
@@ -50,9 +50,10 @@ def read_user(user_id: UserId, _: UserManager, db: DbSession) -> UserRead:
 
 
 @router.patch("/{user_id}", response_model=UserRead)
-def update_user(user_id: UserId, body: UserUpdate, _: UserManager, db: DbSession) -> UserRead:
+def update_user(user_id: UserId, body: UserUpdate, actor: UserManager, db: DbSession) -> UserRead:
     """Change name, email, phone or roles (roles replace the current set)."""
-    return service.user_read(service.update_user(db, service.get_user(db, user_id), body))
+    user = service.update_user(db, actor=actor, user=service.get_user(db, user_id), changes=body)
+    return service.user_read(user)
 
 
 @router.post("/{user_id}/activate", response_model=UserRead)
@@ -69,8 +70,7 @@ def deactivate_user(user_id: UserId, actor: UserManager, db: DbSession) -> UserR
 
 
 @router.post("/{user_id}/reset-password", response_model=TemporaryPassword)
-def reset_password(user_id: UserId, _: UserManager, db: DbSession) -> TemporaryPassword:
+def reset_password(user_id: UserId, actor: UserManager, db: DbSession) -> TemporaryPassword:
     """Set a temporary password (returned once), require a change, end the user's sessions."""
-    return TemporaryPassword(
-        temporary_password=service.reset_password(db, service.get_user(db, user_id))
-    )
+    temporary = service.reset_password(db, actor=actor, user=service.get_user(db, user_id))
+    return TemporaryPassword(temporary_password=temporary)

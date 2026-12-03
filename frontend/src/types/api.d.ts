@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+  '/api/v1/audit-logs': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Audit Logs
+     * @description Audit records, newest first.
+     */
+    get: operations['list_audit_logs_api_v1_audit_logs_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/auth/change-password': {
     parameters: {
       query?: never
@@ -234,6 +254,61 @@ export interface paths {
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    /**
+     * AuditAction
+     * @description Verbs from ARCHITECTURE.md §12.
+     * @enum {string}
+     */
+    AuditAction:
+      | 'create'
+      | 'update'
+      | 'delete'
+      | 'void'
+      | 'lock'
+      | 'unlock'
+      | 'override'
+      | 'login'
+      | 'login_failed'
+      | 'logout'
+      | 'password_change'
+      | 'generate'
+      | 'finalize'
+      | 'promote'
+      | 'import'
+      | 'backup'
+    /** AuditActor */
+    AuditActor: {
+      /** Full Name */
+      full_name: string
+      /** Id */
+      id: number
+      /** Username */
+      username: string
+    }
+    /** AuditLogRead */
+    AuditLogRead: {
+      action: components['schemas']['AuditAction']
+      /** Changes */
+      changes: {
+        [key: string]: unknown
+      } | null
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Entity Id */
+      entity_id: number | null
+      /** Entity Type */
+      entity_type: string
+      /** Id */
+      id: number
+      /** Ip Address */
+      ip_address: string | null
+      /** Summary */
+      summary: string
+      user: components['schemas']['AuditActor'] | null
+    }
     /** ChangePasswordRequest */
     ChangePasswordRequest: {
       /** Current Password */
@@ -302,6 +377,17 @@ export interface components {
       /** Phone */
       phone?: string | null
       preferred_language?: components['schemas']['Language'] | null
+    }
+    /** Page[AuditLogRead] */
+    Page_AuditLogRead_: {
+      /** Items */
+      items: components['schemas']['AuditLogRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
     }
     /** Page[UserRead] */
     Page_UserRead_: {
@@ -480,6 +566,46 @@ export interface components {
 }
 export type $defs = Record<string, never>
 export interface operations {
+  list_audit_logs_api_v1_audit_logs_get: {
+    parameters: {
+      query?: {
+        user_id?: number | null
+        action?: components['schemas']['AuditAction'] | null
+        entity_type?: string | null
+        entity_id?: number | null
+        /** @description First day, school time zone */
+        date_from?: string | null
+        /** @description Last day, inclusive */
+        date_to?: string | null
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_AuditLogRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   change_password_api_v1_auth_change_password_post: {
     parameters: {
       query?: never

@@ -215,3 +215,25 @@ def test_create_admin_explains_an_unmigrated_database(
         get_settings.cache_clear()
 
     assert "alembic upgrade head" in capsys.readouterr().err
+
+
+def test_create_admin_is_audited_as_a_system_action(
+    cli_database: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("ADMIN_PASSWORD", "a-strong-admin-pass")
+    assert cli.main(ADMIN_ARGS) == 0
+
+    engine = create_db_engine(cli_database)
+    try:
+        with engine.connect() as conn:
+            rows = conn.execute(
+                text("SELECT user_id, action, entity_type, summary, changes FROM audit_logs")
+            ).all()
+    finally:
+        engine.dispose()
+
+    assert len(rows) == 1
+    user_id, action, entity_type, summary, changes = rows[0]
+    assert (user_id, action, entity_type) == (None, "create", "user")
+    assert summary == "Created user 'principal' (admin)"
+    assert "a-strong-admin-pass" not in str(changes)
