@@ -185,9 +185,7 @@ def student_read(db: Session, student: Student) -> StudentRead:
     )
 
 
-def list_students(
-    db: Session,
-    params: PageParams,
+def students_query(
     *,
     q: str | None = None,
     status: StudentStatus | None = None,
@@ -196,8 +194,10 @@ def list_students(
     grade_level_id: int | None = None,
     section_id: int | None = None,
     sort: str | None = None,
-) -> Page[StudentListItem]:
-    """Every word of `q` must appear in the student's names, admission number or phone;
+) -> Select[Student]:
+    """The students matching a search and filters, in order (the list and the export).
+
+    Every word of `q` must appear in the student's names, admission number or phone;
     Persian and Arabic digits and letter forms match either way (FR-I18N-4). The year, grade
     and section filters match the student's enrollments (any status)."""
     stmt = select(Student)
@@ -217,7 +217,31 @@ def list_students(
             enrolled = enrolled.where(Enrollment.section_id == section_id)
         stmt = stmt.where(Student.id.in_(enrolled))
     extra = [Student.father_name] if (sort or "name").lstrip("-") == "name" else []
-    stmt = stmt.order_by(*sort_order(sort, SORTABLE, default="name"), *extra, Student.id)
+    return stmt.order_by(*sort_order(sort, SORTABLE, default="name"), *extra, Student.id)
+
+
+def list_students(
+    db: Session,
+    params: PageParams,
+    *,
+    q: str | None = None,
+    status: StudentStatus | None = None,
+    gender: StudentGender | None = None,
+    academic_year_id: int | None = None,
+    grade_level_id: int | None = None,
+    section_id: int | None = None,
+    sort: str | None = None,
+) -> Page[StudentListItem]:
+    """One page of `students_query`, each with their current enrollment and photo URL."""
+    stmt = students_query(
+        q=q,
+        status=status,
+        gender=gender,
+        academic_year_id=academic_year_id,
+        grade_level_id=grade_level_id,
+        section_id=section_id,
+        sort=sort,
+    )
     page = paginate(db, stmt, params)
     current = current_enrollments(db, [student.id for student in page.items])
     return page.map(

@@ -24,6 +24,7 @@ import enClasses from '@/i18n/locales/en/classes.json'
 import enCommon from '@/i18n/locales/en/common.json'
 import enDashboard from '@/i18n/locales/en/dashboard.json'
 import enErrors from '@/i18n/locales/en/errors.json'
+import enImports from '@/i18n/locales/en/imports.json'
 import enSettings from '@/i18n/locales/en/settings.json'
 import enStudents from '@/i18n/locales/en/students.json'
 import enSubjects from '@/i18n/locales/en/subjects.json'
@@ -35,6 +36,7 @@ import faClasses from '@/i18n/locales/fa/classes.json'
 import faCommon from '@/i18n/locales/fa/common.json'
 import faDashboard from '@/i18n/locales/fa/dashboard.json'
 import faErrors from '@/i18n/locales/fa/errors.json'
+import faImports from '@/i18n/locales/fa/imports.json'
 import faSettings from '@/i18n/locales/fa/settings.json'
 import faStudents from '@/i18n/locales/fa/students.json'
 import faSubjects from '@/i18n/locales/fa/subjects.json'
@@ -46,6 +48,7 @@ import psClasses from '@/i18n/locales/ps/classes.json'
 import psCommon from '@/i18n/locales/ps/common.json'
 import psDashboard from '@/i18n/locales/ps/dashboard.json'
 import psErrors from '@/i18n/locales/ps/errors.json'
+import psImports from '@/i18n/locales/ps/imports.json'
 import psSettings from '@/i18n/locales/ps/settings.json'
 import psStudents from '@/i18n/locales/ps/students.json'
 import psSubjects from '@/i18n/locales/ps/subjects.json'
@@ -64,6 +67,7 @@ export const NAMESPACES = [
   'classes',
   'subjects',
   'students',
+  'imports',
 ] as const
 
 export const resources = {
@@ -79,6 +83,7 @@ export const resources = {
     classes: enClasses,
     subjects: enSubjects,
     students: enStudents,
+    imports: enImports,
   },
   fa: {
     common: faCommon,
@@ -92,6 +97,7 @@ export const resources = {
     classes: faClasses,
     subjects: faSubjects,
     students: faStudents,
+    imports: faImports,
   },
   ps: {
     common: psCommon,
@@ -105,6 +111,7 @@ export const resources = {
     classes: psClasses,
     subjects: psSubjects,
     students: psStudents,
+    imports: psImports,
   },
 } as const
 

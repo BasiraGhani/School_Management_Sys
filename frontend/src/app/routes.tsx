@@ -9,6 +9,7 @@ import { ProfilePage } from '@/features/auth/pages/ProfilePage'
 import { AcademicYearsPage } from '@/features/academics/pages/AcademicYearsPage'
 import { AuditLogPage } from '@/features/audit/pages/AuditLogPage'
 import { GradesAndShiftsPage } from '@/features/classes/pages/GradesAndShiftsPage'
+import { ImportStudentsPage } from '@/features/imports/pages/ImportStudentsPage'
 import { SectionsPage } from '@/features/classes/pages/SectionsPage'
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
 import { SettingsPage } from '@/features/settings/pages/SettingsPage'
@@ -59,6 +60,14 @@ export const routes: RouteObject[] = [
         element: (
           <RequirePermission permission="students:read">
             <StudentsPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'students/import',
+        element: (
+          <RequirePermission permission="students:write">
+            <ImportStudentsPage />
           </RequirePermission>
         ),
       },

@@ -694,6 +694,69 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/students/export': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Export Students
+     * @description The students matching the list's filters, as XLSX (right to left in Dari and Pashto).
+     */
+    get: operations['export_students_api_v1_students_export_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/students/import': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Import Students
+     * @description A dry run (default) reports per-row errors and warnings and stores nothing. Without it,
+     *     a clean file is stored in one transaction; a file with errors returns 422
+     *     `validation_error` (field `file`, code `import_rejected`) with the report in
+     *     `details.report`, and nothing is stored.
+     */
+    post: operations['import_students_api_v1_students_import_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/students/import/template': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Import Template
+     * @description The columns an import file uses, with an example row and instructions.
+     */
+    get: operations['import_template_api_v1_students_import_template_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/students/{student_id}': {
     parameters: {
       query?: never
@@ -1183,6 +1246,14 @@ export interface components {
       summary: string
       user: components['schemas']['AuditActor'] | null
     }
+    /** Body_import_students_api_v1_students_import_post */
+    Body_import_students_api_v1_students_import_post: {
+      /**
+       * File
+       * @description XLSX, or CSV in UTF-8; at most 5 MB
+       */
+      file: string
+    }
     /** Body_upload_document_api_v1_students__student_id__documents_post */
     Body_upload_document_api_v1_students__student_id__documents_post: {
       /**
@@ -1267,6 +1338,12 @@ export interface components {
       /** Subject Name */
       subject_name: string
     }
+    /**
+     * DateFormat
+     * @description How dates in an import file are written (digits in any script).
+     * @enum {string}
+     */
+    DateFormat: 'iso' | 'jalali'
     /**
      * DocumentKind
      * @enum {string}
@@ -1519,6 +1596,26 @@ export interface components {
       status: string
       /** Version */
       version: string
+    }
+    /** ImportReport */
+    ImportReport: {
+      /**
+       * Created
+       * @description Students created; 0 for a dry run or a refused file.
+       */
+      created: number
+      /** Dry Run */
+      dry_run: boolean
+      /** Enrolled */
+      enrolled: number
+      /** Errors */
+      errors: components['schemas']['RowIssue'][]
+      /** Total Rows */
+      total_rows: number
+      /** Valid Rows */
+      valid_rows: number
+      /** Warnings */
+      warnings: components['schemas']['RowIssue'][]
     }
     /**
      * Language
@@ -1875,6 +1972,26 @@ export interface components {
       /** Student Id */
       student_id: number
       student_status: components['schemas']['StudentStatus']
+    }
+    /**
+     * RowIssue
+     * @description A problem with one cell (error) or one row (warning). Rows count from 2: row 1 holds
+     *     the column names, as in the spreadsheet.
+     */
+    RowIssue: {
+      /** Code */
+      code: string
+      /** Detail */
+      detail?: {
+        [key: string]: string | number
+      }
+      /**
+       * Field
+       * @description The column, or null for the whole row.
+       */
+      field: string | null
+      /** Row */
+      row: number
     }
     /**
      * SchoolSettings
@@ -4353,6 +4470,102 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  export_students_api_v1_students_export_get: {
+    parameters: {
+      query?: {
+        q?: string | null
+        status?: components['schemas']['StudentStatus'] | null
+        gender?: components['schemas']['StudentGender'] | null
+        academic_year_id?: number | null
+        grade_level_id?: number | null
+        section_id?: number | null
+        sort?: string | null
+        lang?: components['schemas']['Language'] | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': unknown
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  import_students_api_v1_students_import_post: {
+    parameters: {
+      query?: {
+        dry_run?: boolean
+        date_format?: components['schemas']['DateFormat']
+        /** @description Year for the grade and section columns; default current */
+        academic_year_id?: number | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'multipart/form-data': components['schemas']['Body_import_students_api_v1_students_import_post']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ImportReport']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  import_template_api_v1_students_import_template_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': unknown
         }
       }
     }

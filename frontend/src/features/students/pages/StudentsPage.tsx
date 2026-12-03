@@ -1,4 +1,4 @@
-import { MoreHorizontal, Plus } from 'lucide-react'
+import { MoreHorizontal, Plus, Upload } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useWorkingYear } from '@/features/academics/workingYear'
+import { ExportButton } from '@/features/imports/components/ExportButton'
 import { useGrades, useSections } from '@/features/classes/api'
 import { ChangeStatusDialog } from '@/features/students/components/ChangeStatusDialog'
 import { StatusBadge, StudentAvatar } from '@/features/students/components/StudentBits'
@@ -37,6 +38,7 @@ type Scope = 'year' | 'all'
 export function StudentsPage() {
   const { t } = useTranslation('students')
   const { t: tCommon } = useTranslation()
+  const { t: tImports } = useTranslation('imports')
   const format = useFormat()
   const navigate = useNavigate()
   const canWrite = useCurrentUser().permissions.includes('students:write')
@@ -135,14 +137,35 @@ export function StudentsPage() {
         title={t('title')}
         description={inYear ? t('descriptionYear', { year: year.name }) : t('descriptionAll')}
         actions={
-          canWrite && (
-            <Button asChild>
-              <Link to="/students/new">
-                <Plus aria-hidden="true" />
-                {t('actions.admit')}
-              </Link>
-            </Button>
-          )
+          <>
+            <ExportButton
+              query={{
+                sort: table.sort,
+                q: table.search || undefined,
+                status: status || undefined,
+                gender: gender || undefined,
+                academic_year_id: inYear ? year.id : undefined,
+                grade_level_id: inYear && gradeId ? Number(gradeId) : undefined,
+                section_id: inYear && sectionId ? Number(sectionId) : undefined,
+              }}
+            />
+            {canWrite && (
+              <>
+                <Button asChild variant="outline">
+                  <Link to="/students/import">
+                    <Upload aria-hidden="true" />
+                    {tImports('openImport')}
+                  </Link>
+                </Button>
+                <Button asChild>
+                  <Link to="/students/new">
+                    <Plus aria-hidden="true" />
+                    {t('actions.admit')}
+                  </Link>
+                </Button>
+              </>
+            )}
+          </>
         }
       />
 
