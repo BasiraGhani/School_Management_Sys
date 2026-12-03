@@ -27,13 +27,16 @@ scripts/    Helper scripts
 
 ### Backend
 
-_Placeholder: filled in by task P0-02._
-
 ```
 cd backend
-cp .env.example .env
-# commands to install and run the backend will be added here
+cp .env.example .env                        # optional in development; defaults work
+uv sync                                     # install dependencies
+uv run uvicorn app.main:app --reload        # API on http://localhost:8000
 ```
+
+- Health check: http://localhost:8000/api/v1/health
+- API docs (not in production): http://localhost:8000/api/docs
+- Checks: `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy app`
 
 ### Frontend
 

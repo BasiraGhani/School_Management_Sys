@@ -29,6 +29,9 @@ backend/
     cli.py               create-admin, seed-reference, seed-demo, export-openapi, backup
     core/
       config.py          Settings (pydantic-settings)
+      deps.py            shared FastAPI dependencies (get_app_settings, …)
+      logging.py         JSON-lines log formatter, configure_logging()
+      middleware.py      request id (X-Request-ID) and one log line per request
       db.py              engine, SessionLocal, Base, mixins, get_db
       types.py           UTCDateTime, enum helpers
       errors.py          AppError hierarchy and handlers
@@ -45,6 +48,7 @@ backend/
     modules/
       <feature>/
         models.py  schemas.py  service.py  router.py
+      system/            health check (later: system info, backups)
   alembic/
   tests/
     conftest.py
@@ -85,8 +89,12 @@ Rules:
 | 401 | Not signed in, token expired | `not_authenticated`, `invalid_credentials`, `account_locked` |
 | 403 | Signed in but not allowed | `forbidden`, `out_of_scope`, `password_change_required` |
 | 404 | Missing resource | `not_found` |
+| 405 | Wrong HTTP method for the route | `method_not_allowed` |
 | 409 | Business rule conflict | `duplicate`, `section_full`, `year_closed`, `sheet_locked`, `has_dependents`, `timetable_conflict` |
 | 422 | Field validation | `validation_error` |
+| 500 | Unexpected server error (no details or stack trace in the body) | `internal_error` |
+
+Every response carries an `X-Request-ID` header (a safe incoming value is reused), and the same id appears in the request's log line.
 
 ## 4. Authentication and authorisation
 

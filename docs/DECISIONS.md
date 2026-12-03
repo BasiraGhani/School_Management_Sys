@@ -67,3 +67,13 @@ Revisit when: Before Phase 6 starts. Confirm every value with the school (see `R
 Decision: README prerequisites are git 2.39, Python 3.12, uv 0.13, Node.js 26 (current LTS) and npm 11 (bundled with Node 26).
 Why: Python 3.12 is fixed by `CLAUDE.md` §3; Node "current LTS" is 26 as of this date; the other minimums are the versions the project was first set up with, so nothing older has been tested.
 Revisit when: A new Node.js LTS line starts, or a dependency raises its own minimum.
+
+## D-012 · Backend is an installable package; version comes from pyproject.toml · 2026-12-03 · P0-02
+Decision: `backend/pyproject.toml` uses the `uv_build` backend with `module-name = "app"` and `module-root = ""`, so `uv sync` installs `app` in editable mode. The version reported by `/health` and OpenAPI is read with `importlib.metadata.version("sayeq-backend")`.
+Why: One place to bump the version; keeps the `backend/app/` layout from `CLAUDE.md` §4 instead of uv's default `src/` layout.
+Revisit when: The backend is distributed in a way that does not install package metadata.
+
+## D-013 · Structured logs as JSON lines with a request id · 2026-12-03 · P0-02
+Decision: `app.*` loggers write JSON lines to stderr through a standard-library formatter (no logging dependency). A pure-ASGI middleware assigns `X-Request-ID` and logs one `request` event per request with method, path (without query string), status and duration.
+Why: Machine-readable logs with no extra package; omitting the query string keeps anything sensitive in a URL out of the logs (CLAUDE.md rule 26). Pure ASGI rather than `BaseHTTPMiddleware` so streaming responses and errors pass through unchanged.
+Revisit when: Logs need shipping to a central system with its own format.

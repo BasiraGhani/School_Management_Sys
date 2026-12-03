@@ -1,0 +1,52 @@
+"""Application factory. Run with: uv run uvicorn app.main:app --reload"""
+
+from fastapi import APIRouter, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.core.config import Settings, get_settings
+from app.core.errors import register_error_handlers
+from app.core.logging import configure_logging
+from app.core.middleware import REQUEST_ID_HEADER, RequestContextMiddleware
+from app.modules.system.router import router as system_router
+from app.modules.system.service import app_version
+
+API_PREFIX = "/api/v1"
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+    configure_logging()
+
+    docs_enabled = not settings.is_production
+    app = FastAPI(
+        title="Sayeq School Management API",
+        version=app_version(),
+        debug=False,  # debug=True would return stack traces in 500 responses
+        docs_url="/api/docs" if docs_enabled else None,
+        redoc_url=None,
+        openapi_url="/api/openapi.json" if docs_enabled else None,
+    )
+    app.state.settings = settings
+
+    register_error_handlers(app)
+
+    if settings.CORS_ORIGINS:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=settings.CORS_ORIGINS,
+            allow_credentials=True,
+            allow_methods=["*"],
+            allow_headers=["*"],
+            expose_headers=[REQUEST_ID_HEADER],
+        )
+    # Added last so it is the outermost middleware and sees every response.
+    app.add_middleware(RequestContextMiddleware)
+
+    api = APIRouter(prefix=API_PREFIX)
+    api.include_router(system_router)
+    app.include_router(api)
+
+    return app
+
+
+app = create_app()
