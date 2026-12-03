@@ -1,0 +1,303 @@
+# Architecture and Conventions
+
+This document holds the conventions and domain rules that tasks rely on. `CLAUDE.md` has the short list of hard rules; this file has the detail.
+
+---
+
+## 1. Overview
+
+```
+Browser (React SPA, TypeScript)
+   │  JSON over HTTP, /api/v1, access token in Authorization header,
+   │  refresh token in httpOnly cookie
+   ▼
+FastAPI application
+   routers → services → SQLAlchemy 2.0 ORM → SQLite now, PostgreSQL later
+   local file storage for uploads
+```
+
+- Monorepo: `backend/`, `frontend/`, `docs/`, `scripts/`.
+- In development Vite proxies `/api` to the backend. In production a reverse proxy serves the built frontend and forwards `/api`.
+- One process, synchronous SQLAlchemy sessions. No background workers in v1; long operations are plain transactional requests.
+
+## 2. Backend structure
+
+```
+backend/
+  app/
+    main.py              create_app()
+    cli.py               create-admin, seed-reference, seed-demo, export-openapi, backup
+    core/
+      config.py          Settings (pydantic-settings)
+      db.py              engine, SessionLocal, Base, mixins, get_db
+      types.py           UTCDateTime, enum helpers
+      errors.py          AppError hierarchy and handlers
+      security.py        password hashing, JWT
+      permissions.py     Role, Permission, ROLE_PERMISSIONS, require()
+      scope.py           teacher row-scope helpers
+      pagination.py      Page[T], paginate()
+      sequences.py       next_sequence()
+      audit.py           record()
+      calendar.py        Jalali/Gregorian helpers
+      clock.py           now_utc(), today() in school time zone
+      storage.py         Storage protocol, LocalStorage
+      text.py            normalize_digits(), normalize_search_text()
+    modules/
+      <feature>/
+        models.py  schemas.py  service.py  router.py
+  alembic/
+  tests/
+    conftest.py
+    <feature>/test_*.py
+```
+
+Rules:
+
+- **Routers** parse input, check permission, call one service function, return a response model. No queries in routers.
+- **Services** hold all business logic. They take `db: Session` and the acting user, call `db.flush()` when they need ids, and never commit.
+- **Unit of work**: `get_db` opens a session per request, commits when the request succeeds and rolls back on any exception. A service call is therefore atomic with its audit record.
+- **Schemas**: `XCreate`, `XUpdate` (all fields optional, `PATCH` semantics), `XRead`. Every route sets `response_model`.
+- A module may import another module's service, never its router. Shared helpers go in `core/`.
+
+## 3. API conventions
+
+- Base path `/api/v1`. JSON keys are `snake_case`. Resource names are plural kebab-case (`/academic-years`).
+- Verbs: `GET` list/read, `POST` create or action (`/payments/{id}/void`), `PATCH` partial update, `PUT` replace a whole collection (`/sections/{id}/attendance`), `DELETE` only where deletion is allowed.
+- **Lists** accept `page` (default 1), `page_size` (default 25, max 100), `q`, `sort` (`field` or `-field`), plus named filters. Response:
+
+  ```json
+  { "items": [], "total": 0, "page": 1, "page_size": 25 }
+  ```
+
+  Every list has a deterministic order (the requested sort, then `id`).
+- **Dates** are `YYYY-MM-DD` Gregorian. **Datetimes** are ISO 8601 UTC with `Z`. **Money** and **marks** are integers.
+- **Errors** always use this envelope:
+
+  ```json
+  { "error": { "code": "section_full", "message": "Section is at capacity.", "details": {} } }
+  ```
+
+  `code` is a stable snake_case identifier that the frontend translates; `message` is English for developers. Validation errors use code `validation_error` with `details.fields = [{ "field": "phone", "code": "too_short" }]`.
+
+| HTTP | Used for | Example codes |
+|---|---|---|
+| 400 | Malformed request | `bad_request` |
+| 401 | Not signed in, token expired | `not_authenticated`, `invalid_credentials`, `account_locked` |
+| 403 | Signed in but not allowed | `forbidden`, `out_of_scope`, `password_change_required` |
+| 404 | Missing resource | `not_found` |
+| 409 | Business rule conflict | `duplicate`, `section_full`, `year_closed`, `sheet_locked`, `has_dependents`, `timetable_conflict` |
+| 422 | Field validation | `validation_error` |
+
+## 4. Authentication and authorisation
+
+### 4.1 Tokens
+
+- Sign-in returns an **access token**: JWT HS256, 15 minutes, claims `sub`, `roles`, `exp`, `iat`. The frontend keeps it in memory only.
+- A **refresh token** is a random 256-bit value set as a cookie: `HttpOnly`, `SameSite=Lax`, `Secure` in production, path `/api/v1/auth`, 14 days. Only its SHA-256 hash is stored (`refresh_tokens`).
+- `/auth/refresh` rotates: the old token is revoked and a new one issued. Presenting a revoked token revokes every token of that user.
+- Changing or resetting a password revokes all of the user's refresh tokens.
+- While `must_change_password` is true, every endpoint except `/auth/me`, `/auth/change-password`, `/auth/logout` returns 403 `password_change_required`.
+
+### 4.2 Permissions
+
+Permissions are strings checked with `Depends(require("students:write"))`. The role → permission map lives in code (`core/permissions.py`), not in the database.
+
+| Permission | admin | registrar | accountant | teacher |
+|---|:-:|:-:|:-:|:-:|
+| `users:manage` | ✓ | | | |
+| `audit:read` | ✓ | | | |
+| `settings:manage` | ✓ | | | |
+| `system:manage` | ✓ | | | |
+| `academics:read` | ✓ | ✓ | ✓ | ✓ |
+| `academics:manage` | ✓ | ✓ | | |
+| `students:read` | ✓ | ✓ | ✓ | |
+| `students:read_own` | ✓ | ✓ | ✓ | ✓ |
+| `students:write` | ✓ | ✓ | | |
+| `enrollment:manage` | ✓ | ✓ | | |
+| `staff:read` | ✓ | ✓ | ✓ | |
+| `staff:read_salary` | ✓ | | ✓ | |
+| `staff:write` | ✓ | ✓ | | |
+| `timetable:read` | ✓ | ✓ | | ✓ |
+| `timetable:manage` | ✓ | ✓ | | |
+| `attendance:read` | ✓ | ✓ | | ✓ (own) |
+| `attendance:mark` | ✓ | ✓ | | ✓ (own) |
+| `attendance:manage` | ✓ | ✓ | | |
+| `staff_attendance:manage` | ✓ | ✓ | | |
+| `exams:manage` | ✓ | | | |
+| `marks:enter` | ✓ | | | ✓ (own) |
+| `marks:lock` | ✓ | | | |
+| `results:read` | ✓ | ✓ | | ✓ (own) |
+| `results:compute` | ✓ | | | |
+| `promotion:manage` | ✓ | ✓ | | |
+| `fees:setup` | ✓ | | ✓ | |
+| `invoices:read` | ✓ | ✓ | ✓ | |
+| `invoices:manage` | ✓ | | ✓ | |
+| `payments:collect` | ✓ | | ✓ | |
+| `payments:void` | ✓ | | | |
+| `expenses:manage` | ✓ | | ✓ | |
+| `payroll:manage` | ✓ | | ✓ | |
+| `finance_reports:read` | ✓ | | ✓ | |
+| `reports:read` | ✓ | ✓ | ✓ | |
+| `announcements:manage` | ✓ | ✓ | | |
+
+A user with several roles has the union of their permissions.
+
+### 4.3 Teacher scope
+
+"(own)" means row-level restriction, enforced in services through `core/scope.py`:
+
+- A teacher's **sections** are those where they are class teacher or have a teaching assignment, in the working academic year.
+- A teacher's **mark sheets** are the (section, subject) pairs of their teaching assignments.
+- Attendance marking is allowed for the teacher's sections.
+- Users who also hold `attendance:manage`, `marks:lock` or `students:read` are not scoped for the corresponding data.
+
+Scope violations return 403 `out_of_scope`. Every scoped endpoint has a test proving a teacher cannot reach another teacher's section.
+
+### 4.4 Guard test
+
+A test walks `app.routes` and fails if any route outside an explicit allowlist (`/health`, `/auth/login`, `/auth/refresh`, `/settings/public`, `GET /settings/logo`) lacks an authentication dependency.
+
+## 5. Database portability (SQLite now, PostgreSQL later)
+
+- SQLAlchemy 2.0 typed ORM only (`Mapped[...]`, `mapped_column`, `select()`). No raw SQL in application code.
+- Allowed column types: `Integer`, `BigInteger`, `String(n)`, `Text`, `Boolean`, `Date`, `Time`, `UTCDateTime`, `JSON`. Enumerations are Python `StrEnum` stored as strings (`Enum(..., native_enum=False)`).
+- `UTCDateTime` is a `TypeDecorator` over `DateTime(timezone=True)` that rejects naive values and re-attaches UTC on read, because SQLite drops time-zone information.
+- `Base.metadata` uses a naming convention so every constraint and index has a stable name:
+
+  ```python
+  {"ix": "ix_%(column_0_label)s", "uq": "uq_%(table_name)s_%(column_0_name)s",
+   "ck": "ck_%(table_name)s_%(constraint_name)s",
+   "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+   "pk": "pk_%(table_name)s"}
+  ```
+- Foreign keys always state `ondelete` (default `RESTRICT`; `CASCADE` only for pure child rows such as invoice lines). Foreign-key columns are indexed.
+- On SQLite connections: `PRAGMA foreign_keys=ON` and `journal_mode=WAL`, set in an engine event listener guarded by dialect.
+- Alembic: `render_as_batch=True` for SQLite, `compare_type=True`. Autogenerate, then read and fix the migration by hand. Merged migrations are never edited. Every migration has a working `downgrade`.
+- Nothing may depend on SQLite behaviour: loose typing, `rowid`, lax foreign keys, `AUTOINCREMENT` gaps, or its date functions. Date arithmetic happens in Python.
+- Text search uses `ilike` on a normalised `search_text` column, not full-text extensions.
+- Human-facing running numbers come from the `sequences` table through `next_sequence(db, key)`, which reads and increments inside the request transaction (`with_for_update()` so PostgreSQL locks the row).
+- `DATABASE_URL` selects the database. The PostgreSQL driver is `psycopg` (v3).
+
+## 6. Calendar, time and localisation
+
+- Storage is Gregorian `Date`. The school's calendar setting (`jalali` or `gregorian`) decides display, date entry and what "month" means for attendance registers, fee periods and payroll.
+- Backend `core/calendar.py` (library: `jdatetime`): `to_jalali`, `from_jalali`, `month_range(year, month, calendar) -> (first_date, last_date)`, `period_of(date, calendar) -> (year, month)`.
+- Frontend `src/lib/calendar` (library: `jalaali-js`): `toJalali`, `fromJalali`, `formatDate`, `monthName`, and a `<DateField>` component that shows the configured calendar and emits ISO Gregorian strings.
+- `core/clock.py` gives `today()` in the school time zone (default `Asia/Kabul`). Never call `date.today()` or `datetime.now()` directly; tests inject the clock.
+- Jalali month names:
+
+  | # | Dari | Pashto | English label |
+  |---|---|---|---|
+  | 1 | حمل | وری | Hamal |
+  | 2 | ثور | غویی | Sawr |
+  | 3 | جوزا | غبرګولی | Jawza |
+  | 4 | سرطان | چنګاښ | Saratan |
+  | 5 | اسد | زمری | Asad |
+  | 6 | سنبله | وږی | Sunbula |
+  | 7 | میزان | تله | Mizan |
+  | 8 | عقرب | لړم | Aqrab |
+  | 9 | قوس | لیندۍ | Qaws |
+  | 10 | جدی | مرغومی | Jadi |
+  | 11 | دلو | سلواغه | Dalw |
+  | 12 | حوت | کب | Hoot |
+
+- Reference conversions for tests: 1405-01-01 = 2026-03-21; 1403-12-30 = 2025-03-20 (1403 is a leap year).
+- Week starts on Saturday. `day_of_week`: 0 = Saturday … 6 = Friday.
+- Languages: `en`, `fa` (Dari, shown as "دری"), `ps` (Pashto, "پښتو"). `fa` and `ps` are RTL.
+- Translation files: `src/i18n/locales/<lang>/<namespace>.json`, one namespace per feature plus `common` and `errors`. A test fails if any key exists in one language and not the others.
+- Text normalisation, same rules in backend `core/text.py` and frontend `src/lib/text.ts`: Persian digits ۰–۹ and Arabic digits ٠–٩ become 0–9; `ي` → `ی`; `ك` → `ک`; zero-width non-joiner removed for search; whitespace collapsed.
+- User-entered data (names, addresses, subject names) is stored as typed, in one language. Only UI labels are translated.
+
+## 7. Frontend structure
+
+```
+frontend/src/
+  app/            providers, router, layouts
+  components/ui/  shadcn/ui primitives
+  components/     shared: DataTable, FormField, DateField, ConfirmDialog, PageHeader, PrintLayout
+  features/<feature>/
+    api.ts        query and mutation hooks
+    schemas.ts    zod form schemas
+    components/   pages/
+  i18n/           setup and locales
+  lib/            api client, auth, calendar, text, format, permissions
+  types/api.d.ts  generated from OpenAPI — never edited by hand
+```
+
+- Server state lives in TanStack Query. Components never call `fetch`. Query keys are arrays starting with the feature name; mutations invalidate the affected keys.
+- API types come from `npm run gen:api` (openapi-typescript against the backend's exported schema). When a backend task changes the API, regenerate in the same pull request.
+- Forms use React Hook Form with Zod. Server field errors from the 422 envelope are mapped back onto fields.
+- Styling is Tailwind with shadcn/ui. Only logical utilities are allowed (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`). `npm run check:rtl` fails on physical ones (`ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`, `text-left`, `text-right`).
+- Direction-implying icons (chevrons, arrows) flip under RTL.
+- UI permission checks use `useCan("perm")`, fed from `/auth/me`.
+- Fonts are bundled in the repository. The font must cover Dari and Pashto, including ټ ډ ړ ږ ښ ڼ ګ ې ۍ (for example Noto Sans Arabic).
+- Browser storage is used only for language choice and UI preferences, wrapped in try/catch. Tokens are never stored there.
+
+## 8. Printing
+
+Printouts are HTML pages rendered by the frontend under `/print/...` routes inside `PrintLayout`, printed with the browser. No server-side PDF in v1.
+
+- `@page` sizes: A4 portrait by default; receipt has an A5 variant.
+- The header (school name, logo, address) comes from settings.
+- Print pages follow the UI language and direction, hide all navigation, and avoid page breaks inside table rows and cards.
+- Batch prints (report cards, ID cards) put each item on its own page.
+
+## 9. Files
+
+- `Storage` protocol with `save`, `open`, `delete`; `LocalStorage` writes under `UPLOAD_DIR` using random file names in dated sub-folders. The original name is kept in the database only.
+- Images: JPEG, PNG, WebP up to 2 MB. Documents: PDF, JPEG, PNG up to 5 MB. Type is checked by content sniffing, not by extension.
+- Files are downloaded through authenticated endpoints that apply the same permissions as the owning record. The upload directory is never served statically.
+
+## 10. Results rules
+
+Inputs: the section's active enrollments, the grade's curriculum, locked midterm and final mark sheets, attendance, assessment settings.
+
+For each student and each subject that counts toward the total:
+
+- `subject_total = midterm_marks + final_marks`. An exam absence counts as 0 and is flagged.
+- The subject is passed when `subject_total >= subject_pass_mark`.
+
+Per student:
+
+- `total` = sum of subject totals; `max_total` = number of counted subjects × (midterm_max + final_max).
+- `percentage = total / max_total × 100`, rounded half-up to two decimals with `Decimal`, stored as an integer of hundredths.
+- `absence_percent` = days absent ÷ days on which attendance was taken for the section while the student was enrolled.
+- Outcome, in this order:
+  1. `deprived` when `absence_percent > max_absence_percent`
+  2. `pass` when no subject is failed
+  3. `conditional` when failed subjects ≤ `max_failed_subjects_for_conditional`
+  4. `fail` otherwise
+- Rank: standard competition ranking (1, 1, 3) by `total` descending among students whose outcome is `pass`. Others are unranked.
+
+Computation refuses to run (409 `sheets_not_locked`, listing them) unless every required mark sheet is locked. Results are stored as a snapshot (`annual_results`, `annual_result_subjects`) and can be recomputed until finalised.
+
+Retake: a conditional student's retake mark (out of midterm_max + final_max) replaces the subject total for each failed subject. All passed → `final_outcome = pass`; otherwise `fail`. Ranks do not change.
+
+The engine is a pure module (`modules/results/engine.py`) taking plain data classes and returning plain data classes, with no database access, so every rule is unit-tested directly.
+
+## 11. Finance rules
+
+- All amounts are non-negative integers in the school currency.
+- **Invoice**: `total = Σ line.net_amount`; `line.net_amount = amount − discount_amount`. Percentage discounts round half-up to a whole unit and never exceed the line amount.
+- `paid_total = Σ valid allocations`. Status is stored and recomputed by the service in the same transaction: `unpaid` (0), `partial`, `paid` (= total), `void`.
+- **Batch generation** for period (year, month): for each active enrollment in scope, one invoice containing every active monthly fee type with a fee plan for the student's grade. Idempotency key `batch_key = "M:{enrollment_id}:{year}:{month}"`, unique. Re-running reports created and skipped counts. Voiding an invoice clears its `batch_key` so it can be regenerated.
+- **Payment**: amount > 0 and ≤ the student's total outstanding (no credit balances in v1; to prepay, generate the future invoices first). Allocation defaults to oldest due date first; the cashier may allocate by hand. Payment and allocations are written in one transaction.
+- **Void payment**: `payments:void` only, reason required. Allocations are reversed, affected invoices recomputed, the receipt number is never reused.
+- **Void invoice**: only when it has no valid allocations.
+- Invoices, lines, payments and allocations are never updated after creation except for status, void fields and `paid_total`.
+- Numbers: `INV-{year}-{seq:06d}`, `RCP-{year}-{seq:06d}`, where `year` is the period year in the school calendar and the prefix comes from settings.
+- **Payroll**: one run per (year, month). `net = base_salary + allowances − deductions − advance_deduction`, never negative. Draft runs are editable; finalised runs are locked; paid runs record date and method. Finalising reduces the outstanding balance of the related salary advances.
+- **Income/expense report**: income = valid payments by payment date; expense = valid expenses by date plus paid payroll by payment date.
+
+## 12. Audit
+
+`audit.record(db, actor, action, entity_type, entity_id, summary, changes=None)` is called by services for every mutation. `changes` is `{field: [old, new]}` with secrets and file contents excluded. Actions are verbs: `create`, `update`, `delete`, `void`, `lock`, `unlock`, `override`, `login`, `login_failed`, `logout`, `password_change`, `generate`, `finalize`, `promote`, `import`, `backup`.
+
+## 13. Testing strategy
+
+- Backend tests run against a fresh SQLite database per test session with a transaction rolled back per test. From Phase 9 CI runs the same suite on PostgreSQL.
+- Factories in `tests/factories.py` build users (one per role), years, sections, students, enrollments and so on. Tests do not depend on seed data.
+- Each endpoint has at least: success, validation failure, permission denied for a role that lacks access, not found. Scoped endpoints also have an out-of-scope test.
+- Rule engines (results, invoicing, allocation, promotion, payroll) are tested as units with tables of cases.
+- A migration test upgrades an empty database to head, downgrades to base, and checks that models and migrations match.
+- Frontend: Vitest and React Testing Library for shared components, form validation and logic in `lib/`. Playwright smoke tests arrive in Phase 9.

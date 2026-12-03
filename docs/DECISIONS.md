@@ -1,0 +1,64 @@
+# Decisions Log
+
+Short records of decisions that shape the build. The coding agent appends an entry whenever a task forces a choice not already covered here or in `ARCHITECTURE.md`, and lists it in the handoff report. Entries are never rewritten; a changed decision gets a new entry that names the one it replaces.
+
+Format:
+
+```
+## D-NNN · Title · YYYY-MM-DD · task id
+Decision: …
+Why: …
+Revisit when: …
+```
+
+---
+
+## D-001 · One school per installation · 2026-12-03 · planning
+Decision: No multi-tenancy. School identity is configuration.
+Why: Simpler schema, simpler permissions, safer data isolation. Another school gets its own deployment and database.
+Revisit when: A hosted offering for many schools is wanted.
+
+## D-002 · Synchronous SQLAlchemy 2.0 with a per-request unit of work · 2026-12-03 · planning
+Decision: Sync sessions; `get_db` commits on success and rolls back on error; services never commit.
+Why: The workload is small and transactional. Sync code is easier to write, test and review, and behaves the same on SQLite and PostgreSQL.
+Revisit when: Long-running jobs or high concurrency appear.
+
+## D-003 · Money and marks are integers · 2026-12-03 · planning
+Decision: Money is whole currency units in one currency per installation. Marks are whole numbers.
+Why: SQLite has no exact decimal type. Integers are exact on both databases and match how Afghani amounts are used.
+Revisit when: The school needs a second currency, sub-units, or half marks. The migration would be to minor units (×100).
+
+## D-004 · Dates stored Gregorian, shown in the configured calendar · 2026-12-03 · planning
+Decision: `Date` columns are Gregorian. Jalali conversion happens in `core/calendar.py` and `src/lib/calendar` only. Fee, payroll and register periods are (year, month) in the school calendar.
+Why: Databases, libraries and exports all understand Gregorian dates; the calendar remains a setting.
+Revisit when: Never expected.
+
+## D-005 · Permissions defined in code · 2026-12-03 · planning
+Decision: Four fixed roles with a static role → permission map. Users may hold several roles.
+Why: Reviewable, testable, no admin UI needed for a matrix that rarely changes.
+Revisit when: A school needs custom roles.
+
+## D-006 · Printing through the browser · 2026-12-03 · planning
+Decision: Receipts, report cards, registers and certificates are print-styled HTML routes. No server-side PDF.
+Why: The browser shapes Dari and Pashto text correctly with bundled fonts and needs no system libraries on the server.
+Revisit when: Documents must be generated without a user present (for example emailed).
+
+## D-007 · Access token in memory, refresh token in an httpOnly cookie · 2026-12-03 · planning
+Decision: As described in `ARCHITECTURE.md` §4.1, with rotation and server-side revocation.
+Why: Keeps tokens away from scripts and lets an admin end sessions.
+Revisit when: A mobile app or third-party API clients are added.
+
+## D-008 · No credit balances · 2026-12-03 · planning
+Decision: A payment cannot exceed what the student owes. To prepay, generate the future invoices first.
+Why: Keeps the ledger simple and every receipt tied to invoices.
+Revisit when: The school routinely takes deposits.
+
+## D-009 · One midterm, one final and one retake exam per academic year · 2026-12-03 · planning
+Decision: `exams` is unique on (academic year, kind).
+Why: Matches the assumed assessment model (A5) and keeps result computation unambiguous.
+Revisit when: The school runs monthly tests or per-term results that must appear on the report card.
+
+## D-010 · Assessment defaults are placeholders · 2026-12-03 · planning
+Decision: Defaults are midterm 40, final 60, pass mark 40, conditional up to 2 failed subjects, deprived above 25% absence, competition ranking among passing students. All are settings.
+Why: Reasonable starting values so development can proceed.
+Revisit when: Before Phase 6 starts. Confirm every value with the school (see `REQUIREMENTS.md` §7).
