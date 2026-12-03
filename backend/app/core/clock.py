@@ -2,6 +2,10 @@
 
 Application code calls `now_utc()` and `today()`; never `datetime.now()` or `date.today()`.
 Tests pin the time with `freeze(...)`.
+
+The school time zone comes from the school settings (P2-01): the settings service calls
+`set_school_timezone()` at start-up and whenever the setting is saved. Until then, the server
+setting TIMEZONE is used (D-032).
 """
 
 from collections.abc import Iterator
@@ -12,6 +16,7 @@ from zoneinfo import ZoneInfo
 from app.core.config import get_settings
 
 _frozen_at: datetime | None = None
+_school_timezone: str | None = None
 
 
 def now_utc() -> datetime:
@@ -21,9 +26,22 @@ def now_utc() -> datetime:
     return datetime.now(UTC)
 
 
+def school_timezone() -> str:
+    """The school's time zone: from school settings once loaded, else the server setting."""
+    return _school_timezone or get_settings().TIMEZONE
+
+
+def set_school_timezone(timezone: str | None) -> None:
+    """Use `timezone` for `today()`. None goes back to the server setting."""
+    if timezone is not None:
+        ZoneInfo(timezone)  # raises for an unknown zone
+    global _school_timezone
+    _school_timezone = timezone
+
+
 def today() -> date:
-    """Today's date in the configured school time zone."""
-    return now_utc().astimezone(ZoneInfo(get_settings().TIMEZONE)).date()
+    """Today's date in the school time zone."""
+    return now_utc().astimezone(ZoneInfo(school_timezone())).date()
 
 
 def set_now(at: datetime) -> None:

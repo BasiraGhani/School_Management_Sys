@@ -82,8 +82,8 @@ def db_session(engine: Engine) -> Iterator[Session]:
 
 
 @pytest.fixture
-def settings(database_url: str) -> Settings:
-    return make_settings(DATABASE_URL=database_url)
+def settings(database_url: str, tmp_path: Path) -> Settings:
+    return make_settings(DATABASE_URL=database_url, UPLOAD_DIR=tmp_path / "uploads")
 
 
 @pytest.fixture
@@ -116,6 +116,7 @@ def frozen_clock() -> Iterator[Callable[[datetime], None]]:
 
 @pytest.fixture(autouse=True)
 def _real_clock() -> Iterator[None]:
-    """Make sure no test leaves the clock frozen for the next one."""
+    """Make sure no test leaves the clock frozen, or a school time zone set, for the next one."""
     yield
     clock.reset()
+    clock.set_school_timezone(None)

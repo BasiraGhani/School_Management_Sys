@@ -70,7 +70,7 @@ IX(entity_type, entity_id), IX(created_at)
 key     str(100)  UQ
 value   json
 ```
-Read and written only through the typed `SchoolSettings` model.
+Read and written only through the typed `SchoolSettings` model (`modules/settings/schemas.py`). One row per top-level field (`school_name`, `assessment`, `number_formats`, …); missing rows take the defaults. The reserved key `_logo` holds `{path, mime, size, version}` of the uploaded logo.
 
 ## Academic structure
 

@@ -1,18 +1,40 @@
 """Application factory. Run with: uv run uvicorn app.main:app --reload"""
 
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import API_PREFIX, Settings, get_settings
 from app.core.db import create_db_engine, create_session_factory
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import REQUEST_ID_HEADER, RequestContextMiddleware
+from app.core.storage import LocalStorage
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
+from app.modules.settings import service as settings_service
+from app.modules.settings.router import router as settings_router
 from app.modules.system.router import router as system_router
 from app.modules.system.service import app_version
 from app.modules.users.router import router as users_router
+
+logger = logging.getLogger("app.startup")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """Start-up: apply the saved school time zone (D-032). A database that is not migrated
+    yet is not an error here; the app still starts and the server TIMEZONE is used."""
+    try:
+        with app.state.session_factory() as db:
+            settings_service.load_timezone(db)
+    except SQLAlchemyError:
+        logger.warning("school settings not loaded at start-up (is the database migrated?)")
+    yield
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -27,11 +49,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         docs_url="/api/docs" if docs_enabled else None,
         redoc_url=None,
         openapi_url="/api/openapi.json" if docs_enabled else None,
+        lifespan=lifespan,
     )
     app.state.settings = settings
     # The engine connects lazily, so creating the app does not touch the database.
     app.state.engine = create_db_engine(settings.DATABASE_URL)
     app.state.session_factory = create_session_factory(app.state.engine)
+    app.state.storage = LocalStorage(settings.UPLOAD_DIR)
 
     register_error_handlers(app)
 
@@ -52,6 +76,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(auth_router)
     api.include_router(users_router)
     api.include_router(audit_router)
+    api.include_router(settings_router)
     app.include_router(api)
 
     return app

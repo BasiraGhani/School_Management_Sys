@@ -148,6 +148,71 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/settings': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Read Settings
+     * @description All settings. Any signed-in user (the UI needs calendar, currency and language).
+     */
+    get: operations['read_settings_api_v1_settings_get']
+    /**
+     * Update Settings
+     * @description Replace all settings. Omitted fields go back to their defaults; `logo_url` is not sent.
+     */
+    put: operations['update_settings_api_v1_settings_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/settings/logo': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Read Logo
+     * @description The logo image. Public, so the sign-in page can show it.
+     */
+    get: operations['read_logo_api_v1_settings_logo_get']
+    put?: never
+    /** Upload Logo */
+    post: operations['upload_logo_api_v1_settings_logo_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/settings/public': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Read Public Settings
+     * @description Name, logo URL, default language and calendar, for the sign-in page. Public.
+     */
+    get: operations['read_public_settings_api_v1_settings_public_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/users': {
     parameters: {
       query?: never
@@ -255,6 +320,43 @@ export type webhooks = Record<string, never>
 export interface components {
   schemas: {
     /**
+     * AssessmentSettings
+     * @description Assessment rules (FR-SET-3). Defaults are D-010 placeholders, to be confirmed.
+     */
+    AssessmentSettings: {
+      /**
+       * Final Max
+       * @default 60
+       */
+      final_max: number
+      /**
+       * Max Absence Percent
+       * @default 25
+       */
+      max_absence_percent: number
+      /**
+       * Max Failed Subjects For Conditional
+       * @default 2
+       */
+      max_failed_subjects_for_conditional: number
+      /**
+       * Midterm Max
+       * @default 40
+       */
+      midterm_max: number
+      /**
+       * Ranking
+       * @default competition
+       * @constant
+       */
+      ranking: 'competition'
+      /**
+       * Subject Pass Mark
+       * @default 40
+       */
+      subject_pass_mark: number
+    }
+    /**
      * AuditAction
      * @description Verbs from ARCHITECTURE.md §12.
      * @enum {string}
@@ -309,6 +411,19 @@ export interface components {
       summary: string
       user: components['schemas']['AuditActor'] | null
     }
+    /** Body_upload_logo_api_v1_settings_logo_post */
+    Body_upload_logo_api_v1_settings_logo_post: {
+      /**
+       * File
+       * @description JPEG, PNG or WebP, at most 2 MB
+       */
+      file: string
+    }
+    /**
+     * CalendarKind
+     * @enum {string}
+     */
+    CalendarKind: 'jalali' | 'gregorian'
     /** ChangePasswordRequest */
     ChangePasswordRequest: {
       /** Current Password */
@@ -341,6 +456,11 @@ export interface components {
       password: string
       /** Username */
       username: string
+    }
+    /** LogoRead */
+    LogoRead: {
+      /** Logo Url */
+      logo_url: string
     }
     /** MeRead */
     MeRead: {
@@ -377,6 +497,32 @@ export interface components {
       /** Phone */
       phone?: string | null
       preferred_language?: components['schemas']['Language'] | null
+    }
+    /**
+     * NumberFormats
+     * @description Templates for running numbers (FR-SET-4); `seq` comes from `next_sequence()`.
+     */
+    NumberFormats: {
+      /**
+       * Admission
+       * @default {seq:05d}
+       */
+      admission: string
+      /**
+       * Invoice
+       * @default INV-{year}-{seq:06d}
+       */
+      invoice: string
+      /**
+       * Receipt
+       * @default RCP-{year}-{seq:06d}
+       */
+      receipt: string
+      /**
+       * Staff
+       * @default S-{seq:04d}
+       */
+      staff: string
     }
     /** Page[AuditLogRead] */
     Page_AuditLogRead_: {
@@ -441,10 +587,158 @@ export interface components {
       | 'reports:read'
       | 'announcements:manage'
     /**
+     * PublicSettings
+     * @description What the sign-in page needs before anyone signs in. Nothing else (P2-01).
+     */
+    PublicSettings: {
+      calendar: components['schemas']['CalendarKind']
+      default_language: components['schemas']['Language']
+      /** Logo Url */
+      logo_url: string | null
+      /** School Name */
+      school_name: string
+    }
+    /**
      * Role
      * @enum {string}
      */
     Role: 'admin' | 'registrar' | 'accountant' | 'teacher'
+    /**
+     * SchoolSettings
+     * @description Everything an admin can change on the settings screen (PUT /settings replaces it).
+     */
+    SchoolSettings: {
+      /**
+       * Address
+       * @default
+       */
+      address: string
+      assessment?: components['schemas']['AssessmentSettings']
+      /**
+       * Attendance Edit Window Days
+       * @default 2
+       */
+      attendance_edit_window_days: number
+      /** @default jalali */
+      calendar: components['schemas']['CalendarKind']
+      /**
+       * Currency Code
+       * @default AFN
+       */
+      currency_code: string
+      /**
+       * Currency Symbol
+       * @default ؋
+       */
+      currency_symbol: string
+      /** @default fa */
+      default_language: components['schemas']['Language']
+      /**
+       * Document Header
+       * @default
+       */
+      document_header: string
+      /**
+       * Email
+       * @default
+       */
+      email: string
+      number_formats?: components['schemas']['NumberFormats']
+      /**
+       * Phone
+       * @default
+       */
+      phone: string
+      /**
+       * Receipt Footer
+       * @default
+       */
+      receipt_footer: string
+      /**
+       * School Name
+       * @default
+       */
+      school_name: string
+      /**
+       * Timezone
+       * @default Asia/Kabul
+       */
+      timezone: string
+      /**
+       * Week Days Off
+       * @description 0 = Saturday … 6 = Friday (ARCHITECTURE.md §6).
+       */
+      week_days_off?: number[]
+    }
+    /** SettingsRead */
+    SettingsRead: {
+      /**
+       * Address
+       * @default
+       */
+      address: string
+      assessment?: components['schemas']['AssessmentSettings']
+      /**
+       * Attendance Edit Window Days
+       * @default 2
+       */
+      attendance_edit_window_days: number
+      /** @default jalali */
+      calendar: components['schemas']['CalendarKind']
+      /**
+       * Currency Code
+       * @default AFN
+       */
+      currency_code: string
+      /**
+       * Currency Symbol
+       * @default ؋
+       */
+      currency_symbol: string
+      /** @default fa */
+      default_language: components['schemas']['Language']
+      /**
+       * Document Header
+       * @default
+       */
+      document_header: string
+      /**
+       * Email
+       * @default
+       */
+      email: string
+      /**
+       * Logo Url
+       * @description Versioned URL of the logo; null when none.
+       */
+      logo_url: string | null
+      number_formats?: components['schemas']['NumberFormats']
+      /**
+       * Phone
+       * @default
+       */
+      phone: string
+      /**
+       * Receipt Footer
+       * @default
+       */
+      receipt_footer: string
+      /**
+       * School Name
+       * @default
+       */
+      school_name: string
+      /**
+       * Timezone
+       * @default Asia/Kabul
+       */
+      timezone: string
+      /**
+       * Week Days Off
+       * @description 0 = Saturday … 6 = Friday (ARCHITECTURE.md §6).
+       */
+      week_days_off?: number[]
+    }
     /** TemporaryPassword */
     TemporaryPassword: {
       /**
@@ -801,6 +1095,134 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['HealthRead']
+        }
+      }
+    }
+  }
+  read_settings_api_v1_settings_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SettingsRead']
+        }
+      }
+    }
+  }
+  update_settings_api_v1_settings_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SchoolSettings']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SettingsRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_logo_api_v1_settings_logo_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'image/jpeg': unknown
+          'image/png': unknown
+          'image/webp': unknown
+        }
+      }
+    }
+  }
+  upload_logo_api_v1_settings_logo_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'multipart/form-data': components['schemas']['Body_upload_logo_api_v1_settings_logo_post']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LogoRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_public_settings_api_v1_settings_public_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PublicSettings']
         }
       }
     }

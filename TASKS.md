@@ -19,7 +19,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 |---|---|
 | 0 Foundation | 7 / 7 |
 | 1 Authentication and users | 7 / 7 |
-| 2 School setup | 0 / 6 |
+| 2 School setup | 1 / 6 |
 | 3 Students | 0 / 6 |
 | 4 Staff and timetable | 0 / 5 |
 | 5 Attendance | 0 / 5 |
@@ -256,7 +256,7 @@ Update the count for your phase when you tick a task.
 # Phase 2 — School setup
 
 ### P2-01 · School settings and calendar service · M
-- [ ] Not started
+- [x] Done 2026-12-03
 - **Depends on:** P1-05
 - **Refs:** FR-SET-1…4; ARCH §6, §9; DATA_MODEL settings
 - **Scope**

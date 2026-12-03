@@ -47,6 +47,7 @@ backend/
       calendar.py        Jalali/Gregorian helpers
       clock.py           now_utc(), today() in school time zone
       storage.py         Storage protocol, LocalStorage
+      files.py           detect_type() by content, size limits
       text.py            normalize_digits(), normalize_search_text()
     modules/
       <feature>/
@@ -202,7 +203,7 @@ A test walks `app.routes` and fails if any route outside an explicit allowlist (
 - Storage is Gregorian `Date`. The school's calendar setting (`jalali` or `gregorian`) decides display, date entry and what "month" means for attendance registers, fee periods and payroll.
 - Backend `core/calendar.py` (library: `jdatetime`): `to_jalali`, `from_jalali`, `month_range(year, month, calendar) -> (first_date, last_date)`, `period_of(date, calendar) -> (year, month)`.
 - Frontend `src/lib/calendar` (library: `jalaali-js`): `toJalali`, `fromJalali`, `formatDate`, `monthName`, and a `<DateField>` component that shows the configured calendar and emits ISO Gregorian strings.
-- `core/clock.py` gives `today()` in the school time zone (default `Asia/Kabul`). Never call `date.today()` or `datetime.now()` directly; tests inject the clock.
+- `core/clock.py` gives `today()` in the school time zone (default `Asia/Kabul`). Never call `date.today()` or `datetime.now()` directly; tests inject the clock. The zone is the school setting `timezone`, applied at start-up and whenever settings are saved; until a school setting is saved, the server setting `TIMEZONE` is used (D-032).
 - Jalali month names:
 
   | # | Dari | Pashto | English label |
@@ -276,8 +277,8 @@ Printouts are HTML pages rendered by the frontend under `/print/...` routes insi
 
 ## 9. Files
 
-- `Storage` protocol with `save`, `open`, `delete`; `LocalStorage` writes under `UPLOAD_DIR` using random file names in dated sub-folders. The original name is kept in the database only.
-- Images: JPEG, PNG, WebP up to 2 MB. Documents: PDF, JPEG, PNG up to 5 MB. Type is checked by content sniffing, not by extension.
+- `Storage` protocol with `save`, `open`, `delete`; `LocalStorage` writes under `UPLOAD_DIR` using random file names in dated sub-folders (`YYYY/MM/<32 hex>.<ext>`). The original name is kept in the database only. Paths are checked to stay inside `UPLOAD_DIR`. The app's instance is `app.state.storage`, injected with `Depends(get_storage)`.
+- Images: JPEG, PNG, WebP up to 2 MB. Documents: PDF, JPEG, PNG up to 5 MB. Type is checked by content sniffing (`core/files.py` `detect_type`), not by extension or the browser's content type; SVG is never accepted (it can carry scripts). Field-error codes: `required`, `file_too_large`, `unsupported_file_type`.
 - Files are downloaded through authenticated endpoints that apply the same permissions as the owning record. The upload directory is never served statically.
 
 ## 10. Results rules

@@ -9,9 +9,11 @@ requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.1",
     "fastapi>=0.165.0",
+    "jdatetime>=6.1.1",
     "pwdlib[argon2]>=0.4.2",
     "pydantic-settings>=2.16.3",
     "pyjwt>=2.15.1",
+    "python-multipart>=0.0.34",
     "sqlalchemy>=2.1.9",
     "tzdata>=2026.6",
     "uvicorn>=0.55.0",
@@ -55,6 +57,11 @@ known-third-party = ["alembic"]
 python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+# jdatetime ships no type information; core/calendar.py wraps it with typed functions.
+module = ["jdatetime"]
+ignore_missing_imports = true
 
 [tool.pydantic-mypy]
 init_forbid_extra = true

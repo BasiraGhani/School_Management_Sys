@@ -168,3 +168,13 @@ Decision: `DataTable` is presentational: the parent owns paging, sort and search
 Why: One table component for every list in later phases; keeping state in the page makes filters and URL state easy to add later. Native selects are reliable on phones and in RTL.
 Revisit when: Lists need state in the URL (shareable filtered views), or bulk selection.
 
+## D-032 · Which time zone counts · 2026-12-03 · P2-01
+Decision: The school setting `timezone` is authoritative. `clock.today()` uses it once it has been saved: it is loaded at start-up and applied immediately when settings are saved. Until the school saves one, the server setting `TIMEZONE` (environment) is used. Resolves the "time zone set in two places" question from the planning review.
+Why: The school changes its settings through the app; the environment value only has to be right for a fresh installation.
+Revisit when: The backend runs as several processes (each would need to reload the setting, e.g. on a short cache), or one installation serves several time zones (out of scope, D-001).
+
+## D-033 · Settings storage, numbering templates and logo · 2026-12-03 · P2-01
+Decision: One `settings` row per top-level field of `SchoolSettings`, validated on every read; PUT replaces the whole document (omitted fields return to defaults, unknown keys are rejected). Profile text fields default to empty: the school name is never hard-coded, and the frontend falls back to the app title. Running-number formats are Python format templates with `{seq}` (required) and `{year}`, e.g. `INV-{year}-{seq:06d}`; anything else, or a result longer than 30 characters, is rejected. Defaults: admission `{seq:05d}`, staff `S-{seq:04d}`, invoice `INV-{year}-{seq:06d}`, receipt `RCP-{year}-{seq:06d}`. The logo lives in a reserved `_logo` row and is served with a versioned URL (`?v=`) so it can be cached for a day. Field-error codes added: `unknown_timezone`, `pass_mark_above_max_total`, `invalid_number_format`, `number_too_long`, `duplicate_days`, `invalid_email`, `file_too_large`, `unsupported_file_type`. New dependency `python-multipart` (FastAPI needs it for file uploads).
+Why: Typed settings catch bad values at the door; templates let the school keep its existing numbering (REQUIREMENTS.md §7 question 7) without code changes.
+Revisit when: The school answers open question 7 (admission number format), or settings need history beyond the audit log.
+
