@@ -17,7 +17,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 
 | Phase | Done / Total |
 |---|---|
-| 0 Foundation | 2 / 7 |
+| 0 Foundation | 3 / 7 |
 | 1 Authentication and users | 0 / 7 |
 | 2 School setup | 0 / 6 |
 | 3 Students | 0 / 6 |
@@ -66,7 +66,7 @@ Update the count for your phase when you tick a task.
   - `ruff`, `mypy app` and `pytest` pass.
 
 ### P0-03 · Database layer and migrations · M
-- [ ] Not started
+- [x] Done 2026-12-03
 - **Depends on:** P0-02
 - **Refs:** ARCH §2, §5, §13; NFR-PORT-1, NFR-MNT-3
 - **Scope**

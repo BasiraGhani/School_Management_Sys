@@ -7,8 +7,10 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "alembic>=1.20.1",
     "fastapi>=0.165.0",
     "pydantic-settings>=2.16.3",
+    "sqlalchemy>=2.1.9",
     "tzdata>=2026.6",
     "uvicorn>=0.55.0",
 ]
@@ -38,6 +40,10 @@ select = [
     "DTZ",  # naive datetimes
     "T20",  # print statements
 ]
+
+[tool.ruff.lint.isort]
+# The local alembic/ folder is migrations, not the package; keep `alembic` sorted as third-party.
+known-third-party = ["alembic"]
 
 [tool.ruff.lint.per-file-ignores]
 # clock.py is the one place allowed to read the system clock (CLAUDE.md rule 8).

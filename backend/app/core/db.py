@@ -1,0 +1,95 @@
+"""Database engine, declarative base and the per-request unit of work (ARCHITECTURE.md §2, §5).
+
+Each app instance owns its engine and session factory (`app.state.engine`,
+`app.state.session_factory`), built from `Settings.DATABASE_URL` in `create_app()`.
+Routers take a session through `DbSession`; services never commit.
+"""
+
+from collections.abc import Iterator
+from datetime import datetime
+from typing import Annotated, Any
+
+from fastapi import Depends, Request
+from sqlalchemy import Engine, MetaData, create_engine, event
+from sqlalchemy.engine.interfaces import DBAPIConnection
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
+from sqlalchemy.pool import ConnectionPoolEntry
+
+from app.core import clock
+from app.core.types import UTCDateTime
+
+NAMING_CONVENTION = {
+    "ix": "ix_%(column_0_label)s",
+    "uq": "uq_%(table_name)s_%(column_0_name)s",
+    "ck": "ck_%(table_name)s_%(constraint_name)s",
+    "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+    "pk": "pk_%(table_name)s",
+}
+
+
+class Base(DeclarativeBase):
+    metadata = MetaData(naming_convention=NAMING_CONVENTION)
+
+
+class TimestampMixin:
+    """`created_at` and `updated_at` in UTC, set from `clock.now_utc()`."""
+
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=clock.now_utc)
+    updated_at: Mapped[datetime] = mapped_column(
+        UTCDateTime, default=clock.now_utc, onupdate=clock.now_utc
+    )
+
+
+def create_db_engine(url: str, **kwargs: Any) -> Engine:
+    """Engine for `url`. On SQLite, enables foreign keys and WAL, and fixes transaction handling.
+
+    `hide_parameters=True` keeps bound values (which may include password hashes or tokens)
+    out of exception messages and therefore out of the logs (CLAUDE.md rule 26).
+    """
+    kwargs.setdefault("hide_parameters", True)
+    engine = create_engine(url, **kwargs)
+    if engine.dialect.name == "sqlite":
+        _configure_sqlite(engine)
+    return engine
+
+
+def _configure_sqlite(engine: Engine) -> None:
+    # pysqlite starts transactions lazily and silently commits around DDL, which breaks
+    # SAVEPOINTs and rollback of schema changes. Take over transaction control (the recipe
+    # from the SQLAlchemy SQLite dialect documentation) and set the pragmas per connection.
+    @event.listens_for(engine, "connect")
+    def _on_connect(dbapi_connection: DBAPIConnection, _record: ConnectionPoolEntry) -> None:
+        dbapi_connection.isolation_level = None
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.execute("PRAGMA journal_mode=WAL")
+        cursor.close()
+
+    @event.listens_for(engine, "begin")
+    def _on_begin(connection: Any) -> None:
+        connection.exec_driver_sql("BEGIN")
+
+
+def create_session_factory(engine: Engine) -> sessionmaker[Session]:
+    # expire_on_commit=False: the session closes before the response is serialised
+    # (see get_db), so loaded attributes must stay readable after commit.
+    return sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+
+
+def get_db(request: Request) -> Iterator[Session]:
+    """One session per request: commit when the handler succeeds, roll back on any error."""
+    factory: sessionmaker[Session] = request.app.state.session_factory
+    session = factory()
+    try:
+        yield session
+        session.commit()
+    except BaseException:
+        session.rollback()
+        raise
+    finally:
+        session.close()
+
+
+# scope="function" ends the dependency (commit or rollback) before the response is sent,
+# so a failed commit becomes an error response instead of a success that was never saved.
+DbSession = Annotated[Session, Depends(get_db, scope="function")]

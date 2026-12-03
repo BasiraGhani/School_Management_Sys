@@ -26,6 +26,7 @@ FastAPI application
 backend/
   app/
     main.py              create_app()
+    models.py            imports every module's models (used by Alembic and the migration test)
     cli.py               create-admin, seed-reference, seed-demo, export-openapi, backup
     core/
       config.py          Settings (pydantic-settings)
@@ -59,7 +60,9 @@ Rules:
 
 - **Routers** parse input, check permission, call one service function, return a response model. No queries in routers.
 - **Services** hold all business logic. They take `db: Session` and the acting user, call `db.flush()` when they need ids, and never commit.
-- **Unit of work**: `get_db` opens a session per request, commits when the request succeeds and rolls back on any exception. A service call is therefore atomic with its audit record.
+- **Unit of work**: `get_db` opens a session per request, commits when the request succeeds and rolls back on any exception. A service call is therefore atomic with its audit record. Routers take the session as `db: DbSession` (from `core/db.py`), which ends the unit of work *before* the response is sent, so a failed commit becomes an error response. Sessions use `expire_on_commit=False`; load what the response needs inside the handler.
+- **Engine**: each app owns its engine and session factory (`app.state.engine`, `app.state.session_factory`), built in `create_app()` from `DATABASE_URL`. The engine uses `hide_parameters=True` so bound values never appear in error messages or logs.
+- **Lists**: `paginate(db, stmt, params).map(XRead.model_validate)` with `params: Pagination`; `paginate` refuses an unordered statement.
 - **Schemas**: `XCreate`, `XUpdate` (all fields optional, `PATCH` semantics), `XRead`. Every route sets `response_model`.
 - A module may import another module's service, never its router. Shared helpers go in `core/`.
 
@@ -179,7 +182,7 @@ A test walks `app.routes` and fails if any route outside an explicit allowlist (
    "pk": "pk_%(table_name)s"}
   ```
 - Foreign keys always state `ondelete` (default `RESTRICT`; `CASCADE` only for pure child rows such as invoice lines). Foreign-key columns are indexed.
-- On SQLite connections: `PRAGMA foreign_keys=ON` and `journal_mode=WAL`, set in an engine event listener guarded by dialect.
+- On SQLite connections: `PRAGMA foreign_keys=ON` and `journal_mode=WAL`, set in an engine event listener guarded by dialect. The same listener applies the SQLAlchemy recipe that takes transaction control away from pysqlite (`isolation_level=None` plus an explicit `BEGIN`), so SAVEPOINTs and transactional DDL work as they do on PostgreSQL.
 - Alembic: `render_as_batch=True` for SQLite, `compare_type=True`. Autogenerate, then read and fix the migration by hand. Merged migrations are never edited. Every migration has a working `downgrade`.
 - Nothing may depend on SQLite behaviour: loose typing, `rowid`, lax foreign keys, `AUTOINCREMENT` gaps, or its date functions. Date arithmetic happens in Python.
 - Text search uses `ilike` on a normalised `search_text` column, not full-text extensions.
@@ -303,7 +306,7 @@ The engine is a pure module (`modules/results/engine.py`) taking plain data clas
 
 ## 13. Testing strategy
 
-- Backend tests run against a fresh SQLite database per test session with a transaction rolled back per test. From Phase 9 CI runs the same suite on PostgreSQL.
+- Backend tests run against a fresh SQLite database per test session (built by running the migrations) with a transaction rolled back per test. Fixtures in `tests/conftest.py`: `db_session` (the per-test session), `client` (app with `get_db` overridden to that session; commits become savepoint releases), `frozen_clock`, and `make_settings()` / `make_alembic_config()` helpers. From Phase 9 CI runs the same suite on PostgreSQL.
 - Factories in `tests/factories.py` build users (one per role), years, sections, students, enrollments and so on. Tests do not depend on seed data.
 - Each endpoint has at least: success, validation failure, permission denied for a role that lacks access, not found. Scoped endpoints also have an out-of-scope test.
 - Rule engines (results, invoicing, allocation, promotion, payroll) are tested as units with tables of cases.

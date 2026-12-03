@@ -1,12 +1,32 @@
-from collections.abc import Iterator
+"""Shared fixtures.
+
+- One SQLite database per test session, built by running the Alembic migrations.
+- Each test runs inside a transaction that is rolled back afterwards; the app's `get_db`
+  is overridden to use that same session, and its commits become savepoint releases.
+- `frozen_clock` pins `clock.now_utc()` / `clock.today()`.
+"""
+
+from collections.abc import Callable, Iterator
+from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import Engine
+from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.core.config import Settings
+from app.core.db import create_db_engine, get_db
 from app.main import create_app
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+
+# 08:00 in Kabul on 1405-01-01 (Nowruz).
+DEFAULT_TEST_NOW = datetime(2026, 3, 21, 3, 30, tzinfo=UTC)
 
 
 def make_settings(**overrides: object) -> Settings:
@@ -16,14 +36,71 @@ def make_settings(**overrides: object) -> Settings:
     return Settings(_env_file=None, **values)  # type: ignore[arg-type]
 
 
-@pytest.fixture
-def settings() -> Settings:
-    return make_settings()
+def make_alembic_config(database_url: str) -> Config:
+    config = Config(str(BACKEND_DIR / "alembic.ini"))
+    config.set_main_option("script_location", str(BACKEND_DIR / "alembic"))
+    config.set_main_option("sqlalchemy.url", database_url)
+    config.attributes["configure_logger"] = False
+    return config
+
+
+def sqlite_url(path: Path) -> str:
+    return f"sqlite:///{path}"
+
+
+@pytest.fixture(scope="session")
+def database_url(tmp_path_factory: pytest.TempPathFactory) -> str:
+    url = sqlite_url(tmp_path_factory.mktemp("db") / "test.db")
+    command.upgrade(make_alembic_config(url), "head")
+    return url
+
+
+@pytest.fixture(scope="session")
+def engine(database_url: str) -> Iterator[Engine]:
+    engine = create_db_engine(database_url)
+    yield engine
+    engine.dispose()
 
 
 @pytest.fixture
-def app(settings: Settings) -> FastAPI:
-    return create_app(settings)
+def db_session(engine: Engine) -> Iterator[Session]:
+    """A session whose work is rolled back when the test ends."""
+    connection = engine.connect()
+    transaction = connection.begin()
+    session = Session(
+        bind=connection,
+        join_transaction_mode="create_savepoint",
+        autoflush=False,
+        expire_on_commit=False,
+    )
+    try:
+        yield session
+    finally:
+        session.close()
+        transaction.rollback()
+        connection.close()
+
+
+@pytest.fixture
+def settings(database_url: str) -> Settings:
+    return make_settings(DATABASE_URL=database_url)
+
+
+@pytest.fixture
+def app(settings: Settings, db_session: Session) -> FastAPI:
+    app = create_app(settings)
+
+    def override_get_db() -> Iterator[Session]:
+        # Same commit/rollback contract as get_db, on the test's rolled-back session.
+        try:
+            yield db_session
+            db_session.commit()
+        except BaseException:
+            db_session.rollback()
+            raise
+
+    app.dependency_overrides[get_db] = override_get_db
+    return app
 
 
 @pytest.fixture
@@ -31,6 +108,14 @@ def client(app: FastAPI) -> Iterator[TestClient]:
     # raise_server_exceptions=False so 500 responses can be asserted like a real client sees them.
     with TestClient(app, raise_server_exceptions=False) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def frozen_clock() -> Iterator[Callable[[datetime], None]]:
+    """Pin the clock at DEFAULT_TEST_NOW; call the returned function to move it."""
+    clock.set_now(DEFAULT_TEST_NOW)
+    yield clock.set_now
+    clock.reset()
 
 
 @pytest.fixture(autouse=True)
