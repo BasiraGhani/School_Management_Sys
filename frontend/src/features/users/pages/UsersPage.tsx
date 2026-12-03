@@ -234,13 +234,8 @@ export function UsersPage() {
         destructive
         onConfirm={async () => {
           if (!deactivating) return
-          try {
-            await setActive.mutateAsync({ id: deactivating.id, active: false })
-            notifySuccess(t('toast.deactivated', { name: deactivating.full_name }))
-          } catch (error) {
-            notifyError(error) // e.g. "You cannot deactivate your own account."
-            throw error
-          }
+          await setActive.mutateAsync({ id: deactivating.id, active: false })
+          notifySuccess(t('toast.deactivated', { name: deactivating.full_name }))
         }}
       />
 
@@ -252,13 +247,8 @@ export function UsersPage() {
         confirmLabel={t('confirm.reset')}
         onConfirm={async () => {
           if (!resetting) return
-          try {
-            const { temporary_password } = await resetPassword.mutateAsync(resetting.id)
-            setTemporary({ name: resetting.full_name, password: temporary_password })
-          } catch (error) {
-            notifyError(error)
-            throw error
-          }
+          const { temporary_password } = await resetPassword.mutateAsync(resetting.id)
+          setTemporary({ name: resetting.full_name, password: temporary_password })
         }}
       />
 

@@ -15,7 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useDeleteTerm, useTerms, type Term, type Year } from '@/features/academics/api'
 import { TermFormDialog } from '@/features/academics/components/TermFormDialog'
 import { useFormat } from '@/lib/settings/useFormat'
-import { notifyError, notifySuccess } from '@/lib/toast'
+import { notifySuccess } from '@/lib/toast'
 
 interface TermsSheetProps {
   year: Year | null
@@ -132,13 +132,8 @@ function TermsList({ year, editable }: { year: Year; editable: boolean }) {
         destructive
         onConfirm={async () => {
           if (!deleting) return
-          try {
-            await deleteTerm.mutateAsync({ yearId: year.id, id: deleting.id })
-            notifySuccess(t('toast.termDeleted', { name: deleting.name }))
-          } catch (error) {
-            notifyError(error)
-            throw error
-          }
+          await deleteTerm.mutateAsync({ yearId: year.id, id: deleting.id })
+          notifySuccess(t('toast.termDeleted', { name: deleting.name }))
         }}
       />
     </div>

@@ -43,3 +43,11 @@ export function formatTime(
     timeZone,
   }).format(new Date(iso))
 }
+
+/** A time of day from the API ("07:30:00" or "07:30") as "07:30" / "۰۷:۳۰". */
+export function formatClock(time: string, { lang }: { lang: Language }): string {
+  const [hours = '', minutes = ''] = time.split(':')
+  const part = (value: string) =>
+    formatNumber(Number(value), { lang, useGrouping: false, minimumIntegerDigits: 2 })
+  return `${part(hours)}:${part(minutes)}`
+}

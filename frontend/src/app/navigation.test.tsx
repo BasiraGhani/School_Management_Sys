@@ -22,7 +22,16 @@ describe('Users and Audit log in the sidebar and routes', () => {
     signedInAs(ADMIN)
     const { user } = await renderAppReady('/')
 
-    expect(sidebarLinks()).toEqual(['Dashboard', 'Academic years', 'Users', 'Audit log'])
+    expect(sidebarLinks()).toEqual([
+      'Dashboard',
+      'Academic years',
+      'Grades and shifts',
+      'Sections',
+      'Subjects',
+      'Curriculum',
+      'Users',
+      'Audit log',
+    ])
     await user.click(screen.getByRole('link', { name: 'Users' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Users' })).toBeInTheDocument()
     await user.click(screen.getByRole('link', { name: 'Audit log' }))
@@ -34,7 +43,14 @@ describe('Users and Audit log in the sidebar and routes', () => {
     await renderAppReady('/users')
 
     expect(screen.getByRole('heading', { name: 'No access' })).toBeInTheDocument()
-    expect(sidebarLinks()).toEqual(['Dashboard', 'Academic years'])
+    expect(sidebarLinks()).toEqual([
+      'Dashboard',
+      'Academic years',
+      'Grades and shifts',
+      'Sections',
+      'Subjects',
+      'Curriculum',
+    ])
   })
 
   it('the audit log needs audit:read even with users:manage', async () => {

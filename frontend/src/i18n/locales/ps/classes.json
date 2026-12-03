@@ -1,0 +1,109 @@
+{
+  "retry": "بیا هڅه وکړئ",
+  "gradesAndShifts": {
+    "title": "ټولګي او نوبتونه",
+    "description": "هغه ټولګي چې ښوونځی یې تدریسوي او د درس نوبتونه یې."
+  },
+  "grades": {
+    "title": "ټولګي",
+    "add": "ټولګی زیات کړئ",
+    "empty": "تر اوسه ټولګی نشته.",
+    "level": "درجه",
+    "name": "نوم"
+  },
+  "shifts": {
+    "title": "نوبتونه",
+    "add": "نوبت زیات کړئ",
+    "empty": "تر اوسه نوبت نشته.",
+    "name": "نوم",
+    "hours": "ساعتونه",
+    "range": "له {{start}} څخه تر {{end}} پورې"
+  },
+  "actions": {
+    "edit": "سمول",
+    "delete": "ړنګول"
+  },
+  "confirm": {
+    "deleteTitle": "{{name}} ړنګ شي؟",
+    "deleteBody": "دا کار بېرته نه راګرځي."
+  },
+  "toast": {
+    "gradeCreated": "ټولګی {{name}} زیات شو.",
+    "gradeUpdated": "ټولګی {{name}} خوندي شو.",
+    "shiftCreated": "نوبت {{name}} زیات شو.",
+    "shiftUpdated": "نوبت {{name}} خوندي شو.",
+    "sectionCreated": "څانګه {{name}} زیاته شوه.",
+    "sectionUpdated": "څانګه {{name}} خوندي شوه.",
+    "deleted": "{{name}} ړنګ شو."
+  },
+  "errors": {
+    "levelRange": "له ۱ څخه تر ۲۰ پورې یوه بشپړه شمېره ولیکئ.",
+    "end_before_start": "د پای وخت باید د پیل له وخت وروسته وي.",
+    "gradeInUse": "دا ټولګی لا هم څانګې یا مضامین لري. لومړی یې لرې کړئ.",
+    "shiftInUse": "لا هم څانګې دا نوبت کاروي. لومړی یې بل نوبت ته ولېږدوئ.",
+    "sectionInUse": "دا څانګه لا هم زده کوونکي یا نور ریکارډونه لري، نو نه ړنګېږي.",
+    "capacityRange": "له ۱ څخه تر ۵۰۰ پورې یوه بشپړه شمېره ولیکئ."
+  },
+  "gradeForm": {
+    "createTitle": "نوی ټولګی",
+    "editTitle": "{{name}} سمول",
+    "name": "نوم",
+    "level": "د درجې شمېره",
+    "create": "ټولګی زیات کړئ",
+    "save": "خوندي کړئ"
+  },
+  "shiftForm": {
+    "createTitle": "نوی نوبت",
+    "editTitle": "{{name}} سمول",
+    "name": "نوم",
+    "start": "پیل",
+    "end": "پای",
+    "timesHint": "د ساعتونو لیکل اختیاري دي.",
+    "create": "نوبت زیات کړئ",
+    "save": "خوندي کړئ"
+  },
+  "sectionForm": {
+    "createTitle": "په {{year}} کې نوې څانګه",
+    "editTitle": "{{name}} سمول",
+    "grade": "ټولګی",
+    "choose": "وټاکئ…",
+    "name": "نوم",
+    "gender": "زده کوونکي",
+    "shift": "نوبت",
+    "noShift": "بې نوبته",
+    "capacity": "ظرفیت",
+    "room": "خونه",
+    "create": "څانګه زیاته کړئ",
+    "save": "خوندي کړئ",
+    "loading": "د بارولو په حال کې…"
+  },
+  "gender": {
+    "boys": "هلکان",
+    "girls": "نجونې",
+    "mixed": "ګډ"
+  },
+  "sections": {
+    "title": "څانګې",
+    "titleOf": "د {{year}} څانګې",
+    "description": "د کاري کال ټولګي د درجې په ترتیب. کال له پاس پټې بدل کړئ.",
+    "noYear": "تر اوسه تعلیمي کال نشته. لومړی یې د تعلیمي کلونو په برخه کې جوړ کړئ.",
+    "loadError": "څانګې بار نه شوې.",
+    "noneMatching": "هېڅ څانګه له دې فلټرونو سره سمون نه لري.",
+    "empty": "{{year}} تر اوسه څانګې نه لري.",
+    "addTo": "{{grade}} ته څانګه زیاته کړئ",
+    "add": "زیاتول",
+    "name": "څانګه",
+    "gender": "زده کوونکي",
+    "shift": "نوبت",
+    "capacity": "ظرفیت",
+    "room": "خونه",
+    "actions": "کړنې",
+    "edit": "{{name}} سمول",
+    "delete": "{{name}} ړنګول",
+    "new": "نوې څانګه",
+    "closedNotice": "{{year}} تړل شوی دی، نو د هغه څانګې نه بدلېږي.",
+    "filterShift": "نوبت",
+    "filterGender": "زده کوونکي",
+    "all": "ټول"
+  }
+}

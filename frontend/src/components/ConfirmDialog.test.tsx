@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { ApiError } from '@/lib/api/errors'
 
 function Harness({ onConfirm }: { onConfirm: () => Promise<unknown> | void }) {
   const [open, setOpen] = useState(true)
@@ -46,6 +47,22 @@ describe('ConfirmDialog', () => {
 
     expect(screen.getByText('open')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Deactivate' })).toBeEnabled()
+  })
+
+  it('shows why the action failed next to the button, translated', async () => {
+    const user = userEvent.setup()
+    const refusal = new ApiError({
+      status: 409,
+      code: 'has_dependents',
+      message: 'In use.',
+    })
+    render(<Harness onConfirm={() => Promise.reject(refusal)} />)
+
+    await user.click(screen.getByRole('button', { name: 'Deactivate' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'This is still in use and cannot be deleted.',
+    )
   })
 
   it('cancel closes without running the action', async () => {

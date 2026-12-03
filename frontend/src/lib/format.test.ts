@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatMoney, formatNumber } from '@/lib/format'
+import { formatClock, formatMoney, formatNumber } from '@/lib/format'
 
 describe('formatNumber', () => {
   it('uses Latin digits in English and Persian digits in Dari and Pashto', () => {
@@ -28,5 +28,12 @@ describe('formatMoney', () => {
   it('refuses amounts that are not whole numbers (money is an integer)', () => {
     expect(() => formatMoney(10.5, { symbol: '؋', lang: 'en' })).toThrow(RangeError)
     expect(() => formatMoney(Number.NaN, { symbol: '؋', lang: 'en' })).toThrow(RangeError)
+  })
+})
+
+describe('formatClock', () => {
+  it("shows hours and minutes in the language's digits", () => {
+    expect(formatClock('07:30:00', { lang: 'en' })).toBe('07:30')
+    expect(formatClock('13:05', { lang: 'fa' })).toBe('۱۳:۰۵')
   })
 })

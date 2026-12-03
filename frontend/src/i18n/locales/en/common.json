@@ -8,7 +8,11 @@
     "users": "Users",
     "audit": "Audit log",
     "academicYears": "Academic years",
-    "settings": "Settings"
+    "settings": "Settings",
+    "grades": "Grades and shifts",
+    "sections": "Sections",
+    "subjects": "Subjects",
+    "curriculum": "Curriculum"
   },
   "shell": {
     "openNavigation": "Open menu",

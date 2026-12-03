@@ -51,18 +51,13 @@ export function AcademicYearsPage() {
   const [showingTerms, setShowingTerms] = useState<Year | null>(null)
   const [confirming, setConfirming] = useState<Confirming>(null)
 
-  /** Run a year action and report the outcome. Rejects on failure (keeps a dialog open). */
+  /** Run a year action. A failure rejects: the confirm dialog shows it next to its button. */
   const run = async (year: Year, action: YearAction) => {
-    try {
-      await yearAction.mutateAsync({ id: year.id, action })
-      notifySuccess(t(`toast.${action}`, { name: year.name }))
-    } catch (error) {
-      notifyError(error)
-      throw error
-    }
+    await yearAction.mutateAsync({ id: year.id, action })
+    notifySuccess(t(`toast.${action}`, { name: year.name }))
   }
-  /** The same from a menu item: the toast has reported a failure already. */
-  const runFromMenu = (year: Year, action: YearAction) => run(year, action).catch(() => {})
+  /** The same from a menu item, where a failure is reported as a toast. */
+  const runFromMenu = (year: Year, action: YearAction) => run(year, action).catch(notifyError)
 
   const columns: DataTableColumn<Year>[] = [
     {
@@ -203,13 +198,8 @@ export function AcademicYearsPage() {
           if (!confirming) return
           const { year, action } = confirming
           if (action === 'close') return run(year, 'close')
-          try {
-            await deleteYear.mutateAsync(year.id)
-            notifySuccess(t('toast.deleted', { name: year.name }))
-          } catch (error) {
-            notifyError(error)
-            throw error
-          }
+          await deleteYear.mutateAsync(year.id)
+          notifySuccess(t('toast.deleted', { name: year.name }))
         }}
       />
     </div>
