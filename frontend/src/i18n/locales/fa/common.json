@@ -8,7 +8,11 @@
     "users": "کاربران",
     "audit": "گزارش فعالیت‌ها",
     "academicYears": "سال‌های تعلیمی",
-    "settings": "تنظیمات"
+    "settings": "تنظیمات",
+    "grades": "صنف‌ها و نوبت‌ها",
+    "sections": "شعبه‌ها",
+    "subjects": "مضامین",
+    "curriculum": "نصاب تعلیمی"
   },
   "shell": {
     "openNavigation": "باز کردن مینو",

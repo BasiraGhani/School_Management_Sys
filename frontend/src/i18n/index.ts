@@ -20,26 +20,32 @@ import {
 import enAcademics from '@/i18n/locales/en/academics.json'
 import enAudit from '@/i18n/locales/en/audit.json'
 import enAuth from '@/i18n/locales/en/auth.json'
+import enClasses from '@/i18n/locales/en/classes.json'
 import enCommon from '@/i18n/locales/en/common.json'
 import enDashboard from '@/i18n/locales/en/dashboard.json'
 import enErrors from '@/i18n/locales/en/errors.json'
 import enSettings from '@/i18n/locales/en/settings.json'
+import enSubjects from '@/i18n/locales/en/subjects.json'
 import enUsers from '@/i18n/locales/en/users.json'
 import faAcademics from '@/i18n/locales/fa/academics.json'
 import faAudit from '@/i18n/locales/fa/audit.json'
 import faAuth from '@/i18n/locales/fa/auth.json'
+import faClasses from '@/i18n/locales/fa/classes.json'
 import faCommon from '@/i18n/locales/fa/common.json'
 import faDashboard from '@/i18n/locales/fa/dashboard.json'
 import faErrors from '@/i18n/locales/fa/errors.json'
 import faSettings from '@/i18n/locales/fa/settings.json'
+import faSubjects from '@/i18n/locales/fa/subjects.json'
 import faUsers from '@/i18n/locales/fa/users.json'
 import psAcademics from '@/i18n/locales/ps/academics.json'
 import psAudit from '@/i18n/locales/ps/audit.json'
 import psAuth from '@/i18n/locales/ps/auth.json'
+import psClasses from '@/i18n/locales/ps/classes.json'
 import psCommon from '@/i18n/locales/ps/common.json'
 import psDashboard from '@/i18n/locales/ps/dashboard.json'
 import psErrors from '@/i18n/locales/ps/errors.json'
 import psSettings from '@/i18n/locales/ps/settings.json'
+import psSubjects from '@/i18n/locales/ps/subjects.json'
 import psUsers from '@/i18n/locales/ps/users.json'
 import { readPreference, writePreference } from '@/lib/storage'
 
@@ -52,6 +58,8 @@ export const NAMESPACES = [
   'audit',
   'settings',
   'academics',
+  'classes',
+  'subjects',
 ] as const
 
 export const resources = {
@@ -64,6 +72,8 @@ export const resources = {
     audit: enAudit,
     settings: enSettings,
     academics: enAcademics,
+    classes: enClasses,
+    subjects: enSubjects,
   },
   fa: {
     common: faCommon,
@@ -74,6 +84,8 @@ export const resources = {
     audit: faAudit,
     settings: faSettings,
     academics: faAcademics,
+    classes: faClasses,
+    subjects: faSubjects,
   },
   ps: {
     common: psCommon,
@@ -84,6 +96,8 @@ export const resources = {
     audit: psAudit,
     settings: psSettings,
     academics: psAcademics,
+    classes: psClasses,
+    subjects: psSubjects,
   },
 } as const
 

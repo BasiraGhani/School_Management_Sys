@@ -1,0 +1,109 @@
+{
+  "retry": "Try again",
+  "gradesAndShifts": {
+    "title": "Grades and shifts",
+    "description": "The grade levels the school teaches and the shifts it runs."
+  },
+  "grades": {
+    "title": "Grades",
+    "add": "Add grade",
+    "empty": "No grades yet.",
+    "level": "Level",
+    "name": "Name"
+  },
+  "shifts": {
+    "title": "Shifts",
+    "add": "Add shift",
+    "empty": "No shifts yet.",
+    "name": "Name",
+    "hours": "Hours",
+    "range": "{{start}} to {{end}}"
+  },
+  "actions": {
+    "edit": "Edit",
+    "delete": "Delete"
+  },
+  "confirm": {
+    "deleteTitle": "Delete {{name}}?",
+    "deleteBody": "This cannot be undone."
+  },
+  "toast": {
+    "gradeCreated": "Grade {{name}} added.",
+    "gradeUpdated": "Grade {{name}} saved.",
+    "shiftCreated": "Shift {{name}} added.",
+    "shiftUpdated": "Shift {{name}} saved.",
+    "sectionCreated": "Section {{name}} added.",
+    "sectionUpdated": "Section {{name}} saved.",
+    "deleted": "{{name}} deleted."
+  },
+  "errors": {
+    "levelRange": "Enter a whole number from 1 to 20.",
+    "end_before_start": "The end time must be after the start time.",
+    "gradeInUse": "This grade still has sections or subjects. Remove them first.",
+    "shiftInUse": "Sections still use this shift. Move them to another shift first.",
+    "sectionInUse": "This section still has students or other records, so it cannot be deleted.",
+    "capacityRange": "Enter a whole number from 1 to 500."
+  },
+  "gradeForm": {
+    "createTitle": "New grade",
+    "editTitle": "Edit {{name}}",
+    "name": "Name",
+    "level": "Level number",
+    "create": "Add grade",
+    "save": "Save"
+  },
+  "shiftForm": {
+    "createTitle": "New shift",
+    "editTitle": "Edit {{name}}",
+    "name": "Name",
+    "start": "Starts",
+    "end": "Ends",
+    "timesHint": "Times are optional.",
+    "create": "Add shift",
+    "save": "Save"
+  },
+  "sectionForm": {
+    "createTitle": "New section in {{year}}",
+    "editTitle": "Edit {{name}}",
+    "grade": "Grade",
+    "choose": "Choose…",
+    "name": "Name",
+    "gender": "Students",
+    "shift": "Shift",
+    "noShift": "No shift",
+    "capacity": "Capacity",
+    "room": "Room",
+    "create": "Add section",
+    "save": "Save",
+    "loading": "Loading…"
+  },
+  "gender": {
+    "boys": "Boys",
+    "girls": "Girls",
+    "mixed": "Mixed"
+  },
+  "sections": {
+    "title": "Sections",
+    "titleOf": "Sections of {{year}}",
+    "description": "The classes of the working year, by grade. Change the year in the top bar.",
+    "noYear": "There is no academic year yet. Create one under Academic years first.",
+    "loadError": "The sections could not be loaded.",
+    "noneMatching": "No sections match these filters.",
+    "empty": "{{year}} has no sections yet.",
+    "addTo": "Add a section to {{grade}}",
+    "add": "Add",
+    "name": "Section",
+    "gender": "Students",
+    "shift": "Shift",
+    "capacity": "Capacity",
+    "room": "Room",
+    "actions": "Actions",
+    "edit": "Edit {{name}}",
+    "delete": "Delete {{name}}",
+    "new": "New section",
+    "closedNotice": "{{year}} is closed, so its sections cannot be changed.",
+    "filterShift": "Shift",
+    "filterGender": "Students",
+    "all": "All"
+  }
+}

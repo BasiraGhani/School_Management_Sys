@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 
 import { useLanguage } from '@/i18n/useLanguage'
 import { formatDate, formatDateTime, todayIso, type FormatDateOptions } from '@/lib/calendar'
-import { formatMoney, formatNumber } from '@/lib/format'
+import { formatClock, formatMoney, formatNumber } from '@/lib/format'
 import { useSchoolSettings } from '@/lib/settings/context'
 
 /**
@@ -25,6 +25,8 @@ export function useFormat() {
       dateTime: (iso: string) => formatDateTime(iso, { calendar, lang: language, timeZone }),
       number: (value: number, options: Intl.NumberFormatOptions = {}) =>
         formatNumber(value, { ...options, lang: language }),
+      /** A time of day from the API, such as a shift's start ("07:30:00"). */
+      time: (value: string) => formatClock(value, { lang: language }),
       /** A whole amount with the school's currency symbol. */
       money: (amount: number) => formatMoney(amount, { symbol: currencySymbol, lang: language }),
       /** Today's ISO date in the school's time zone. */

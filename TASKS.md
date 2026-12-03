@@ -19,7 +19,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 |---|---|
 | 0 Foundation | 7 / 7 |
 | 1 Authentication and users | 7 / 7 |
-| 2 School setup | 5 / 6 |
+| 2 School setup | 6 / 6 |
 | 3 Students | 0 / 6 |
 | 4 Staff and timetable | 0 / 5 |
 | 5 Attendance | 0 / 5 |
@@ -322,7 +322,7 @@ Update the count for your phase when you tick a task.
   - Closed years are visibly marked and their forms are read-only.
 
 ### P2-06 · Frontend: grades, sections, subjects, curriculum · M
-- [ ] Not started
+- [x] Done 2026-12-03
 - **Depends on:** P2-04, P2-05
 - **Refs:** FR-ACA-3…7
 - **Scope**

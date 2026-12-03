@@ -8,7 +8,11 @@
     "users": "کارنان",
     "audit": "د فعالیتونو راپور",
     "academicYears": "تعلیمي کلونه",
-    "settings": "تنظیمات"
+    "settings": "تنظیمات",
+    "grades": "ټولګي او نوبتونه",
+    "sections": "څانګې",
+    "subjects": "مضامین",
+    "curriculum": "تعلیمي نصاب"
   },
   "shell": {
     "openNavigation": "مینو پرانیستل",

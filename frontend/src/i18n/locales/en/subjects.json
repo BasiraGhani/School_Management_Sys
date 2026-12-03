@@ -1,0 +1,80 @@
+{
+  "title": "Subjects",
+  "description": "The subjects the school teaches. Deactivate a subject that is in use instead of deleting it.",
+  "search": "Search name or code",
+  "filterStatus": "Status",
+  "empty": "No subjects yet.",
+  "retry": "Try again",
+  "columns": {
+    "code": "Code",
+    "name": "Name",
+    "status": "Status"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "all": "All"
+  },
+  "actions": {
+    "new": "New subject",
+    "edit": "Edit",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "delete": "Delete"
+  },
+  "confirm": {
+    "deleteTitle": "Delete {{name}}?",
+    "deleteBody": "This cannot be undone."
+  },
+  "toast": {
+    "created": "Subject {{name}} added.",
+    "updated": "Subject {{name}} saved.",
+    "activated": "{{name}} activated.",
+    "deactivated": "{{name}} deactivated.",
+    "deleted": "Subject {{name}} deleted."
+  },
+  "errors": {
+    "codeFormat": "Use letters, digits, - and _ only, without spaces.",
+    "codeTaken": "Another subject has this code (capital and small letters count as the same).",
+    "inUse": "This subject is in a curriculum, so it cannot be deleted. Deactivate it instead."
+  },
+  "form": {
+    "createTitle": "New subject",
+    "editTitle": "Edit {{name}}",
+    "name": "Name",
+    "code": "Code",
+    "codeHint": "Short and unique, such as MATH. Stored in capital letters.",
+    "create": "Add subject",
+    "save": "Save"
+  },
+  "curriculum": {
+    "title": "Curriculum",
+    "description": "The subjects each grade studies, their order on report cards, and which count toward the total.",
+    "grade": "Grade",
+    "loadError": "The curriculum could not be loaded.",
+    "noGrades": "There are no grades yet. Add them under Grades and shifts first.",
+    "help": "Reorder with the arrow buttons, or with Alt+↑ and Alt+↓ while a row is focused. Changes are kept only when you save.",
+    "empty": "{{grade}} has no subjects yet.",
+    "listLabel": "Subjects of {{grade}}",
+    "countsInTotal": "Counts in total",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "remove": "Remove {{name}}",
+    "moved": "{{name}} moved to position {{position}}.",
+    "added": "{{name}} added at the end.",
+    "removed": "{{name}} removed.",
+    "chooseSubject": "Choose a subject to add",
+    "add": "Add subject",
+    "save": "Save curriculum",
+    "saving": "Saving…",
+    "discard": "Discard changes",
+    "unsaved": "Unsaved changes",
+    "saved": "Curriculum of {{grade}} saved.",
+    "fixRows": "Some subjects cannot be saved. See the marked rows.",
+    "errors": {
+      "duplicate": "This subject is in the list twice.",
+      "not_found": "This subject no longer exists. Remove it.",
+      "inactive": "This subject is inactive. Remove it or activate it under Subjects."
+    }
+  }
+}

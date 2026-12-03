@@ -8,8 +8,12 @@ import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { ProfilePage } from '@/features/auth/pages/ProfilePage'
 import { AcademicYearsPage } from '@/features/academics/pages/AcademicYearsPage'
 import { AuditLogPage } from '@/features/audit/pages/AuditLogPage'
+import { GradesAndShiftsPage } from '@/features/classes/pages/GradesAndShiftsPage'
+import { SectionsPage } from '@/features/classes/pages/SectionsPage'
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
 import { SettingsPage } from '@/features/settings/pages/SettingsPage'
+import { CurriculumPage } from '@/features/subjects/pages/CurriculumPage'
+import { SubjectsPage } from '@/features/subjects/pages/SubjectsPage'
 import { UsersPage } from '@/features/users/pages/UsersPage'
 
 export const routes: RouteObject[] = [
@@ -52,6 +56,38 @@ export const routes: RouteObject[] = [
         element: (
           <RequirePermission permission="academics:read">
             <AcademicYearsPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'grades',
+        element: (
+          <RequirePermission permission="academics:read">
+            <GradesAndShiftsPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'sections',
+        element: (
+          <RequirePermission permission="academics:read">
+            <SectionsPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'subjects',
+        element: (
+          <RequirePermission permission="academics:read">
+            <SubjectsPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'curriculum',
+        element: (
+          <RequirePermission permission="academics:read">
+            <CurriculumPage />
           </RequirePermission>
         ),
       },
