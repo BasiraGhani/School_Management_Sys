@@ -104,6 +104,7 @@
     "closedNotice": "{{year}} تړل شوی دی، نو د هغه څانګې نه بدلېږي.",
     "filterShift": "نوبت",
     "filterGender": "زده کوونکي",
-    "all": "ټول"
+    "all": "ټول",
+    "roster": "د {{name}} د ټولګي لړلیک"
   }
 }

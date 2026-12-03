@@ -87,7 +87,16 @@ export function StudentsPage() {
       sortable: true,
       cell: (s) => <span className="font-mono text-sm">{s.admission_no}</span>,
     },
-    { id: 'name', header: t('columns.name'), sortable: true, cell: (s) => fullName(s) },
+    {
+      id: 'name',
+      header: t('columns.name'),
+      sortable: true,
+      cell: (s) => (
+        <Link to={`/students/${s.id}`} className="font-medium underline-offset-4 hover:underline">
+          {fullName(s)}
+        </Link>
+      ),
+    },
     { id: 'father_name', header: t('columns.fatherName'), cell: (s) => s.father_name },
     {
       id: 'class',

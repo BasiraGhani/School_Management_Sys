@@ -105,7 +105,8 @@ describe('admission', () => {
       path: '/api/v1/enrollments',
       body: { student_id: 42, section_id: 10, enrolled_on: expect.anything(), force: false },
     })
-    await waitFor(() => expect(router.state.location.pathname).toBe('/students'))
+    // Admission ends on the new student's profile (P3-05).
+    await waitFor(() => expect(router.state.location.pathname).toBe('/students/42'))
   })
 
   it('links an existing guardian found by phone typed in Persian digits', async () => {

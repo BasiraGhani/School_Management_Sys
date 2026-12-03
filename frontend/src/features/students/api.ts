@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { classesKeys } from '@/features/classes/api'
+import { MAX_PAGE_SIZE, allPages } from '@/lib/api/allPages'
 import { api, getBlob } from '@/lib/api/client'
 import type { components, paths } from '@/types/api'
 
@@ -134,4 +135,218 @@ export function useChangeStatus() {
 
 export function useEnroll() {
   return useStudentsMutation((body: EnrollmentCreate) => api.post('/api/v1/enrollments', { body }))
+}
+
+// --- profile: guardians, siblings, enrollments, documents, photo, roster -----------------------
+
+export type StudentGuardian = components['schemas']['StudentGuardianRead']
+export type GuardianLinkUpdate = components['schemas']['GuardianLinkUpdate']
+export type Sibling = components['schemas']['StudentBrief']
+export type Enrollment = components['schemas']['EnrollmentRead']
+export type StudentDocument = components['schemas']['DocumentRead']
+export type DocumentKind = components['schemas']['DocumentKind']
+export type RosterEntry = components['schemas']['RosterEntry']
+export type RenumberOrder = components['schemas']['RenumberOrder']
+
+export const DOCUMENT_KINDS: readonly DocumentKind[] = [
+  'tazkira',
+  'birth_certificate',
+  'previous_results',
+  'transfer_letter',
+  'photo',
+  'other',
+]
+
+export const profileKeys = {
+  siblings: (id: number) => [...studentsKeys.one(id), 'siblings'] as const,
+  enrollments: (id: number) => [...studentsKeys.one(id), 'enrollments'] as const,
+  documents: (id: number) => [...studentsKeys.one(id), 'documents'] as const,
+  roster: (sectionId: number) => ['roster', sectionId] as const,
+}
+
+/** Everything about students (profiles, lists, rosters, section counts) after a change. */
+function useProfileMutation<TVariables, TResult>(
+  mutationFn: (variables: TVariables) => Promise<TResult>,
+) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn,
+    onSuccess: () =>
+      Promise.all(
+        [studentsKeys.all, ['roster'], classesKeys.sections].map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      ),
+    meta: { silentErrors: true }, // callers show errors next to the action
+  })
+}
+
+export function useSiblings(id: number) {
+  return useQuery({
+    queryKey: profileKeys.siblings(id),
+    queryFn: ({ signal }) =>
+      allPages((page) =>
+        api.get('/api/v1/students/{student_id}/siblings', {
+          path: { student_id: id },
+          query: { page, page_size: MAX_PAGE_SIZE },
+          signal,
+        }),
+      ),
+    meta: { silentErrors: true },
+  })
+}
+
+export function useStudentEnrollments(id: number) {
+  return useQuery({
+    queryKey: profileKeys.enrollments(id),
+    queryFn: ({ signal }) =>
+      allPages((page) =>
+        api.get('/api/v1/students/{student_id}/enrollments', {
+          path: { student_id: id },
+          query: { page, page_size: MAX_PAGE_SIZE },
+          signal,
+        }),
+      ),
+    meta: { silentErrors: true },
+  })
+}
+
+export function useDocuments(id: number) {
+  return useQuery({
+    queryKey: profileKeys.documents(id),
+    queryFn: ({ signal }) =>
+      allPages((page) =>
+        api.get('/api/v1/students/{student_id}/documents', {
+          path: { student_id: id },
+          query: { page, page_size: MAX_PAGE_SIZE },
+          signal,
+        }),
+      ),
+    meta: { silentErrors: true },
+  })
+}
+
+/** A class roster, whole, by roll number. */
+export function useRoster(sectionId: number) {
+  return useQuery({
+    queryKey: profileKeys.roster(sectionId),
+    queryFn: ({ signal }) =>
+      allPages((page) =>
+        api.get('/api/v1/sections/{section_id}/roster', {
+          path: { section_id: sectionId },
+          query: { page, page_size: MAX_PAGE_SIZE },
+          signal,
+        }),
+      ),
+    meta: { silentErrors: true },
+  })
+}
+
+export function useAddGuardian() {
+  return useProfileMutation(({ id, body }: { id: number; body: GuardianLinkCreate }) =>
+    api.post('/api/v1/students/{student_id}/guardians', { path: { student_id: id }, body }),
+  )
+}
+
+export function useUpdateGuardian() {
+  return useProfileMutation(
+    ({ id, guardianId, body }: { id: number; guardianId: number; body: GuardianLinkUpdate }) =>
+      api.patch('/api/v1/students/{student_id}/guardians/{guardian_id}', {
+        path: { student_id: id, guardian_id: guardianId },
+        body,
+      }),
+  )
+}
+
+export function useRemoveGuardian() {
+  return useProfileMutation(({ id, guardianId }: { id: number; guardianId: number }) =>
+    api.delete('/api/v1/students/{student_id}/guardians/{guardian_id}', {
+      path: { student_id: id, guardian_id: guardianId },
+    }),
+  )
+}
+
+export function useTransfer() {
+  return useProfileMutation(
+    ({
+      enrollmentId,
+      sectionId,
+      force,
+    }: {
+      enrollmentId: number
+      sectionId: number
+      force: boolean
+    }) =>
+      api.post('/api/v1/enrollments/{enrollment_id}/transfer', {
+        path: { enrollment_id: enrollmentId },
+        body: { section_id: sectionId, force },
+      }),
+  )
+}
+
+export function useWithdraw() {
+  return useProfileMutation(
+    ({ enrollmentId, date, reason }: { enrollmentId: number; date: string; reason: string }) =>
+      api.post('/api/v1/enrollments/{enrollment_id}/withdraw', {
+        path: { enrollment_id: enrollmentId },
+        body: { date, reason },
+      }),
+  )
+}
+
+export function useRenumber() {
+  return useProfileMutation(
+    ({ sectionId, orderBy }: { sectionId: number; orderBy: RenumberOrder }) =>
+      api.post('/api/v1/sections/{section_id}/renumber', {
+        path: { section_id: sectionId },
+        body: { order_by: orderBy },
+      }),
+  )
+}
+
+export function useUploadPhoto() {
+  return useProfileMutation(({ id, file }: { id: number; file: File }) => {
+    const body = new FormData()
+    body.append('file', file)
+    return api.post('/api/v1/students/{student_id}/photo', { path: { student_id: id }, body })
+  })
+}
+
+export function useDeletePhoto() {
+  return useProfileMutation((id: number) =>
+    api.delete('/api/v1/students/{student_id}/photo', { path: { student_id: id } }),
+  )
+}
+
+export function useUploadDocument() {
+  return useProfileMutation(
+    ({ id, kind, file }: { id: number; kind: DocumentKind; file: File }) => {
+      const body = new FormData()
+      body.append('kind', kind)
+      body.append('file', file)
+      return api.post('/api/v1/students/{student_id}/documents', { path: { student_id: id }, body })
+    },
+  )
+}
+
+export function useDeleteDocument() {
+  return useProfileMutation(({ id, documentId }: { id: number; documentId: number }) =>
+    api.delete('/api/v1/students/{student_id}/documents/{document_id}', {
+      path: { student_id: id, document_id: documentId },
+    }),
+  )
+}
+
+/** Save a document through the browser: fetched with the user's token, then downloaded. */
+export async function downloadDocument(document: StudentDocument): Promise<void> {
+  const blob = await getBlob(document.download_url)
+  const url = URL.createObjectURL(blob)
+  const link = window.document.createElement('a')
+  link.href = url
+  link.download = document.original_name
+  window.document.body.append(link)
+  link.click()
+  link.remove()
+  // Give the browser a moment to start the download before the URL goes away.
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

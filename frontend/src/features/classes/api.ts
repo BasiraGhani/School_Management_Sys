@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { MAX_PAGE_SIZE, allPages } from '@/lib/api/allPages'
 import { api } from '@/lib/api/client'
 import type { components, paths } from '@/types/api'
 
@@ -17,28 +18,11 @@ type SectionQuery = NonNullable<paths['/api/v1/sections']['get']['parameters']['
 
 export const GENDERS: readonly SectionGender[] = ['boys', 'girls', 'mixed']
 
-/** The largest page the API serves; grades, shifts and a year's sections fit in a few. */
-const PAGE_SIZE = 100
-
 export const classesKeys = {
   grades: ['grade-levels'] as const,
   shifts: ['shifts'] as const,
   sections: ['sections'] as const,
   sectionsOfYear: (query: SectionQuery) => ['sections', 'list', query] as const,
-}
-
-/** Every row of a paginated list, page by page. */
-async function allPages<T>(
-  fetchPage: (page: number) => Promise<{ items: T[]; total: number }>,
-): Promise<{ items: T[]; total: number }> {
-  const items: T[] = []
-  for (let page = 1; ; page += 1) {
-    const result = await fetchPage(page)
-    items.push(...result.items)
-    if (result.items.length === 0 || items.length >= result.total) {
-      return { items, total: result.total }
-    }
-  }
 }
 
 /** All grade levels, in level order. */
@@ -47,7 +31,7 @@ export function useGrades() {
     queryKey: classesKeys.grades,
     queryFn: ({ signal }) =>
       allPages((page) =>
-        api.get('/api/v1/grade-levels', { query: { page, page_size: PAGE_SIZE }, signal }),
+        api.get('/api/v1/grade-levels', { query: { page, page_size: MAX_PAGE_SIZE }, signal }),
       ),
     meta: { silentErrors: true }, // screens show their own error state
   })
@@ -59,7 +43,7 @@ export function useShifts() {
     queryKey: classesKeys.shifts,
     queryFn: ({ signal }) =>
       allPages((page) =>
-        api.get('/api/v1/shifts', { query: { page, page_size: PAGE_SIZE }, signal }),
+        api.get('/api/v1/shifts', { query: { page, page_size: MAX_PAGE_SIZE }, signal }),
       ),
     meta: { silentErrors: true },
   })
@@ -75,7 +59,7 @@ export function useSections(
     queryFn: ({ signal }) =>
       allPages((page) =>
         api.get('/api/v1/sections', {
-          query: { ...query, page, page_size: PAGE_SIZE },
+          query: { ...query, page, page_size: MAX_PAGE_SIZE },
           signal,
         }),
       ),
@@ -138,6 +122,16 @@ export function useUpdateSection() {
   return useClassesMutation(({ id, body }: { id: number; body: SectionUpdate }) =>
     api.patch('/api/v1/sections/{section_id}', { path: { section_id: id }, body }),
   )
+}
+
+/** GET /sections/{id}: one section with its year, grade and shift names. */
+export function useSection(id: number) {
+  return useQuery({
+    queryKey: [...classesKeys.sections, 'one', id] as const,
+    queryFn: ({ signal }) =>
+      api.get('/api/v1/sections/{section_id}', { path: { section_id: id }, signal }),
+    meta: { silentErrors: true },
+  })
 }
 
 export function useDeleteSection() {
