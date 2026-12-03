@@ -1,0 +1,32 @@
+{
+  "app": {
+    "title": "مدیریت مکتب"
+  },
+  "nav": {
+    "main": "مینوی اصلی",
+    "dashboard": "داشبورد"
+  },
+  "shell": {
+    "openNavigation": "باز کردن مینو",
+    "closeNavigation": "بستن مینو",
+    "collapseSidebar": "جمع کردن نوار کناری",
+    "expandSidebar": "باز کردن نوار کناری"
+  },
+  "language": {
+    "label": "زبان"
+  },
+  "notFound": {
+    "title": "صفحه پیدا نشد",
+    "body": "صفحه‌ای که دنبال آن هستید وجود ندارد یا جابه‌جا شده است.",
+    "back": "بازگشت به داشبورد"
+  },
+  "dateField": {
+    "day": "روز",
+    "month": "ماه",
+    "year": "سال",
+    "invalid": "این تاریخ وجود ندارد."
+  },
+  "numberInput": {
+    "invalid": "یک عدد کامل وارد کنید."
+  }
+}

@@ -13,7 +13,7 @@ function renderAt(path: string) {
 }
 
 function sidebar() {
-  return screen.getByRole('navigation', { name: 'Main' }).closest('aside') as HTMLElement
+  return screen.getByRole('navigation', { name: 'Main menu' }).closest('aside') as HTMLElement
 }
 
 describe('AppShell', () => {
@@ -23,7 +23,7 @@ describe('AppShell', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument()
     expect(screen.getByRole('banner')).toBeInTheDocument()
     expect(screen.getByRole('main')).toBeInTheDocument()
-    const nav = screen.getByRole('navigation', { name: 'Main' })
+    const nav = screen.getByRole('navigation', { name: 'Main menu' })
     expect(within(nav).getByRole('link', { name: 'Dashboard' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -34,7 +34,7 @@ describe('AppShell', () => {
     const { router, user } = renderAt('/no/such/page')
 
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
-    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Main menu' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('link', { name: 'Back to dashboard' }))
 
@@ -64,7 +64,7 @@ describe('AppShell', () => {
 
   it('opens the sidebar as an overlay on small screens and closes it with Escape', async () => {
     const { user } = renderAt('/')
-    const open = screen.getByRole('button', { name: 'Open navigation' })
+    const open = screen.getByRole('button', { name: 'Open menu' })
 
     expect(open).toHaveAttribute('aria-expanded', 'false')
     expect(sidebar()).toHaveAttribute('data-mobile-open', 'false')
@@ -80,30 +80,18 @@ describe('AppShell', () => {
 
   it('closes the overlay from the backdrop, the close button and a navigation link', async () => {
     const { user } = renderAt('/')
-    const open = screen.getByRole('button', { name: 'Open navigation' })
+    const open = screen.getByRole('button', { name: 'Open menu' })
 
     await user.click(open)
     await user.click(screen.getByTestId('sidebar-backdrop'))
     expect(sidebar()).toHaveAttribute('data-mobile-open', 'false')
 
     await user.click(open)
-    await user.click(screen.getByRole('button', { name: 'Close navigation' }))
+    await user.click(screen.getByRole('button', { name: 'Close menu' }))
     expect(sidebar()).toHaveAttribute('data-mobile-open', 'false')
 
     await user.click(open)
     await user.click(screen.getByRole('link', { name: 'Dashboard' }))
     expect(sidebar()).toHaveAttribute('data-mobile-open', 'false')
-  })
-
-  it('uses only logical (direction-neutral) spacing and position classes', () => {
-    renderAt('/')
-
-    const physical = /(^|\s|:)(-?m[lr]-|p[lr]-|-?left-|-?right-|text-left\b|text-right\b)/
-    const offenders = Array.from(document.body.querySelectorAll('[class]'))
-      .filter((el) => !el.closest('[data-slot]')) // shadcn primitives are checked in P0-05
-      .map((el) => el.getAttribute('class') ?? '')
-      .filter((cls) => physical.test(cls))
-
-    expect(offenders).toEqual([])
   })
 })

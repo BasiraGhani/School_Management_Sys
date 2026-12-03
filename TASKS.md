@@ -17,7 +17,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 
 | Phase | Done / Total |
 |---|---|
-| 0 Foundation | 4 / 7 |
+| 0 Foundation | 5 / 7 |
 | 1 Authentication and users | 0 / 7 |
 | 2 School setup | 0 / 6 |
 | 3 Students | 0 / 6 |
@@ -99,7 +99,7 @@ Update the count for your phase when you tick a task.
   - The built `dist/` contains no reference to an external host (a test or script greps for `http://` and `https://` in built HTML and CSS).
 
 ### P0-05 · Internationalisation, RTL and calendar utilities · L
-- [ ] Not started
+- [x] Done 2026-12-03
 - **Depends on:** P0-04
 - **Refs:** FR-I18N-1…5; ARCH §6, §7
 - **Scope**

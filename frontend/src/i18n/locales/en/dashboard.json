@@ -1,0 +1,10 @@
+{
+  "title": "Dashboard",
+  "today": "Today is {{date}}",
+  "cards": {
+    "students": "Students",
+    "attendance": "Attendance",
+    "fees": "Fees",
+    "comingLater": "Coming in a later phase"
+  }
+}

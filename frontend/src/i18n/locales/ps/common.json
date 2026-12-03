@@ -1,0 +1,32 @@
+{
+  "app": {
+    "title": "د ښوونځي مدیریت"
+  },
+  "nav": {
+    "main": "اصلي مینو",
+    "dashboard": "ډشبورډ"
+  },
+  "shell": {
+    "openNavigation": "مینو پرانیستل",
+    "closeNavigation": "مینو بندول",
+    "collapseSidebar": "د څنګ پټه راټولول",
+    "expandSidebar": "د څنګ پټه پراخول"
+  },
+  "language": {
+    "label": "ژبه"
+  },
+  "notFound": {
+    "title": "پاڼه ونه موندل شوه",
+    "body": "هغه پاڼه چې تاسو یې لټوئ شتون نه لري یا بل ځای ته وړل شوې ده.",
+    "back": "ډشبورډ ته ستنېدل"
+  },
+  "dateField": {
+    "day": "ورځ",
+    "month": "میاشت",
+    "year": "کال",
+    "invalid": "دا نېټه شتون نه لري."
+  },
+  "numberInput": {
+    "invalid": "یو بشپړ عدد ولیکئ."
+  }
+}

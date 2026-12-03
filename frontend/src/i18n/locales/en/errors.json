@@ -1,0 +1,8 @@
+{
+  "unknown": "Something went wrong. Please try again.",
+  "internal_error": "An unexpected error occurred.",
+  "not_found": "The requested item was not found.",
+  "forbidden": "You do not have permission to do this.",
+  "not_authenticated": "Please sign in.",
+  "validation_error": "Please check the highlighted fields."
+}

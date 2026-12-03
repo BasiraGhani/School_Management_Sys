@@ -97,3 +97,13 @@ Revisit when: A dark theme is added (restore a theme source for `Toaster`), or t
 Decision: The woff2 files are committed in `frontend/src/assets/fonts/` with the SIL OFL licence (Noto Sans Arabic, Arabic subset; Noto Sans, Latin subset; both variable weight 100–900, from Fontsource 5.3.0) and joined into one family by `unicode-range`.
 Why: `ARCHITECTURE.md` §7 requires fonts in the repository covering Dari and Pashto. Coverage was checked with fontTools: every Pashto letter listed in §7 plus ځ څ, Dari letters, Persian and Arabic digits, ؋ and ZWNJ are in the Arabic file; Latin is in the Noto Sans file. Neither file alone covers both scripts.
 Revisit when: Printouts need a bold/italic cut that the variable font renders poorly, or more Latin (latin-ext) characters are needed.
+
+## D-018 · i18n wiring: bundled resources, typed keys, language on <html> · 2026-12-03 · P0-05
+Decision: Translations are imported statically into the bundle (no HTTP backend, no language-detector package). The chosen language is stored in browser storage (`sayeq.language`, wrapped in try/catch) and, on every change, written to `<html lang dir>`; Radix gets the direction through shadcn's `DirectionProvider` and Sonner through its `dir` prop. Keys are type-checked against the English files. Until P2-05 reads the school's default language from settings, a first visit starts in Dari (`fa`), matching the settings default planned in P2-01. Dari and Pashto format with the `fa-AF` and `ps-AF` locales (Persian digits, Afghan Gregorian month names).
+Why: Works offline (NFR-OFF-1), adds no dependency beyond i18next/react-i18next, and putting `dir` on `<html>` makes portals (menus, dialogs, toasts) mirror too.
+Revisit when: Translation files become large enough to want lazy loading per namespace.
+
+## D-019 · DateField as three selects; NumberInput for whole numbers only · 2026-12-03 · P0-05
+Decision: `<DateField>` uses native day / month / year selects (not a calendar popup). Day options follow the chosen year and month, so an impossible date such as Jalali 1404-12-30 cannot be picked; if it arises because the day was chosen first, the field shows an error and reports `null`. `<NumberInput>` accepts whole numbers only (money and marks are integers, D-003), with Latin, Persian or Arabic digits and common grouping separators; text that is not a whole number stays visible, is marked `aria-invalid`, and reports `null`. Money is displayed with the symbol after the amount, separated by a no-break space.
+Why: Native selects work well on phones (NFR-UX-1), need no picker library, and read correctly in RTL. Integers only matches every numeric field in the data model.
+Revisit when: A field needs decimals (half marks, D-003), or users ask for a calendar popup.

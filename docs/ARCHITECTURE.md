@@ -215,7 +215,8 @@ A test walks `app.routes` and fails if any route outside an explicit allowlist (
 - Reference conversions for tests: 1405-01-01 = 2026-03-21; 1403-12-30 = 2025-03-20 (1403 is a leap year).
 - Week starts on Saturday. `day_of_week`: 0 = Saturday … 6 = Friday.
 - Languages: `en`, `fa` (Dari, shown as "دری"), `ps` (Pashto, "پښتو"). `fa` and `ps` are RTL.
-- Translation files: `src/i18n/locales/<lang>/<namespace>.json`, one namespace per feature plus `common` and `errors`. A test fails if any key exists in one language and not the others.
+- Translation files: `src/i18n/locales/<lang>/<namespace>.json`, one namespace per feature plus `common` and `errors`. A test fails if any key exists in one language and not the others (`npm run check:i18n`, which also rejects empty values). A new namespace is registered in `src/i18n/index.ts`; keys are type-checked against the English files (`src/i18n/i18next.d.ts`).
+- Language state: `src/i18n/languages.ts` lists the languages with their direction and Intl locale (`en`, `fa-AF`, `ps-AF`). The choice is stored under `sayeq.language` and mirrored onto `<html lang dir>`; components read it with `useLanguage()`. Until settings exist (P2-05) the default is `fa`.
 - Text normalisation, same rules in backend `core/text.py` and frontend `src/lib/text.ts`: Persian digits ۰–۹ and Arabic digits ٠–٩ become 0–9; `ي` → `ی`; `ك` → `ک`; zero-width non-joiner removed for search; whitespace collapsed.
 - User-entered data (names, addresses, subject names) is stored as typed, in one language. Only UI labels are translated.
 
@@ -227,7 +228,7 @@ frontend/src/
   assets/fonts/   bundled woff2 fonts + OFL licence
   styles/         fonts.css (@font-face for "Sayeq Sans")
   components/ui/  shadcn/ui primitives (style radix-nova, rtl: true in components.json)
-  components/     shared: DataTable, FormField, DateField, ConfirmDialog, PageHeader, PrintLayout
+  components/     shared: DataTable, FormField, DateField, NumberInput, LanguageSwitcher, ConfirmDialog, PageHeader, PrintLayout
   features/<feature>/
     api.ts        query and mutation hooks
     schemas.ts    zod form schemas
@@ -242,8 +243,9 @@ frontend/src/
 - Server state lives in TanStack Query. Components never call `fetch`. Query keys are arrays starting with the feature name; mutations invalidate the affected keys.
 - API types come from `npm run gen:api` (openapi-typescript against the backend's exported schema). When a backend task changes the API, regenerate in the same pull request.
 - Forms use React Hook Form with Zod. Server field errors from the 422 envelope are mapped back onto fields.
-- Styling is Tailwind with shadcn/ui. Only logical utilities are allowed (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`). `npm run check:rtl` fails on physical ones (`ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`, `text-left`, `text-right`).
-- Direction-implying icons (chevrons, arrows) flip under RTL.
+- Styling is Tailwind with shadcn/ui. Only logical utilities are allowed (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`). `npm run check:rtl` fails on physical ones (`ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`, `text-left`, `text-right`, and also `border-l/r`, `rounded-l/r`, `float-`, `scroll-m/p l/r`, plus `margin-left`-style properties in `.css`). A line may opt out with a comment containing `rtl-ignore` and the reason.
+- Direction-implying icons (chevrons, arrows) flip under RTL (`rtl:-scale-x-100`).
+- Dates: `<DateField>` (day / month / year selects in the configured calendar, value an ISO Gregorian string or `null` while incomplete or impossible) and `formatDate(iso, { calendar, lang })` from `src/lib/calendar`. Numbers: `<NumberInput>` (whole numbers, Latin/Persian/Arabic digits, parser in `src/lib/number.ts`), `formatNumber` and `formatMoney` from `src/lib/format.ts`. Both inputs are controlled (`value`, `onChange`) and plug into React Hook Form through `<Controller>`.
 - UI permission checks use `useCan("perm")`, fed from `/auth/me`.
 - Fonts are bundled in the repository. The font must cover Dari and Pashto, including ټ ډ ړ ږ ښ ڼ ګ ې ۍ (for example Noto Sans Arabic). The family "Sayeq Sans" (`src/styles/fonts.css`) combines Noto Sans Arabic (Arabic script, Persian/Arabic digits, ؋, ZWNJ) and Noto Sans (Latin) by `unicode-range`. `npm run build` fails if built HTML or CSS references an external host.
 - Browser storage is used only for language choice and UI preferences, wrapped in try/catch. Tokens are never stored there.
