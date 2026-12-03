@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.core.config import Settings
-from app.core.db import create_db_engine, get_db
+from app.core.db import create_db_engine, get_db, unit_of_work
 from app.main import create_app
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -91,13 +91,9 @@ def app(settings: Settings, db_session: Session) -> FastAPI:
     app = create_app(settings)
 
     def override_get_db() -> Iterator[Session]:
-        # Same commit/rollback contract as get_db, on the test's rolled-back session.
-        try:
+        # The same unit of work as get_db, on the test's session (commits become savepoints).
+        with unit_of_work(db_session):
             yield db_session
-            db_session.commit()
-        except BaseException:
-            db_session.rollback()
-            raise
 
     app.dependency_overrides[get_db] = override_get_db
     return app

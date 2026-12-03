@@ -6,6 +6,7 @@ Routers take a session through `DbSession`; services never commit.
 """
 
 from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime
 from typing import Annotated, Any
 
@@ -16,6 +17,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sess
 from sqlalchemy.pool import ConnectionPoolEntry
 
 from app.core import clock
+from app.core.errors import AppError
 from app.core.types import UTCDateTime
 
 NAMING_CONVENTION = {
@@ -76,16 +78,35 @@ def create_session_factory(engine: Engine) -> sessionmaker[Session]:
     return sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
-def get_db(request: Request) -> Iterator[Session]:
-    """One session per request: commit when the handler succeeds, roll back on any error."""
-    factory: sessionmaker[Session] = request.app.state.session_factory
-    session = factory()
+@contextmanager
+def unit_of_work(session: Session) -> Iterator[Session]:
+    """Commit when the block succeeds, roll back on any error.
+
+    An AppError raised with `keep_changes=True` commits before it propagates, so work that
+    must survive the error (a failed sign-in counter, revoked sessions) is saved while the
+    client still gets the error response.
+    """
     try:
         yield session
         session.commit()
+    except AppError as exc:
+        if exc.keep_changes:
+            session.commit()
+        else:
+            session.rollback()
+        raise
     except BaseException:
         session.rollback()
         raise
+
+
+def get_db(request: Request) -> Iterator[Session]:
+    """One session per request, wrapped in `unit_of_work`."""
+    factory: sessionmaker[Session] = request.app.state.session_factory
+    session = factory()
+    try:
+        with unit_of_work(session):
+            yield session
     finally:
         session.close()
 

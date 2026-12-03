@@ -133,3 +133,13 @@ Decision: Usernames are trimmed and lower-cased by the model (`@validates`) and 
 Why: Case-insensitive uniqueness without database-specific collations; policy codes keep messages translatable and keep the plaintext out of errors and logs.
 Revisit when: The password policy grows (breached-password list, maximum length), or usernames need a character whitelist (P1-04 schemas).
 
+## D-025 · Errors that keep their changes · 2026-12-03 · P1-02
+Decision: `AppError(keep_changes=True)` makes the unit of work commit before the error response is sent. `core.db.unit_of_work` implements this once and is used by `get_db` and by the test fixture.
+Why: Some failures must be recorded: the failed sign-in counter and lockout, and revoking every session when a rotated refresh token is replayed. Rolling those back would let an attacker retry forever. Returning error responses without raising would break CLAUDE.md rule 13.
+Revisit when: Audit records for failed sign-ins arrive (P1-05); they should use the same mechanism.
+
+## D-026 · Refresh-token revocation reasons · 2026-12-03 · P1-02
+Decision: `refresh_tokens.revoked_reason` (rotated, logout, password_change, reuse_detected, user_inactive) was added to the data model. Only a token revoked as `rotated` triggers revoke-all when presented again. Changing the password revokes every session and then issues a fresh one to the current browser, satisfying both "revokes all refresh tokens" (ARCHITECTURE.md §4.1) and "revokes other sessions" (P1-02). Logout requires an access token (it is not on the public allowlist) and only revokes a refresh token that belongs to the caller. A failed refresh does not clear the cookie; the cookie is simply useless.
+Why: Without the reason, an old device presenting a token revoked by a password change looked like theft and signed the user out of the new session too (found by test).
+Revisit when: P1-04 adds admin reset and deactivation: use reasons `password_reset` / `user_inactive`.
+

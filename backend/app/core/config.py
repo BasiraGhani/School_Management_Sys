@@ -10,6 +10,9 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 Environment = Literal["development", "test", "production"]
 
+# Base path of the JSON API (ARCHITECTURE.md §3).
+API_PREFIX = "/api/v1"
+
 DEFAULT_SECRET_KEY = "dev-insecure-secret-key-change-me"
 
 # Values that must never be used as the signing key in production.

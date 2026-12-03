@@ -48,8 +48,10 @@ user_id      → users (CASCADE)   IX
 token_hash   str(64)   UQ
 expires_at   datetime
 revoked_at   datetime?
+revoked_reason enum(rotated, logout, password_change, reuse_detected, user_inactive)?   (P1-02)
 user_agent   str(255)?
 ```
+Only a token revoked as `rotated` counts as replay when presented again (ARCHITECTURE.md §4.1).
 
 ### audit_logs (P1-05) — `created_at` only
 ```
