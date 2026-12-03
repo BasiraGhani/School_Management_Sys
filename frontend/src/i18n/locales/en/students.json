@@ -89,7 +89,8 @@
     "pickGuardian": "Choose one of the guardians found.",
     "pickSection": "Choose a section, or untick \"Enroll now\".",
     "enrollDateOutside": "The admission date is outside the academic year; today is used only inside it. Enroll from the year's dates.",
-    "statusUnchanged": "The student already has this status."
+    "statusUnchanged": "The student already has this status.",
+    "beforeEnrolled": "The date is before the student was enrolled."
   },
   "admission": {
     "title": "Admit a student",
@@ -168,5 +169,124 @@
     "admissionNoHint": "Must not be used by another student.",
     "saved": "{{name}} saved.",
     "save": "Save"
+  },
+  "profile": {
+    "tabs": {
+      "details": "Details",
+      "guardians": "Guardians and siblings",
+      "enrollments": "Enrollment history",
+      "documents": "Documents"
+    },
+    "sonOf": "Son of {{father}}",
+    "daughterOf": "Daughter of {{father}}",
+    "noClass": "No class this year",
+    "loadError": "This could not be loaded.",
+    "editDetails": "Edit details",
+    "statusSince": "Status",
+    "statusLine": "{{status}} since {{date}}: {{reason}}",
+    "guardians": {
+      "title": "Guardians",
+      "add": "Add guardian",
+      "none": "No guardian yet.",
+      "primary": "Primary",
+      "makePrimary": "Make primary",
+      "remove": "Remove",
+      "madePrimary": "{{name}} is now the primary guardian.",
+      "removeTitle": "Remove {{name}} as guardian?",
+      "removeBody": "The guardian stays linked to any other students.",
+      "removePrimaryBody": "This is the primary guardian; the next guardian becomes primary. The guardian stays linked to any other students.",
+      "removed": "{{name}} removed as guardian.",
+      "addTitle": "Add a guardian for {{name}}",
+      "added": "Guardian added.",
+      "alreadyLinked": "This guardian is already linked to the student.",
+      "makePrimaryOnAdd": "Make this the primary guardian"
+    },
+    "siblings": {
+      "title": "Siblings",
+      "none": "No other student shares a guardian with this one."
+    },
+    "enrollments": {
+      "none": "Not enrolled in any year yet.",
+      "year": "Year",
+      "class": "Class",
+      "roll": "Roll",
+      "enrolledOn": "Enrolled",
+      "status": "Status",
+      "actions": "Actions",
+      "left": "left {{date}}: {{reason}}",
+      "transfer": "Transfer",
+      "withdraw": "Withdraw",
+      "transferred": "{{name}} moved to the new section.",
+      "transferTitle": "Move {{name}} to another section",
+      "transferFrom": "Now in {{from}}, {{year}}. Attendance, marks and fees stay with the student.",
+      "fullBody": "This section is full. Move the student anyway?",
+      "withdrawn": "{{name}} withdrawn.",
+      "withdrawTitle": "Withdraw {{name}}",
+      "withdrawBody": "The enrollment ends, and the student's status becomes Withdrawn with the same date and reason."
+    },
+    "documents": {
+      "mb": "{{size}} MB",
+      "kb": "{{size}} KB",
+      "wrongType": "Choose a PDF, JPEG or PNG file.",
+      "tooLarge": "The file is larger than 5 MB.",
+      "uploaded": "{{name}} uploaded.",
+      "kind": "Kind of document",
+      "uploading": "Uploading…",
+      "upload": "Upload document",
+      "hint": "PDF, JPEG or PNG, at most 5 MB.",
+      "none": "No documents yet.",
+      "by": "added by {{name}}, {{date}}",
+      "download": "Download {{name}}",
+      "delete": "Delete {{name}}",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteBody": "The file is removed for good.",
+      "deleteConfirm": "Delete",
+      "deleted": "{{name}} deleted."
+    },
+    "photo": {
+      "title": "Photo of {{name}}",
+      "hint": "JPEG, PNG or WebP, at most 2 MB. It is resized to 600 pixels.",
+      "preview": "Chosen photo",
+      "choose": "Choose a photo",
+      "remove": "Remove photo",
+      "removed": "Photo removed.",
+      "saved": "Photo saved.",
+      "wrongType": "Choose a JPEG, PNG or WebP image.",
+      "tooLarge": "The file is larger than 2 MB.",
+      "saving": "Saving…",
+      "save": "Save photo",
+      "change": "Change photo"
+    }
+  },
+  "enrollmentStatus": {
+    "active": "Active",
+    "withdrawn": "Withdrawn",
+    "completed": "Completed"
+  },
+  "documentKind": {
+    "tazkira": "Tazkira",
+    "birth_certificate": "Birth certificate",
+    "previous_results": "Previous results",
+    "transfer_letter": "Transfer letter",
+    "photo": "Photo",
+    "other": "Other"
+  },
+  "roster": {
+    "title": "Class {{grade}} {{section}}",
+    "description": "{{year}} · {{count}} students · capacity {{capacity}}",
+    "print": "Print class list",
+    "renumberByName": "Renumber by name",
+    "renumberByNumber": "Renumber by admission number",
+    "empty": "No students in this section.",
+    "roll": "Roll",
+    "renumberTitle": "Renumber the roll?",
+    "renumberByNameBody": "Roll numbers 1, 2, 3… are given again in alphabetical order of first names.",
+    "renumberByNumberBody": "Roll numbers 1, 2, 3… are given again in order of admission number.",
+    "renumber": "Renumber",
+    "renumbered": "Roll numbers renumbered.",
+    "loading": "Loading…",
+    "printTitle": "Class list: {{grade}} {{section}}",
+    "printSubtitle": "Academic year {{year}} · {{count}} students · shift: {{shift}} · room: {{room}}",
+    "notes": "Notes"
   }
 }

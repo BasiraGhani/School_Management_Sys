@@ -43,7 +43,7 @@ describe('edit student', () => {
 
     expect(await screen.findByText('Ahmad Karimi saved.')).toBeInTheDocument()
     expect(patches).toEqual([{ phone: '۰۷۰۰ ۱۲۳ ۴۵۶' }])
-    await waitFor(() => expect(router.state.location.pathname).toBe('/students'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/students/1'))
   })
 
   it('puts a server field error on its field', async () => {

@@ -22,6 +22,10 @@ export interface SchoolSettingsView {
   currencySymbol: string
   /** 0 = Saturday … 6 = Friday. */
   weekDaysOff: number[]
+  /** For printed headers; empty until the full settings are loaded. */
+  address: string
+  phone: string
+  documentHeader: string
 }
 
 export const FALLBACK_SETTINGS: SchoolSettingsView = {
@@ -33,6 +37,9 @@ export const FALLBACK_SETTINGS: SchoolSettingsView = {
   currencyCode: '',
   currencySymbol: '',
   weekDaysOff: [],
+  address: '',
+  phone: '',
+  documentHeader: '',
 }
 
 export const SettingsContext = createContext<SchoolSettingsView>(FALLBACK_SETTINGS)

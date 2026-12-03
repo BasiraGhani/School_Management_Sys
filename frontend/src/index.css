@@ -128,3 +128,18 @@
     @apply font-sans;
   }
 }
+
+/* Printouts (ARCHITECTURE.md §8): A4 portrait; colours as on screen (table borders, badges). */
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body {
+    background: white;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

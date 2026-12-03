@@ -86,7 +86,7 @@ export function AdmissionPage() {
 
   const [step, setStep] = useState<Step>('details')
   const [created, setCreated] = useState<Student | null>(null)
-  const [finished, setFinished] = useState(false)
+  const [finished, setFinished] = useState<Student | null>(null)
   const [enrollFailure, setEnrollFailure] = useState<string | null>(null)
   const [failure, setFailure] = useState<string | null>(null)
   const [full, setFull] = useState<{ capacity: number; enrolled: number } | null>(null)
@@ -195,11 +195,11 @@ export function AdmissionPage() {
   }
 
   const finish = (student: Student) => {
-    setFinished(true) // the effect below leaves once the leave guard has let go
+    setFinished(student) // the effect below leaves once the leave guard has let go
     notifySuccess(t('admission.done', { name: fullName(student), number: student.admission_no }))
   }
   useEffect(() => {
-    if (finished) void navigate('/students', { replace: true })
+    if (finished) void navigate(`/students/${finished.id}`, { replace: true })
   }, [finished, navigate])
 
   const enrollStudent = async (student: Student, force: boolean) => {
@@ -263,7 +263,7 @@ export function AdmissionPage() {
     <FormProvider {...form}>
       <div className="flex flex-col gap-6">
         <PageHeader title={t('admission.title')} description={t('admission.description')} />
-        <LeaveGuard when={isDirty && !finished} />
+        <LeaveGuard when={isDirty && finished === null} />
 
         <ol className="flex flex-wrap gap-2" aria-label={t('admission.steps')}>
           {STEPS.map((name, i) => (

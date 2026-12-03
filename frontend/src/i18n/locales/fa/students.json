@@ -89,7 +89,8 @@
     "pickGuardian": "یکی از سرپرستان پیدا شده را انتخاب کنید.",
     "pickSection": "یک شعبه انتخاب کنید یا «همین حالا شامل شود» را بردارید.",
     "enrollDateOutside": "تاریخ شمولیت بیرون از سال تعلیمی است. با تاریخی در داخل سال شامل کنید.",
-    "statusUnchanged": "شاگرد همین حالا همین وضعیت را دارد."
+    "statusUnchanged": "شاگرد همین حالا همین وضعیت را دارد.",
+    "beforeEnrolled": "این تاریخ پیش از شمولیت شاگرد است."
   },
   "admission": {
     "title": "شمولیت شاگرد",
@@ -168,5 +169,124 @@
     "admissionNoHint": "نباید از شاگرد دیگری باشد.",
     "saved": "{{name}} ذخیره شد.",
     "save": "ذخیره"
+  },
+  "profile": {
+    "tabs": {
+      "details": "مشخصات",
+      "guardians": "سرپرستان و خواهر و برادران",
+      "enrollments": "سابقهٔ شمولیت",
+      "documents": "اسناد"
+    },
+    "sonOf": "فرزند {{father}}",
+    "daughterOf": "دختر {{father}}",
+    "noClass": "امسال صنف ندارد",
+    "loadError": "بارگیری نشد.",
+    "editDetails": "ویرایش مشخصات",
+    "statusSince": "وضعیت",
+    "statusLine": "{{status}} از {{date}}: {{reason}}",
+    "guardians": {
+      "title": "سرپرستان",
+      "add": "اضافه کردن سرپرست",
+      "none": "هنوز سرپرستی ندارد.",
+      "primary": "اصلی",
+      "makePrimary": "اصلی ساختن",
+      "remove": "برداشتن",
+      "madePrimary": "اکنون {{name}} سرپرست اصلی است.",
+      "removeTitle": "{{name}} از سرپرستی برداشته شود؟",
+      "removeBody": "سرپرست با شاگردان دیگر خود وصل می‌ماند.",
+      "removePrimaryBody": "این سرپرست اصلی است؛ سرپرست بعدی اصلی می‌شود. سرپرست با شاگردان دیگر خود وصل می‌ماند.",
+      "removed": "{{name}} از سرپرستی برداشته شد.",
+      "addTitle": "اضافه کردن سرپرست برای {{name}}",
+      "added": "سرپرست اضافه شد.",
+      "alreadyLinked": "این سرپرست از قبل با شاگرد وصل است.",
+      "makePrimaryOnAdd": "این سرپرست اصلی باشد"
+    },
+    "siblings": {
+      "title": "خواهر و برادران",
+      "none": "هیچ شاگرد دیگری با این شاگرد سرپرست مشترک ندارد."
+    },
+    "enrollments": {
+      "none": "هنوز در هیچ سالی شامل نشده است.",
+      "year": "سال",
+      "class": "صنف",
+      "roll": "نمبر",
+      "enrolledOn": "تاریخ شمولیت",
+      "status": "وضعیت",
+      "actions": "اقدامات",
+      "left": "منفک در {{date}}: {{reason}}",
+      "transfer": "تبدیل",
+      "withdraw": "انفکاک",
+      "transferred": "{{name}} به شعبهٔ جدید تبدیل شد.",
+      "transferTitle": "تبدیل {{name}} به شعبهٔ دیگر",
+      "transferFrom": "اکنون در {{from}}، {{year}}. حاضری، نمرات و فیس‌ها با شاگرد می‌مانند.",
+      "fullBody": "این شعبه پر است. با این هم شاگرد تبدیل شود؟",
+      "withdrawn": "{{name}} منفک شد.",
+      "withdrawTitle": "انفکاک {{name}}",
+      "withdrawBody": "شمولیت پایان می‌یابد و وضعیت شاگرد با همین تاریخ و دلیل «منفک» می‌شود."
+    },
+    "documents": {
+      "mb": "{{size}} میگابایت",
+      "kb": "{{size}} کیلوبایت",
+      "wrongType": "یک فایل PDF، JPEG یا PNG انتخاب کنید.",
+      "tooLarge": "فایل از ۵ میگابایت بزرگتر است.",
+      "uploaded": "{{name}} بارگذاری شد.",
+      "kind": "نوع سند",
+      "uploading": "در حال بارگذاری…",
+      "upload": "بارگذاری سند",
+      "hint": "PDF، JPEG یا PNG، حد اکثر ۵ میگابایت.",
+      "none": "هنوز سندی وجود ندارد.",
+      "by": "اضافه‌شده توسط {{name}}، {{date}}",
+      "download": "دانلود {{name}}",
+      "delete": "حذف {{name}}",
+      "deleteTitle": "{{name}} حذف شود؟",
+      "deleteBody": "فایل برای همیشه حذف می‌شود.",
+      "deleteConfirm": "حذف",
+      "deleted": "{{name}} حذف شد."
+    },
+    "photo": {
+      "title": "عکس {{name}}",
+      "hint": "JPEG، PNG یا WebP، حد اکثر ۲ میگابایت. اندازهٔ آن به ۶۰۰ پیکسل کوچک می‌شود.",
+      "preview": "عکس انتخاب‌شده",
+      "choose": "انتخاب عکس",
+      "remove": "حذف عکس",
+      "removed": "عکس حذف شد.",
+      "saved": "عکس ذخیره شد.",
+      "wrongType": "یک تصویر JPEG، PNG یا WebP انتخاب کنید.",
+      "tooLarge": "فایل از ۲ میگابایت بزرگتر است.",
+      "saving": "در حال ذخیره…",
+      "save": "ذخیرهٔ عکس",
+      "change": "تغییر عکس"
+    }
+  },
+  "enrollmentStatus": {
+    "active": "فعال",
+    "withdrawn": "منفک",
+    "completed": "تکمیل‌شده"
+  },
+  "documentKind": {
+    "tazkira": "تذکره",
+    "birth_certificate": "سند تولد",
+    "previous_results": "نتایج قبلی",
+    "transfer_letter": "مکتوب تبدیلی",
+    "photo": "عکس",
+    "other": "دیگر"
+  },
+  "roster": {
+    "title": "صنف {{grade}} {{section}}",
+    "description": "{{year}} · {{count}} شاگرد · ظرفیت {{capacity}}",
+    "print": "چاپ فهرست صنف",
+    "renumberByName": "نمبرگذاری دوباره به ترتیب نام",
+    "renumberByNumber": "نمبرگذاری دوباره به ترتیب شمارهٔ شمولیت",
+    "empty": "در این شعبه شاگردی نیست.",
+    "roll": "نمبر",
+    "renumberTitle": "نمبرها دوباره داده شوند؟",
+    "renumberByNameBody": "نمبرهای ۱، ۲، ۳… به ترتیب الفبایی نام‌ها دوباره داده می‌شوند.",
+    "renumberByNumberBody": "نمبرهای ۱، ۲، ۳… به ترتیب شمارهٔ شمولیت دوباره داده می‌شوند.",
+    "renumber": "نمبرگذاری دوباره",
+    "renumbered": "نمبرها دوباره داده شدند.",
+    "loading": "در حال بارگیری…",
+    "printTitle": "فهرست صنف: {{grade}} {{section}}",
+    "printSubtitle": "سال تعلیمی {{year}} · {{count}} شاگرد · نوبت: {{shift}} · اتاق: {{room}}",
+    "notes": "ملاحظات"
   }
 }

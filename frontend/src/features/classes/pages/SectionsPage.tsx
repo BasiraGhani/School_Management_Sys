@@ -1,6 +1,7 @@
 import { Lock, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { PageHeader } from '@/components/PageHeader'
@@ -58,7 +59,9 @@ function groupByGrade(sections: Section[]): GradeGroup[] {
 export function SectionsPage() {
   const { t } = useTranslation('classes')
   const format = useFormat()
-  const canManage = useCurrentUser().permissions.includes('academics:manage')
+  const { permissions } = useCurrentUser()
+  const canManage = permissions.includes('academics:manage')
+  const canReadStudents = permissions.includes('students:read')
   const { year, isLoading: yearLoading } = useWorkingYear()
   const shifts = useShifts()
   const [shiftId, setShiftId] = useState('')
@@ -148,7 +151,19 @@ export function SectionsPage() {
             <TableBody>
               {group.sections.map((section) => (
                 <TableRow key={section.id}>
-                  <TableCell className="font-medium">{section.name}</TableCell>
+                  <TableCell className="font-medium">
+                    {canReadStudents ? (
+                      <Link
+                        to={`/sections/${section.id}/roster`}
+                        className="underline-offset-4 hover:underline"
+                        aria-label={t('sections.roster', { name: fullName(section) })}
+                      >
+                        {section.name}
+                      </Link>
+                    ) : (
+                      section.name
+                    )}
+                  </TableCell>
                   <TableCell>{t(`gender.${section.gender}`)}</TableCell>
                   <TableCell>{section.shift_name ?? '—'}</TableCell>
                   <TableCell>

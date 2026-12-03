@@ -89,7 +89,8 @@
     "pickGuardian": "له موندل شویو سرپرستانو یو وټاکئ.",
     "pickSection": "یوه څانګه وټاکئ یا «همدا اوس شامل شي» لرې کړئ.",
     "enrollDateOutside": "د شمولیت نېټه له تعلیمي کال بهر ده. د کال دننه نېټې سره یې شامل کړئ.",
-    "statusUnchanged": "زده کوونکی دا حالت لا له وړاندې لري."
+    "statusUnchanged": "زده کوونکی دا حالت لا له وړاندې لري.",
+    "beforeEnrolled": "دا نېټه د زده کوونکي له شمولیت مخکې ده."
   },
   "admission": {
     "title": "د زده کوونکي شمولیت",
@@ -168,5 +169,124 @@
     "admissionNoHint": "باید د بل زده کوونکي نه وي.",
     "saved": "{{name}} خوندي شو.",
     "save": "خوندي کړئ"
+  },
+  "profile": {
+    "tabs": {
+      "details": "معلومات",
+      "guardians": "سرپرستان او خویندې وروڼه",
+      "enrollments": "د شمولیت تاریخچه",
+      "documents": "اسناد"
+    },
+    "sonOf": "د {{father}} زوی",
+    "daughterOf": "د {{father}} لور",
+    "noClass": "سږ کال ټولګی نه لري",
+    "loadError": "بار نه شو.",
+    "editDetails": "معلومات سمول",
+    "statusSince": "حالت",
+    "statusLine": "{{status}} له {{date}} راهیسې: {{reason}}",
+    "guardians": {
+      "title": "سرپرستان",
+      "add": "سرپرست زیات کړئ",
+      "none": "تر اوسه سرپرست نه لري.",
+      "primary": "اصلي",
+      "makePrimary": "اصلي یې کړئ",
+      "remove": "لرې کول",
+      "madePrimary": "اوس {{name}} اصلي سرپرست دی.",
+      "removeTitle": "{{name}} له سرپرستۍ لرې شي؟",
+      "removeBody": "سرپرست له خپلو نورو زده کوونکو سره تړلی پاتې کېږي.",
+      "removePrimaryBody": "دا اصلي سرپرست دی؛ بل سرپرست به اصلي شي. سرپرست له خپلو نورو زده کوونکو سره تړلی پاتې کېږي.",
+      "removed": "{{name}} له سرپرستۍ لرې شو.",
+      "addTitle": "د {{name}} لپاره سرپرست زیات کړئ",
+      "added": "سرپرست زیات شو.",
+      "alreadyLinked": "دا سرپرست لا له وړاندې له زده کوونکي سره تړلی دی.",
+      "makePrimaryOnAdd": "دا دې اصلي سرپرست وي"
+    },
+    "siblings": {
+      "title": "خویندې او وروڼه",
+      "none": "بل هېڅ زده کوونکی له دې سره ګډ سرپرست نه لري."
+    },
+    "enrollments": {
+      "none": "تر اوسه په هېڅ کال کې نه دی شامل شوی.",
+      "year": "کال",
+      "class": "ټولګی",
+      "roll": "نمبر",
+      "enrolledOn": "د شمولیت نېټه",
+      "status": "حالت",
+      "actions": "کړنې",
+      "left": "په {{date}} منفک شو: {{reason}}",
+      "transfer": "تبدیلول",
+      "withdraw": "منفک کول",
+      "transferred": "{{name}} نوې څانګې ته ولېږدول شو.",
+      "transferTitle": "{{name}} بلې څانګې ته ولېږدوئ",
+      "transferFrom": "اوس په {{from}}، {{year}} کې. حاضري، نمرې او فیسونه له زده کوونکي سره پاتې کېږي.",
+      "fullBody": "دا څانګه ډکه ده. بیا هم زده کوونکی ولېږدول شي؟",
+      "withdrawn": "{{name}} منفک شو.",
+      "withdrawTitle": "د {{name}} انفکاک",
+      "withdrawBody": "شمولیت پای ته رسېږي او د زده کوونکي حالت د همدې نېټې او دلیل سره «منفک» کېږي."
+    },
+    "documents": {
+      "mb": "{{size}} میګابایټه",
+      "kb": "{{size}} کیلوبایټه",
+      "wrongType": "یو PDF، JPEG یا PNG فایل وټاکئ.",
+      "tooLarge": "فایل له ۵ میګابایټو لوی دی.",
+      "uploaded": "{{name}} پورته شو.",
+      "kind": "د سند ډول",
+      "uploading": "د پورته کولو په حال کې…",
+      "upload": "سند پورته کړئ",
+      "hint": "PDF، JPEG یا PNG، تر ۵ میګابایټو پورې.",
+      "none": "تر اوسه سند نشته.",
+      "by": "د {{name}} له خوا زیات شوی، {{date}}",
+      "download": "{{name}} ښکته کړئ",
+      "delete": "{{name}} ړنګ کړئ",
+      "deleteTitle": "{{name}} ړنګ شي؟",
+      "deleteBody": "فایل د تل لپاره لرې کېږي.",
+      "deleteConfirm": "ړنګول",
+      "deleted": "{{name}} ړنګ شو."
+    },
+    "photo": {
+      "title": "د {{name}} انځور",
+      "hint": "JPEG، PNG یا WebP، تر ۲ میګابایټو پورې. ۶۰۰ پیکسلو ته کوچنی کېږي.",
+      "preview": "ټاکل شوی انځور",
+      "choose": "انځور وټاکئ",
+      "remove": "انځور لرې کړئ",
+      "removed": "انځور لرې شو.",
+      "saved": "انځور خوندي شو.",
+      "wrongType": "یو JPEG، PNG یا WebP انځور وټاکئ.",
+      "tooLarge": "فایل له ۲ میګابایټو لوی دی.",
+      "saving": "د خوندي کولو په حال کې…",
+      "save": "انځور خوندي کړئ",
+      "change": "انځور بدل کړئ"
+    }
+  },
+  "enrollmentStatus": {
+    "active": "فعال",
+    "withdrawn": "منفک",
+    "completed": "بشپړ شوی"
+  },
+  "documentKind": {
+    "tazkira": "تذکره",
+    "birth_certificate": "د زیږون سند",
+    "previous_results": "پخواني نتایج",
+    "transfer_letter": "د تبدیلۍ مکتوب",
+    "photo": "انځور",
+    "other": "بل"
+  },
+  "roster": {
+    "title": "ټولګی {{grade}} {{section}}",
+    "description": "{{year}} · {{count}} زده کوونکي · ظرفیت {{capacity}}",
+    "print": "د ټولګي لړلیک چاپ کړئ",
+    "renumberByName": "د نوم له مخې بیا نمبر ورکول",
+    "renumberByNumber": "د شمولیت شمېرې له مخې بیا نمبر ورکول",
+    "empty": "په دې څانګه کې زده کوونکی نشته.",
+    "roll": "نمبر",
+    "renumberTitle": "نمبرونه بیا ورکړل شي؟",
+    "renumberByNameBody": "نمبرونه ۱، ۲، ۳… د نومونو د الفبا په ترتیب بیا ورکول کېږي.",
+    "renumberByNumberBody": "نمبرونه ۱، ۲، ۳… د شمولیت د شمېرو په ترتیب بیا ورکول کېږي.",
+    "renumber": "بیا نمبر ورکول",
+    "renumbered": "نمبرونه بیا ورکړل شول.",
+    "loading": "بارېږي…",
+    "printTitle": "د ټولګي لړلیک: {{grade}} {{section}}",
+    "printSubtitle": "تعلیمي کال {{year}} · {{count}} زده کوونکي · نوبت: {{shift}} · خونه: {{room}}",
+    "notes": "ملاحظات"
   }
 }
