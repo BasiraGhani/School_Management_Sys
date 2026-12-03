@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Run the same checks as .github/workflows/ci.yml, locally.
+#
+#   scripts/ci.sh             backend and frontend
+#   scripts/ci.sh backend     backend only
+#   scripts/ci.sh frontend    frontend only (includes the API-types check, which needs uv)
+#
+# Note: `npm ci` reinstalls frontend/node_modules from package-lock.json, like CI does.
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TARGET="${1:-all}"
+
+step() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
+
+backend() {
+  cd "$ROOT/backend"
+  step "backend: uv sync --locked";             uv sync --locked
+  step "backend: ruff check";                   uv run ruff check .
+  step "backend: ruff format --check";          uv run ruff format --check .
+  step "backend: mypy app";                     uv run mypy app
+  step "backend: pytest with coverage";         uv run pytest --cov=app --cov-report=term-missing
+}
+
+frontend() {
+  cd "$ROOT/frontend"
+  step "frontend: npm ci";                      npm ci
+  step "frontend: lint";                        npm run lint
+  step "frontend: typecheck";                   npm run typecheck
+  step "frontend: test";                        npm run test
+  step "frontend: build";                       npm run build
+  step "frontend: check:rtl";                   npm run check:rtl
+  step "frontend: check:i18n";                  npm run check:i18n
+  step "frontend: API types match the backend"
+  npm run gen:api
+  if [ -n "$(git status --porcelain -- src/types/api.d.ts)" ]; then
+    echo "API types are out of date. Run 'npm run gen:api' in frontend/ and commit the result." >&2
+    git --no-pager diff -- src/types/api.d.ts
+    exit 1
+  fi
+}
+
+case "$TARGET" in
+  all) backend; frontend ;;
+  backend) backend ;;
+  frontend) frontend ;;
+  *) echo "usage: scripts/ci.sh [all|backend|frontend]" >&2; exit 2 ;;
+esac
+
+step "all checks passed"

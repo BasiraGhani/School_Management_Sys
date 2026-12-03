@@ -17,7 +17,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 
 | Phase | Done / Total |
 |---|---|
-| 0 Foundation | 6 / 7 |
+| 0 Foundation | 7 / 7 |
 | 1 Authentication and users | 0 / 7 |
 | 2 School setup | 0 / 6 |
 | 3 Students | 0 / 6 |
@@ -135,7 +135,7 @@ Update the count for your phase when you tick a task.
   - `api.d.ts` is generated, committed and used by the health hook with no hand-written response type.
 
 ### P0-07 · Continuous integration · S
-- [ ] Not started
+- [x] Done 2026-12-03
 - **Depends on:** P0-03, P0-06
 - **Refs:** NFR-MNT-1
 - **Scope**

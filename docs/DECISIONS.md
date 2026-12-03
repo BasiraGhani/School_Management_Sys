@@ -123,3 +123,8 @@ Decision: The dev dependency `httpx` is replaced by `httpx2` (Pydantic's success
 Why: Starlette's `TestClient` (used through FastAPI's) now prefers `httpx2` and warns that using `httpx` is deprecated. The application itself makes no HTTP calls, so only the tests are affected. httpx2 also brings `truststore` (system certificate store), which matters only for outgoing HTTPS.
 Revisit when: The backend needs an HTTP client at runtime; use httpx2 there too.
 
+## D-023 · CI layout and pinning · 2026-12-03 · P0-07
+Decision: One workflow, two jobs (backend, frontend) on `ubuntu-latest`, triggered by pull requests and pushes to `main`, with read-only permissions and older runs of the same pull request cancelled. Official actions use their major tags (`actions/checkout@v7`, `actions/setup-node@v7`, `actions/upload-artifact@v7`); `astral-sh/setup-uv` publishes no moving major tag, so it is pinned to `v10.4.2`. Node's version comes from `frontend/.nvmrc` (26). Caches: uv keyed on `backend/uv.lock`, npm on `frontend/package-lock.json`. The API-types check runs in the frontend job (it needs both npm and uv) and also catches a missing `api.d.ts`, not only a changed one. Coverage is reported (terminal + `coverage.xml` artifact) but not enforced yet. `scripts/ci.sh` runs the same steps locally.
+Why: Matches P0-07; two jobs give separate, readable results. Checking with `git status` rather than `git diff` also flags the file when it was never committed.
+Revisit when: The PostgreSQL matrix arrives (P9-01), the dependency audit job is added (P9-02), or the 80% coverage floor from NFR-MNT-2 should be enforced (`--cov-fail-under=80`).
+
