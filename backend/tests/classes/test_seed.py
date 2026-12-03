@@ -27,7 +27,7 @@ def test_seeding_twice_leaves_twelve_grades_and_two_shifts(db_session: Session) 
     assert seed_reference(db_session) == (0, 0)
 
     assert [n for n, _ in grades(db_session)] == list(range(1, 13))
-    assert grades(db_session)[0] == (1, "صنف ۱")  # noqa: RUF001  (Dari, the default language)
+    assert grades(db_session)[0] == (1, "صنف ۱")  # Dari, the default language
     assert grades(db_session)[11] == (12, "صنف ۱۲")
     assert shifts(db_session) == ["صبح", "بعد از ظهر"]
 

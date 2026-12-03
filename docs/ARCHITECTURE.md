@@ -99,7 +99,7 @@ Rules:
 | 403 | Signed in but not allowed | `forbidden`, `out_of_scope`, `password_change_required` |
 | 404 | Missing resource | `not_found` |
 | 405 | Wrong HTTP method for the route | `method_not_allowed` |
-| 409 | Business rule conflict | `duplicate`, `section_full`, `year_closed`, `sheet_locked`, `has_dependents`, `timetable_conflict`, `last_admin`, `cannot_deactivate_self`, `date_overlap`, `year_is_current`, `terms_outside_year` |
+| 409 | Business rule conflict | `duplicate`, `section_full`, `year_closed`, `sheet_locked`, `has_dependents`, `timetable_conflict`, `last_admin`, `cannot_deactivate_self`, `date_overlap`, `year_is_current`, `terms_outside_year`, `primary_required`, `too_many` |
 | 422 | Field validation | `validation_error` |
 
 The frontend client adds three codes of its own when there is no envelope to read: `network_error` (status 0, no response), `server_unavailable` (5xx without an envelope, e.g. a proxy with the backend down) and `unexpected_response` (anything else it cannot read). Every code the UI may show has an `errors:<code>` translation; unknown codes fall back to `errors:unknown`.
@@ -198,7 +198,7 @@ A test walks `app.routes` and fails if any route outside an explicit allowlist (
 - Alembic: `render_as_batch=True` for SQLite, `compare_type=True`. Autogenerate, then read and fix the migration by hand. Migrations never import application code: `alembic/env.py` renders `UTCDateTime` as `sa.DateTime(timezone=True)`. Boolean server defaults must be written as `sa.true()` / `sa.false()` (autogenerate on SQLite renders `text("1")`, which PostgreSQL rejects); check with `DATABASE_URL=postgresql://u:p@localhost/x uv run alembic upgrade head --sql`. Merged migrations are never edited. Every migration has a working `downgrade`.
 - Nothing may depend on SQLite behaviour: loose typing, `rowid`, lax foreign keys, `AUTOINCREMENT` gaps, or its date functions. Date arithmetic happens in Python.
 - Text search uses `ilike` on a normalised `search_text` column, not full-text extensions.
-- Human-facing running numbers come from the `sequences` table through `next_sequence(db, key)`, which reads and increments inside the request transaction (`with_for_update()` so PostgreSQL locks the row).
+- Human-facing running numbers come from the `sequences` table through `next_sequence(db, key)`, which reads and increments inside the request transaction (`with_for_update()` so PostgreSQL locks the row). Services get a formatted number from `settings.service.next_number(db, kind)` (admission, staff, invoice, receipt): it applies the school's template, uses the current year in the school's calendar for `{year}` (a template with `{year}` counts from 1 again each year), and skips numbers already taken.
 - `DATABASE_URL` selects the database. The PostgreSQL driver is `psycopg` (v3).
 
 ## 6. Calendar, time and localisation

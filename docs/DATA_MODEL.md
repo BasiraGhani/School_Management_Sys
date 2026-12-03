@@ -181,6 +181,7 @@ guardian_id   → guardians             IX
 relation      enum(father, mother, brother, sister, uncle, grandfather, other)
 is_primary    bool
 UQ(student_id, guardian_id)
+UQ(student_id) WHERE is_primary     partial index: at most one primary guardian
 ```
 
 ### enrollments (P3-02)

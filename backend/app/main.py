@@ -20,6 +20,7 @@ from app.modules.auth.router import router as auth_router
 from app.modules.classes.router import router as classes_router
 from app.modules.settings import service as settings_service
 from app.modules.settings.router import router as settings_router
+from app.modules.students.router import router as students_router
 from app.modules.subjects.router import router as subjects_router
 from app.modules.system.router import router as system_router
 from app.modules.system.service import app_version
@@ -83,6 +84,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(academics_router)
     api.include_router(classes_router)
     api.include_router(subjects_router)
+    api.include_router(students_router)
     app.include_router(api)
 
     return app
