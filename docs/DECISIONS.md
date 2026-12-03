@@ -163,3 +163,8 @@ Decision: The access token lives in a module (`lib/auth/session.ts`), not in Rea
 Why: Keeps tokens away from scripts and storage (D-007) while surviving reloads; one refresh for a burst of 401s avoids racing rotations, which the server would treat as token replay (D-026).
 Revisit when: The app needs to work offline with a cached session, or tokens move to a cookie-only design.
 
+## D-031 · Shared list and form building blocks · 2026-12-03 · P1-07
+Decision: `DataTable` is presentational: the parent owns paging, sort and search state (`useTableState`) and passes the TanStack Query result, so each feature keeps its query in `features/<feature>/api.ts` (CLAUDE.md rule 18). Search is debounced in the table (300 ms, `useEffectEvent`). Filters are native `<select>`s and `<DateField>`s in the filters slot. Temporary passwords are shown in a dialog with a copy button and are gone once it closes. The audit detail opens in a side sheet on the inline-end side; shadcn's `sheet` was edited to use logical sides (`start-0`/`end-0`, `slide-in-from-start/end`), which `check:rtl` had flagged. Field names in the audit change table are shown as recorded (e.g. `must_change_password`), not translated.
+Why: One table component for every list in later phases; keeping state in the page makes filters and URL state easy to add later. Native selects are reliable on phones and in RTL.
+Revisit when: Lists need state in the URL (shareable filtered views), or bulk selection.
+

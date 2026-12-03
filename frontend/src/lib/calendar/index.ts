@@ -7,7 +7,7 @@
 import { isValidJalaaliDate, jalaaliMonthLength, toGregorian, toJalaali } from 'jalaali-js'
 
 import { localeOf, type Language } from '@/i18n/languages'
-import { formatNumber } from '@/lib/format'
+import { formatNumber, formatTime } from '@/lib/format'
 
 export type CalendarKind = 'jalali' | 'gregorian'
 
@@ -179,4 +179,17 @@ export function todayIso(timeZone = 'Asia/Kabul', now: Date = new Date()): strin
   const get = (type: Intl.DateTimeFormatPartTypes) =>
     Number(parts.find((part) => part.type === type)?.value)
   return toIsoDate({ year: get('year'), month: get('month'), day: get('day') })
+}
+
+/** Date and time of an ISO datetime, in the configured calendar and the school time zone. */
+export function formatDateTime(
+  iso: string,
+  {
+    calendar,
+    lang,
+    timeZone = 'Asia/Kabul',
+  }: { calendar: CalendarKind; lang: Language; timeZone?: string },
+): string {
+  const day = todayIso(timeZone, new Date(iso))
+  return `${formatDate(day, { calendar, lang })} ${formatTime(iso, { lang, timeZone })}`
 }

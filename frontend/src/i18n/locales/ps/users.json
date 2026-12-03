@@ -1,0 +1,64 @@
+{
+  "title": "کارنان",
+  "description": "د کارکوونکو حسابونه او د هغوی رولونه.",
+  "new": "نوی کارن",
+  "columns": {
+    "username": "کارن نوم",
+    "fullName": "بشپړ نوم",
+    "roles": "رولونه",
+    "status": "حالت",
+    "lastSignIn": "وروستی ننوتل"
+  },
+  "status": {
+    "active": "فعال",
+    "inactive": "غیرفعال",
+    "mustChange": "باید پټنوم بدل کړي"
+  },
+  "filters": {
+    "role": "رول",
+    "anyRole": "ټول رولونه",
+    "status": "حالت",
+    "anyStatus": "ټول"
+  },
+  "searchPlaceholder": "د کارن نوم یا نوم له مخې لټون",
+  "never": "هېڅکله",
+  "actions": {
+    "edit": "سمول",
+    "resetPassword": "پټنوم بیا ټاکل",
+    "deactivate": "غیرفعالول",
+    "activate": "فعالول"
+  },
+  "form": {
+    "createTitle": "نوی کارن",
+    "editTitle": "{{name}} سمول",
+    "username": "کارن نوم",
+    "usernameHint": "لاتین توري، عددونه او . _ - (۳ تر ۵۰)",
+    "fullName": "بشپړ نوم",
+    "email": "برېښنالیک",
+    "phone": "د تلیفون شمېره",
+    "roles": "رولونه",
+    "language": "ژبه",
+    "languageNotSet": "نه دی ټاکل شوی",
+    "save": "خوندي کړئ",
+    "create": "کارن جوړ کړئ"
+  },
+  "temporaryPassword": {
+    "title": "لنډمهاله پټنوم",
+    "body": "دا پټنوم {{name}} ته ورکړئ. یوازې یو ځل ښودل کېږي او د ننوتلو پر مهال باید بدل شي.",
+    "done": "بشپړ"
+  },
+  "confirm": {
+    "deactivateTitle": "{{name}} غیرفعال شي؟",
+    "deactivateBody": "له سیستم څخه به ووځي او تر هغه چې حساب بیا فعال نه شي، ننوتلی نه شي.",
+    "deactivate": "غیرفعالول",
+    "resetTitle": "د {{name}} پټنوم بیا وټاکل شي؟",
+    "resetBody": "له سیستم څخه به ووځي او نوی لنډمهاله پټنوم به یو ځل وښودل شي.",
+    "reset": "پټنوم بیا ټاکل"
+  },
+  "toast": {
+    "created": "کارن جوړ شو.",
+    "updated": "کارن خوندي شو.",
+    "activated": "{{name}} بیا ننوتلی شي.",
+    "deactivated": "{{name}} غیرفعال شو."
+  }
+}

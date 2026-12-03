@@ -35,6 +35,21 @@ export const ME: Me = {
   permissions: ['academics:read', 'students:read', 'students:write'],
 }
 
+/** A signed-in admin: may manage users and read the audit log. */
+export const ADMIN: Me = {
+  ...ME,
+  id: 1,
+  username: 'boss',
+  full_name: 'Head Admin',
+  roles: ['admin'],
+  permissions: ['users:manage', 'audit:read', 'academics:read'],
+}
+
+/** A list response in the server's page envelope. */
+export function page<T>(items: T[], { page = 1, pageSize = 25, total = items.length } = {}) {
+  return { items, total, page, page_size: pageSize }
+}
+
 export function tokens(user: Me = ME, accessToken = 'access-token-1'): Tokens {
   return { access_token: accessToken, token_type: 'bearer', expires_in: 900, user }
 }

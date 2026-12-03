@@ -1,0 +1,58 @@
+{
+  "title": "Audit log",
+  "description": "Who changed what, and when.",
+  "columns": {
+    "time": "Time",
+    "user": "User",
+    "action": "Action",
+    "entity": "Item",
+    "summary": "Summary"
+  },
+  "filters": {
+    "action": "Action",
+    "anyAction": "All actions",
+    "user": "User",
+    "anyUser": "All users",
+    "from": "From",
+    "to": "To"
+  },
+  "system": "System",
+  "details": "Details",
+  "detail": {
+    "title": "Audit record",
+    "time": "Time",
+    "user": "User",
+    "action": "Action",
+    "entity": "Item",
+    "ip": "IP address",
+    "summary": "Summary"
+  },
+  "changes": {
+    "title": "Changes",
+    "field": "Field",
+    "before": "Before",
+    "after": "After",
+    "none": "No field changes were recorded."
+  },
+  "entities": {
+    "user": "User"
+  },
+  "actions": {
+    "create": "Create",
+    "update": "Update",
+    "delete": "Delete",
+    "void": "Void",
+    "lock": "Lock",
+    "unlock": "Unlock",
+    "override": "Override",
+    "login": "Sign-in",
+    "login_failed": "Failed sign-in",
+    "logout": "Sign-out",
+    "password_change": "Password change",
+    "generate": "Generate",
+    "finalize": "Finalise",
+    "promote": "Promote",
+    "import": "Import",
+    "backup": "Backup"
+  }
+}

@@ -1,4 +1,4 @@
-import { LayoutDashboard, type LucideIcon } from 'lucide-react'
+import { LayoutDashboard, ScrollText, Users, type LucideIcon } from 'lucide-react'
 
 import type enCommon from '@/i18n/locales/en/common.json'
 import type { Permission } from '@/lib/auth/session'
@@ -17,4 +17,6 @@ export interface NavItem {
 /** Sidebar entries, filtered by the signed-in user's permissions. */
 export const navItems: readonly NavItem[] = [
   { to: '/', labelKey: 'nav.dashboard', icon: LayoutDashboard },
+  { to: '/users', labelKey: 'nav.users', icon: Users, permission: 'users:manage' },
+  { to: '/audit-log', labelKey: 'nav.audit', icon: ScrollText, permission: 'audit:read' },
 ]

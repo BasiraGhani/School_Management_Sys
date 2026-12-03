@@ -1,0 +1,64 @@
+{
+  "title": "کاربران",
+  "description": "حساب‌های کارمندان و نقش‌های آن‌ها.",
+  "new": "کاربر جدید",
+  "columns": {
+    "username": "نام کاربری",
+    "fullName": "نام کامل",
+    "roles": "نقش‌ها",
+    "status": "وضعیت",
+    "lastSignIn": "آخرین ورود"
+  },
+  "status": {
+    "active": "فعال",
+    "inactive": "غیرفعال",
+    "mustChange": "باید رمز عبور را تغییر دهد"
+  },
+  "filters": {
+    "role": "نقش",
+    "anyRole": "همه نقش‌ها",
+    "status": "وضعیت",
+    "anyStatus": "همه"
+  },
+  "searchPlaceholder": "جستجو با نام کاربری یا نام",
+  "never": "هرگز",
+  "actions": {
+    "edit": "ویرایش",
+    "resetPassword": "بازنشانی رمز عبور",
+    "deactivate": "غیرفعال کردن",
+    "activate": "فعال کردن"
+  },
+  "form": {
+    "createTitle": "کاربر جدید",
+    "editTitle": "ویرایش {{name}}",
+    "username": "نام کاربری",
+    "usernameHint": "حروف لاتین، ارقام و . _ - (۳ تا ۵۰)",
+    "fullName": "نام کامل",
+    "email": "ایمیل",
+    "phone": "شماره تلفن",
+    "roles": "نقش‌ها",
+    "language": "زبان",
+    "languageNotSet": "تعیین نشده",
+    "save": "ذخیره",
+    "create": "ایجاد کاربر"
+  },
+  "temporaryPassword": {
+    "title": "رمز عبور موقت",
+    "body": "این رمز عبور را به {{name}} بدهید. فقط یک بار نشان داده می‌شود و باید هنگام ورود آن را تغییر دهد.",
+    "done": "تمام"
+  },
+  "confirm": {
+    "deactivateTitle": "{{name}} غیرفعال شود؟",
+    "deactivateBody": "از سیستم خارج می‌شود و تا فعال شدن دوبارهٔ حساب نمی‌تواند وارد شود.",
+    "deactivate": "غیرفعال کردن",
+    "resetTitle": "رمز عبور {{name}} بازنشانی شود؟",
+    "resetBody": "از سیستم خارج می‌شود و یک رمز عبور موقت جدید یک بار نشان داده می‌شود.",
+    "reset": "بازنشانی رمز عبور"
+  },
+  "toast": {
+    "created": "کاربر ایجاد شد.",
+    "updated": "کاربر ذخیره شد.",
+    "activated": "{{name}} دوباره می‌تواند وارد شود.",
+    "deactivated": "{{name}} غیرفعال شد."
+  }
+}
