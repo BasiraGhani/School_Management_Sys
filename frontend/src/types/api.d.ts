@@ -394,6 +394,109 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/exams': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Exams
+     * @description By year (newest first), then midterm, final, retake.
+     */
+    get: operations['list_exams_api_v1_exams_get']
+    put?: never
+    /**
+     * Create Exam
+     * @description A draft exam; 409 `duplicate` when the year has one of this kind.
+     */
+    post: operations['create_exam_api_v1_exams_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/exams/{exam_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Exam */
+    get: operations['read_exam_api_v1_exams__exam_id__get']
+    put?: never
+    post?: never
+    /** Delete Exam */
+    delete: operations['delete_exam_api_v1_exams__exam_id__delete']
+    options?: never
+    head?: never
+    /** Update Exam */
+    patch: operations['update_exam_api_v1_exams__exam_id__patch']
+    trace?: never
+  }
+  '/api/v1/exams/{exam_id}/close': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Close Exam
+     * @description open → closed.
+     */
+    post: operations['close_exam_api_v1_exams__exam_id__close_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/exams/{exam_id}/open': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Open Exam
+     * @description draft → open.
+     */
+    post: operations['open_exam_api_v1_exams__exam_id__open_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/exams/{exam_id}/reopen': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Reopen Exam
+     * @description closed → open; admins only, with a reason.
+     */
+    post: operations['reopen_exam_api_v1_exams__exam_id__reopen_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/grade-levels': {
     parameters: {
       query?: never
@@ -2115,6 +2218,90 @@ export interface components {
       /** Subject Name */
       subject_name: string
     }
+    /** ExamCreate */
+    ExamCreate: {
+      /** Academic Year Id */
+      academic_year_id: number
+      /** End Date */
+      end_date?: string | null
+      kind: components['schemas']['ExamKind']
+      /**
+       * Max Marks
+       * @description Default from settings: midterm_max, final_max, or both added for a retake.
+       */
+      max_marks?: number | null
+      /** Name */
+      name: string
+      /** Start Date */
+      start_date?: string | null
+      /** Term Id */
+      term_id?: number | null
+    }
+    /**
+     * ExamKind
+     * @enum {string}
+     */
+    ExamKind: 'midterm' | 'final' | 'retake'
+    /** ExamRead */
+    ExamRead: {
+      /** Academic Year Id */
+      academic_year_id: number
+      /** Academic Year Name */
+      academic_year_name: string
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** End Date */
+      end_date: string | null
+      /** Id */
+      id: number
+      kind: components['schemas']['ExamKind']
+      /** Max Marks */
+      max_marks: number
+      /** Name */
+      name: string
+      /** Start Date */
+      start_date: string | null
+      status: components['schemas']['ExamStatus']
+      /** Term Id */
+      term_id: number | null
+      /** Term Name */
+      term_name: string | null
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string
+    }
+    /** ExamReopen */
+    ExamReopen: {
+      /** Reason */
+      reason: string
+    }
+    /**
+     * ExamStatus
+     * @enum {string}
+     */
+    ExamStatus: 'draft' | 'open' | 'closed'
+    /**
+     * ExamUpdate
+     * @description PATCH: omitted fields are unchanged. The year and kind are fixed; status changes go
+     *     through `POST …/open`, `/close` and `/reopen`.
+     */
+    ExamUpdate: {
+      /** End Date */
+      end_date?: string | null
+      /** Max Marks */
+      max_marks?: number | null
+      /** Name */
+      name?: string | null
+      /** Start Date */
+      start_date?: string | null
+      /** Term Id */
+      term_id?: number | null
+    }
     /** GradeLevelCreate */
     GradeLevelCreate: {
       /** Level Number */
@@ -2467,6 +2654,17 @@ export interface components {
     Page_EntryRead_: {
       /** Items */
       items: components['schemas']['EntryRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[ExamRead] */
+    Page_ExamRead_: {
+      /** Items */
+      items: components['schemas']['ExamRead'][]
       /** Page */
       page: number
       /** Page Size */
@@ -5012,6 +5210,264 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['EnrollmentRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_exams_api_v1_exams_get: {
+    parameters: {
+      query?: {
+        academic_year_id?: number | null
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_ExamRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_exam_api_v1_exams_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ExamCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ExamRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_exam_api_v1_exams__exam_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        exam_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ExamRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  delete_exam_api_v1_exams__exam_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        exam_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_exam_api_v1_exams__exam_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        exam_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ExamUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ExamRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  close_exam_api_v1_exams__exam_id__close_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        exam_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ExamRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  open_exam_api_v1_exams__exam_id__open_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        exam_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ExamRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  reopen_exam_api_v1_exams__exam_id__reopen_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        exam_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ExamReopen']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ExamRead']
         }
       }
       /** @description Validation Error */
