@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ChangeStatusDialog } from '@/features/students/components/ChangeStatusDialog'
 import { PhotoDialog } from '@/features/students/components/profile/PhotoDialog'
 import { StatusBadge, StudentAvatar } from '@/features/students/components/StudentBits'
-import { useStudent, type Student } from '@/features/students/api'
+import { useDeletePhoto, useStudent, useUploadPhoto, type Student } from '@/features/students/api'
 import { PROFILE_TABS } from '@/features/students/profileTabs'
 import { fullName } from '@/features/students/studentForm'
 import { errorMessage } from '@/lib/api/errorMessage'
@@ -44,6 +44,8 @@ function Profile({ student }: { student: Student }) {
   const [params, setParams] = useSearchParams()
   const [photo, setPhoto] = useState(false)
   const [changingStatus, setChangingStatus] = useState(false)
+  const uploadPhoto = useUploadPhoto()
+  const deletePhoto = useDeletePhoto()
 
   const tabs = PROFILE_TABS.filter((tab) => !tab.permission || permissions.includes(tab.permission))
   const current = tabs.find((tab) => tab.id === params.get('tab'))?.id ?? tabs[0]?.id ?? 'details'
@@ -130,7 +132,14 @@ function Profile({ student }: { student: Student }) {
 
       {canWrite && (
         <>
-          <PhotoDialog student={student} open={photo} onClose={() => setPhoto(false)} />
+          <PhotoDialog
+            name={fullName(student)}
+            photoUrl={student.photo_url}
+            open={photo}
+            onClose={() => setPhoto(false)}
+            onUpload={(file) => uploadPhoto.mutateAsync({ id: student.id, file })}
+            onRemove={() => deletePhoto.mutateAsync(student.id)}
+          />
           <ChangeStatusDialog
             student={changingStatus ? student : null}
             onClose={() => setChangingStatus(false)}

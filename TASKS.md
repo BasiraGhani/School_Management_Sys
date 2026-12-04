@@ -21,7 +21,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 1 Authentication and users | 7 / 7 |
 | 2 School setup | 6 / 6 |
 | 3 Students | 6 / 6 |
-| 4 Staff and timetable | 3 / 5 |
+| 4 Staff and timetable | 4 / 5 |
 | 5 Attendance | 0 / 5 |
 | 6 Exams and results | 0 / 7 |
 | 7 Fees and finance | 0 / 10 |
@@ -472,7 +472,7 @@ Update the count for your phase when you tick a task.
   - Period times within a shift may not overlap.
 
 ### P4-04 · Frontend: staff · M
-- [ ] Not started
+- [x] Done 2026-12-04
 - **Depends on:** P4-01, P1-07
 - **Refs:** FR-STF-1…4
 - **Scope**

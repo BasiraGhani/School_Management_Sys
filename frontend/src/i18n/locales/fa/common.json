@@ -13,7 +13,8 @@
     "sections": "شعبه‌ها",
     "subjects": "مضامین",
     "curriculum": "نصاب تعلیمی",
-    "students": "شاگردان"
+    "students": "شاگردان",
+    "staff": "کارمندان"
   },
   "shell": {
     "openNavigation": "باز کردن مینو",

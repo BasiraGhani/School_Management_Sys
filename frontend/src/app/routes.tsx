@@ -13,6 +13,9 @@ import { ImportStudentsPage } from '@/features/imports/pages/ImportStudentsPage'
 import { SectionsPage } from '@/features/classes/pages/SectionsPage'
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
 import { SettingsPage } from '@/features/settings/pages/SettingsPage'
+import { StaffFormPage } from '@/features/staff/pages/StaffFormPage'
+import { StaffPage } from '@/features/staff/pages/StaffPage'
+import { StaffProfilePage } from '@/features/staff/pages/StaffProfilePage'
 import { AdmissionPage } from '@/features/students/pages/AdmissionPage'
 import { EditStudentPage } from '@/features/students/pages/EditStudentPage'
 import { PrintRosterPage } from '@/features/students/pages/PrintRosterPage'
@@ -114,6 +117,38 @@ export const routes: RouteObject[] = [
         element: (
           <RequirePermission permission="students:read">
             <RosterPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'staff',
+        element: (
+          <RequirePermission permission="staff:read">
+            <StaffPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'staff/new',
+        element: (
+          <RequirePermission permission="staff:write">
+            <StaffFormPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'staff/:staffId/edit',
+        element: (
+          <RequirePermission permission="staff:write">
+            <StaffFormPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'staff/:staffId',
+        element: (
+          <RequirePermission permission="staff:read">
+            <StaffProfilePage />
           </RequirePermission>
         ),
       },

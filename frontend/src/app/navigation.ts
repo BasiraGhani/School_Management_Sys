@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  Briefcase,
   CalendarRange,
   GraduationCap,
   Layers,
@@ -30,6 +31,7 @@ export interface NavItem {
 export const navItems: readonly NavItem[] = [
   { to: '/', labelKey: 'nav.dashboard', icon: LayoutDashboard },
   { to: '/students', labelKey: 'nav.students', icon: GraduationCap, permission: 'students:read' },
+  { to: '/staff', labelKey: 'nav.staff', icon: Briefcase, permission: 'staff:read' },
   {
     to: '/academic-years',
     labelKey: 'nav.academicYears',

@@ -13,7 +13,8 @@
     "sections": "Sections",
     "subjects": "Subjects",
     "curriculum": "Curriculum",
-    "students": "Students"
+    "students": "Students",
+    "staff": "Staff"
   },
   "shell": {
     "openNavigation": "Open menu",
