@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { usersKeys } from '@/features/users/api'
+import { MAX_PAGE_SIZE, allPages } from '@/lib/api/allPages'
 import { api } from '@/lib/api/client'
 import type { components, paths } from '@/types/api'
 
@@ -48,6 +49,28 @@ export function useStaffList(query: StaffListQuery) {
     queryFn: ({ signal }) => api.get('/api/v1/staff', { query, signal }),
     placeholderData: keepPreviousData,
     meta: { silentErrors: true }, // the table shows its own error state
+  })
+}
+
+/** Every active teacher, by name: the choices for class teachers and assignments. */
+export function useActiveTeachers({ enabled = true } = {}) {
+  return useQuery({
+    queryKey: [...staffKeys.all, 'active-teachers'] as const,
+    queryFn: ({ signal }) =>
+      allPages((page) =>
+        api.get('/api/v1/staff', {
+          query: {
+            page,
+            page_size: MAX_PAGE_SIZE,
+            staff_type: 'teacher',
+            status: 'active',
+            sort: 'name',
+          },
+          signal,
+        }),
+      ),
+    enabled,
+    meta: { silentErrors: true },
   })
 }
 

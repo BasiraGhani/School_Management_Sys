@@ -89,7 +89,8 @@
   },
   "profile": {
     "details": "معلومات",
-    "changePhoto": "تغییر عکس"
+    "changePhoto": "تغییر عکس",
+    "timetable": "تقسیم اوقات"
   },
   "account": {
     "title": "حساب کاربری",

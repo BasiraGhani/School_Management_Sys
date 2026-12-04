@@ -14,7 +14,9 @@
     "subjects": "مضامین",
     "curriculum": "تعلیمي نصاب",
     "students": "زده کوونکي",
-    "staff": "کارکوونکي"
+    "staff": "کارکوونکي",
+    "myTimetable": "زما مهالوېش",
+    "periods": "درسي ساعتونه"
   },
   "shell": {
     "openNavigation": "مینو پرانیستل",

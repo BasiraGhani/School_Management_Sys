@@ -135,6 +135,16 @@
   margin: 12mm;
 }
 
+/* A sheet with `print-landscape` (PrintLayout orientation="landscape") prints on A4 landscape. */
+@page landscape {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+.print-landscape {
+  page: landscape;
+}
+
 @media print {
   html,
   body {

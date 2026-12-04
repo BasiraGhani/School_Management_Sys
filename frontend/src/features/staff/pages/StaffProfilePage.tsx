@@ -1,4 +1,4 @@
-import { Camera, Pencil } from 'lucide-react'
+import { CalendarDays, Camera, Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
@@ -51,6 +51,7 @@ function Profile({ staff }: { staff: StaffMember }) {
   const { permissions } = useCurrentUser()
   const canWrite = permissions.includes('staff:write')
   const canManageUsers = permissions.includes('users:manage')
+  const canReadTimetable = permissions.includes('timetable:read')
   const uploadPhoto = useUploadStaffPhoto()
   const deletePhoto = useDeleteStaffPhoto()
   const unlink = useUnlinkStaffUser()
@@ -105,19 +106,29 @@ function Profile({ staff }: { staff: StaffMember }) {
             <StaffStatusBadge status={staff.status} />
           </div>
         </div>
-        {canWrite && (
-          <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2">
+          {canReadTimetable && staff.staff_type === 'teacher' && (
             <Button asChild variant="outline">
-              <Link to={`/staff/${staff.id}/edit`}>
-                <Pencil aria-hidden="true" />
-                {t('actions.edit')}
+              <Link to={`/staff/${staff.id}/timetable`}>
+                <CalendarDays aria-hidden="true" />
+                {t('profile.timetable')}
               </Link>
             </Button>
-            <Button variant="outline" onClick={() => setChangingStatus(true)}>
-              {t('actions.changeStatus')}
-            </Button>
-          </div>
-        )}
+          )}
+          {canWrite && (
+            <>
+              <Button asChild variant="outline">
+                <Link to={`/staff/${staff.id}/edit`}>
+                  <Pencil aria-hidden="true" />
+                  {t('actions.edit')}
+                </Link>
+              </Button>
+              <Button variant="outline" onClick={() => setChangingStatus(true)}>
+                {t('actions.changeStatus')}
+              </Button>
+            </>
+          )}
+        </div>
       </header>
 
       <section aria-labelledby="staff-details" className="flex flex-col gap-3">

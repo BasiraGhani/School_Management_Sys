@@ -105,6 +105,9 @@
     "filterShift": "Shift",
     "filterGender": "Students",
     "all": "All",
-    "roster": "Class list of {{name}}"
+    "roster": "Class list of {{name}}",
+    "teaching": "Teachers and timetable",
+    "teachersOf": "Teachers of {{name}}",
+    "timetableOf": "Timetable of {{name}}"
   }
 }

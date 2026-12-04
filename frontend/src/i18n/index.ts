@@ -29,6 +29,7 @@ import enSettings from '@/i18n/locales/en/settings.json'
 import enStaff from '@/i18n/locales/en/staff.json'
 import enStudents from '@/i18n/locales/en/students.json'
 import enSubjects from '@/i18n/locales/en/subjects.json'
+import enTimetable from '@/i18n/locales/en/timetable.json'
 import enUsers from '@/i18n/locales/en/users.json'
 import faAcademics from '@/i18n/locales/fa/academics.json'
 import faAudit from '@/i18n/locales/fa/audit.json'
@@ -42,6 +43,7 @@ import faSettings from '@/i18n/locales/fa/settings.json'
 import faStaff from '@/i18n/locales/fa/staff.json'
 import faStudents from '@/i18n/locales/fa/students.json'
 import faSubjects from '@/i18n/locales/fa/subjects.json'
+import faTimetable from '@/i18n/locales/fa/timetable.json'
 import faUsers from '@/i18n/locales/fa/users.json'
 import psAcademics from '@/i18n/locales/ps/academics.json'
 import psAudit from '@/i18n/locales/ps/audit.json'
@@ -55,6 +57,7 @@ import psSettings from '@/i18n/locales/ps/settings.json'
 import psStaff from '@/i18n/locales/ps/staff.json'
 import psStudents from '@/i18n/locales/ps/students.json'
 import psSubjects from '@/i18n/locales/ps/subjects.json'
+import psTimetable from '@/i18n/locales/ps/timetable.json'
 import psUsers from '@/i18n/locales/ps/users.json'
 import { readPreference, writePreference } from '@/lib/storage'
 
@@ -72,6 +75,7 @@ export const NAMESPACES = [
   'students',
   'imports',
   'staff',
+  'timetable',
 ] as const
 
 export const resources = {
@@ -89,6 +93,7 @@ export const resources = {
     students: enStudents,
     imports: enImports,
     staff: enStaff,
+    timetable: enTimetable,
   },
   fa: {
     common: faCommon,
@@ -104,6 +109,7 @@ export const resources = {
     students: faStudents,
     imports: faImports,
     staff: faStaff,
+    timetable: faTimetable,
   },
   ps: {
     common: psCommon,
@@ -119,6 +125,7 @@ export const resources = {
     students: psStudents,
     imports: psImports,
     staff: psStaff,
+    timetable: psTimetable,
   },
 } as const
 

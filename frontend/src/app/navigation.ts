@@ -1,6 +1,8 @@
 import {
   BookOpen,
   Briefcase,
+  CalendarDays,
+  Clock,
   CalendarRange,
   GraduationCap,
   Layers,
@@ -33,6 +35,12 @@ export const navItems: readonly NavItem[] = [
   { to: '/students', labelKey: 'nav.students', icon: GraduationCap, permission: 'students:read' },
   { to: '/staff', labelKey: 'nav.staff', icon: Briefcase, permission: 'staff:read' },
   {
+    to: '/my-timetable',
+    labelKey: 'nav.myTimetable',
+    icon: CalendarDays,
+    permission: 'timetable:read',
+  },
+  {
     to: '/academic-years',
     labelKey: 'nav.academicYears',
     icon: CalendarRange,
@@ -40,6 +48,7 @@ export const navItems: readonly NavItem[] = [
   },
   { to: '/grades', labelKey: 'nav.grades', icon: Layers, permission: 'academics:read' },
   { to: '/sections', labelKey: 'nav.sections', icon: LayoutGrid, permission: 'academics:read' },
+  { to: '/periods', labelKey: 'nav.periods', icon: Clock, permission: 'timetable:read' },
   { to: '/subjects', labelKey: 'nav.subjects', icon: BookOpen, permission: 'academics:read' },
   {
     to: '/curriculum',

@@ -105,6 +105,9 @@
     "filterShift": "نوبت",
     "filterGender": "زده کوونکي",
     "all": "ټول",
-    "roster": "د {{name}} د ټولګي لړلیک"
+    "roster": "د {{name}} د ټولګي لړلیک",
+    "teaching": "ښوونکي او مهالوېش",
+    "teachersOf": "د {{name}} ښوونکي",
+    "timetableOf": "د {{name}} مهالوېش"
   }
 }

@@ -1,4 +1,4 @@
-import { Lock, Pencil, Plus, Trash2 } from 'lucide-react'
+import { CalendarDays, Lock, Pencil, Plus, Trash2, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -62,6 +62,7 @@ export function SectionsPage() {
   const { permissions } = useCurrentUser()
   const canManage = permissions.includes('academics:manage')
   const canReadStudents = permissions.includes('students:read')
+  const canReadTimetable = permissions.includes('timetable:read')
   const { year, isLoading: yearLoading } = useWorkingYear()
   const shifts = useShifts()
   const [shiftId, setShiftId] = useState('')
@@ -145,6 +146,7 @@ export function SectionsPage() {
                 <TableHead>{t('sections.shift')}</TableHead>
                 <TableHead>{t('sections.capacity')}</TableHead>
                 <TableHead>{t('sections.room')}</TableHead>
+                <TableHead>{t('sections.teaching')}</TableHead>
                 {editable && <TableHead className="w-24">{t('sections.actions')}</TableHead>}
               </TableRow>
             </TableHeader>
@@ -170,6 +172,26 @@ export function SectionsPage() {
                     {section.capacity === null ? '—' : format.number(section.capacity)}
                   </TableCell>
                   <TableCell>{section.room ?? '—'}</TableCell>
+                  <TableCell>
+                    <Button asChild variant="ghost" size="icon">
+                      <Link
+                        to={`/sections/${section.id}/teaching`}
+                        aria-label={t('sections.teachersOf', { name: fullName(section) })}
+                      >
+                        <Users aria-hidden="true" />
+                      </Link>
+                    </Button>
+                    {canReadTimetable && (
+                      <Button asChild variant="ghost" size="icon">
+                        <Link
+                          to={`/sections/${section.id}/timetable`}
+                          aria-label={t('sections.timetableOf', { name: fullName(section) })}
+                        >
+                          <CalendarDays aria-hidden="true" />
+                        </Link>
+                      </Button>
+                    )}
+                  </TableCell>
                   {editable && (
                     <TableCell>
                       <Button
