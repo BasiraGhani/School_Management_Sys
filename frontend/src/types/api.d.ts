@@ -635,6 +635,31 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/sections/{section_id}/attendance': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Read Attendance
+     * @description Every student on the section's roll that day, with their status, or `taken: false`.
+     */
+    get: operations['read_attendance_api_v1_sections__section_id__attendance_get']
+    /**
+     * Save Attendance
+     * @description Create or replace the day: one record for every student on the roll. 422 `missing`
+     *     lists who was left out in `details.missing`.
+     */
+    put: operations['save_attendance_api_v1_sections__section_id__attendance_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/sections/{section_id}/class-teacher': {
     parameters: {
       query?: never
@@ -1500,6 +1525,86 @@ export interface components {
       /** Subject Name */
       subject_name: string
     }
+    /** AttendanceDay */
+    AttendanceDay: {
+      /**
+       * Date
+       * Format: date
+       */
+      date: string
+      /** Is Day Off */
+      is_day_off: boolean
+      /** Section Id */
+      section_id: number
+      /** Students */
+      students: components['schemas']['AttendanceRow'][]
+      /** Taken */
+      taken: boolean
+      /** Taken At */
+      taken_at: string | null
+      /**
+       * Taken By
+       * @description Full name of whoever saved it last.
+       */
+      taken_by: string | null
+    }
+    /** AttendanceRecordIn */
+    AttendanceRecordIn: {
+      /** Enrollment Id */
+      enrollment_id: number
+      /** Note */
+      note?: string | null
+      status: components['schemas']['AttendanceStatus']
+    }
+    /**
+     * AttendanceRow
+     * @description A student of the section on that date, with their status if attendance was taken.
+     */
+    AttendanceRow: {
+      /** Admission No */
+      admission_no: string
+      /** Enrollment Id */
+      enrollment_id: number
+      /** Father Name */
+      father_name: string
+      /** First Name */
+      first_name: string
+      gender: components['schemas']['StudentGender']
+      /** Last Name */
+      last_name: string | null
+      /** Note */
+      note: string | null
+      /** Roll No */
+      roll_no: number | null
+      status: components['schemas']['AttendanceStatus'] | null
+      /** Student Id */
+      student_id: number
+    }
+    /**
+     * AttendanceSave
+     * @description `PUT /sections/{id}/attendance`: the whole day for the section, one record for every
+     *     student enrolled in it on that date.
+     */
+    AttendanceSave: {
+      /**
+       * Date
+       * Format: date
+       */
+      date: string
+      /**
+       * Force
+       * @description Take attendance on a weekly day off (needs `attendance:manage`).
+       * @default false
+       */
+      force: boolean
+      /** Records */
+      records: components['schemas']['AttendanceRecordIn'][]
+    }
+    /**
+     * AttendanceStatus
+     * @enum {string}
+     */
+    AttendanceStatus: 'present' | 'absent' | 'late' | 'sick' | 'leave'
     /**
      * AuditAction
      * @description Verbs from ARCHITECTURE.md §12.
@@ -5155,6 +5260,75 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['AssignmentRead'][]
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_attendance_api_v1_sections__section_id__attendance_get: {
+    parameters: {
+      query: {
+        /** @description The school day (Gregorian ISO date). */
+        date: string
+      }
+      header?: never
+      path: {
+        section_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AttendanceDay']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  save_attendance_api_v1_sections__section_id__attendance_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        section_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AttendanceSave']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AttendanceDay']
         }
       }
       /** @description Validation Error */

@@ -98,7 +98,7 @@ Rules:
 |---|---|---|
 | 400 | Malformed request | `bad_request` |
 | 401 | Not signed in, token expired | `not_authenticated`, `invalid_credentials`, `account_locked` |
-| 403 | Signed in but not allowed | `forbidden`, `out_of_scope`, `password_change_required` |
+| 403 | Signed in but not allowed | `forbidden`, `out_of_scope`, `password_change_required`, `edit_window_closed` |
 | 404 | Missing resource | `not_found` |
 | 405 | Wrong HTTP method for the route | `method_not_allowed` |
 | 409 | Business rule conflict | `duplicate`, `section_full`, `year_closed`, `sheet_locked`, `has_dependents`, `timetable_conflict`, `last_admin`, `cannot_deactivate_self`, `date_overlap`, `year_is_current`, `terms_outside_year`, `primary_required`, `too_many`, `still_teaching`, `in_timetable`, `already_enrolled`, `student_not_active`, `gender_mismatch`, `enrollment_not_active`, `enrollment_rejected` |
@@ -178,7 +178,7 @@ In code: `Permission` and `ROLE_PERMISSIONS` in `core/permissions.py`; endpoints
 
 Scope violations return 403 `out_of_scope`. Every scoped endpoint has a test proving a teacher cannot reach another teacher's section.
 
-Implementation (`core/scope.py`): a user is a teacher through `staff.user_id`; a user with no staff record has an empty scope, not an error. The year is the one the request names, else the current year. `is_scoped(user, unscoped_permission)` decides whether to restrict; `teacher_section_ids`, `teacher_sheet_pairs`, `ensure_section_in_scope` and `ensure_student_in_scope` (an active enrollment in one of the user's current-year sections) apply it. Scoped so far: `GET /students` (list), `GET /students/{id}`, `GET /students/{id}/photo` and `GET /sections/{id}/roster`, which accept `students:read_own`. A teacher's student record (`StudentTeacherRead`) leaves out tazkira numbers (the student's and the guardians') and the guardians' occupation and address; documents, siblings, guardian lists and enrollment histories stay with `students:read`.
+Implementation (`core/scope.py`): a user is a teacher through `staff.user_id`; a user with no staff record has an empty scope, not an error. The year is the one the request names, else the current year. `is_scoped(user, unscoped_permission)` decides whether to restrict; `teacher_section_ids`, `teacher_sheet_pairs`, `ensure_section_in_scope` and `ensure_student_in_scope` (an active enrollment in one of the user's current-year sections) apply it. Scoped so far: `GET /students` (list), `GET /students/{id}`, `GET /students/{id}/photo` and `GET /sections/{id}/roster`, which accept `students:read_own`. Attendance (`GET`/`PUT /sections/{id}/attendance`) is scoped unless the user holds `attendance:manage`. A teacher's student record (`StudentTeacherRead`) leaves out tazkira numbers (the student's and the guardians') and the guardians' occupation and address; documents, siblings, guardian lists and enrollment histories stay with `students:read`.
 
 ### 4.4 Guard test
 

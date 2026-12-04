@@ -59,3 +59,8 @@ def period_of(day: date, calendar: CalendarKind | str) -> tuple[int, int]:
         jalali = to_jalali(day)
         return jalali.year, jalali.month
     return day.year, day.month
+
+
+def school_weekday(day: date) -> int:
+    """The school's day number of `day`: 0 = Saturday … 6 = Friday (as `week_days_off`)."""
+    return (day.weekday() + 2) % 7

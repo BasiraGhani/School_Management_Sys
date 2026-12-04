@@ -22,7 +22,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 2 School setup | 6 / 6 |
 | 3 Students | 6 / 6 |
 | 4 Staff and timetable | 4 / 5 |
-| 5 Attendance | 0 / 5 |
+| 5 Attendance | 1 / 5 |
 | 6 Exams and results | 0 / 7 |
 | 7 Fees and finance | 0 / 10 |
 | 8 Dashboard and reports | 0 / 3 |
@@ -500,7 +500,7 @@ Update the count for your phase when you tick a task.
 # Phase 5 — Attendance
 
 ### P5-01 · Student attendance API · L
-- [ ] Not started
+- [x] Done 2026-12-04
 - **Depends on:** P4-02
 - **Refs:** FR-ATT-1, FR-ATT-2; DATA_MODEL attendance_sessions, student_attendance
 - **Scope**
