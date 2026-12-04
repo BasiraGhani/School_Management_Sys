@@ -17,6 +17,7 @@ from app.modules.staff.models import Staff
 from app.modules.students.models import Guardian, Student, StudentGuardian
 from app.modules.subjects.models import GradeSubject, Subject
 from app.modules.teaching.models import TeachingAssignment
+from app.modules.timetable.models import Period, TimetableEntry
 from app.modules.users.models import User, UserRole
 
 __all__ = [
@@ -27,6 +28,7 @@ __all__ = [
     "GradeLevel",
     "GradeSubject",
     "Guardian",
+    "Period",
     "RefreshToken",
     "Section",
     "SequenceCounter",
@@ -39,6 +41,7 @@ __all__ = [
     "Subject",
     "TeachingAssignment",
     "Term",
+    "TimetableEntry",
     "User",
     "UserRole",
 ]

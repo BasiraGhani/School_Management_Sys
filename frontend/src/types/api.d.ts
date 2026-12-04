@@ -498,6 +498,72 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/me/timetable': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * My Timetable
+     * @description The signed-in user's week; empty without a staff record.
+     */
+    get: operations['my_timetable_api_v1_me_timetable_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/periods': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Periods
+     * @description In order. With `shift_id`: that shift's periods and those for every shift.
+     */
+    get: operations['list_periods_api_v1_periods_get']
+    put?: never
+    /**
+     * Create Period
+     * @description 409 `date_overlap` when the times overlap another period of the same shift.
+     */
+    post: operations['create_period_api_v1_periods_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/periods/{period_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Period */
+    get: operations['read_period_api_v1_periods__period_id__get']
+    put?: never
+    post?: never
+    /**
+     * Delete Period
+     * @description 409 `has_dependents` while lessons are planned in it.
+     */
+    delete: operations['delete_period_api_v1_periods__period_id__delete']
+    options?: never
+    head?: never
+    /** Update Period */
+    patch: operations['update_period_api_v1_periods__period_id__patch']
+    trace?: never
+  }
   '/api/v1/sections': {
     parameters: {
       query?: never
@@ -623,6 +689,32 @@ export interface paths {
      */
     get: operations['roster_api_v1_sections__section_id__roster_get']
     put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/sections/{section_id}/timetable': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Section Timetable
+     * @description The section's week, by day and period.
+     */
+    get: operations['section_timetable_api_v1_sections__section_id__timetable_get']
+    /**
+     * Replace Timetable
+     * @description Replace the whole week. Field errors per item (`day_off`, `break_period`,
+     *     `other_shift`, `not_in_curriculum`, `no_teacher`, `duplicate`); a teacher clash is 409
+     *     `timetable_conflict` with `details.conflicts`. Nothing changes on any error.
+     */
+    put: operations['replace_timetable_api_v1_sections__section_id__timetable_put']
     post?: never
     delete?: never
     options?: never
@@ -807,6 +899,26 @@ export interface paths {
      * @description Active, on leave or left. Leaving deactivates the linked user account.
      */
     post: operations['change_status_api_v1_staff__staff_id__status_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/staff/{staff_id}/timetable': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Staff Timetable
+     * @description A teacher's week across sections.
+     */
+    get: operations['staff_timetable_api_v1_staff__staff_id__timetable_get']
+    put?: never
+    post?: never
     delete?: never
     options?: never
     head?: never
@@ -1688,6 +1800,56 @@ export interface components {
       /** Roll No */
       roll_no?: number | null
     }
+    /** EntryItem */
+    EntryItem: {
+      /**
+       * Day Of Week
+       * @description 0 = Saturday … 6 = Friday
+       */
+      day_of_week: number
+      /** Period Id */
+      period_id: number
+      /** Subject Id */
+      subject_id: number
+    }
+    /**
+     * EntryRead
+     * @description A timetable cell: where, when, what and who.
+     */
+    EntryRead: {
+      /** Day Of Week */
+      day_of_week: number
+      /**
+       * End Time
+       * Format: time
+       */
+      end_time: string
+      /** Grade Level Name */
+      grade_level_name: string
+      /** Period Id */
+      period_id: number
+      /** Period Name */
+      period_name: string
+      /** Section Id */
+      section_id: number
+      /** Section Name */
+      section_name: string
+      /** Staff Id */
+      staff_id: number
+      /** Staff Name */
+      staff_name: string
+      /**
+       * Start Time
+       * Format: time
+       */
+      start_time: string
+      /** Subject Code */
+      subject_code: string
+      /** Subject Id */
+      subject_id: number
+      /** Subject Name */
+      subject_name: string
+    }
     /** GradeLevelCreate */
     GradeLevelCreate: {
       /** Level Number */
@@ -2002,6 +2164,17 @@ export interface components {
       /** Total */
       total: number
     }
+    /** Page[EntryRead] */
+    Page_EntryRead_: {
+      /** Items */
+      items: components['schemas']['EntryRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
     /** Page[GradeLevelRead] */
     Page_GradeLevelRead_: {
       /** Items */
@@ -2017,6 +2190,17 @@ export interface components {
     Page_GuardianRead_: {
       /** Items */
       items: components['schemas']['GuardianRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[PeriodRead] */
+    Page_PeriodRead_: {
+      /** Items */
+      items: components['schemas']['PeriodRead'][]
       /** Page */
       page: number
       /** Page Size */
@@ -2155,6 +2339,78 @@ export interface components {
       page_size: number
       /** Total */
       total: number
+    }
+    /** PeriodCreate */
+    PeriodCreate: {
+      /**
+       * End Time
+       * Format: time
+       */
+      end_time: string
+      /**
+       * Is Break
+       * @default false
+       */
+      is_break: boolean
+      /**
+       * Name
+       * @example Period 1
+       */
+      name: string
+      /**
+       * Shift Id
+       * @description null: periods for every shift
+       */
+      shift_id?: number | null
+      /**
+       * Sort Order
+       * @description Default: after the last.
+       */
+      sort_order?: number | null
+      /**
+       * Start Time
+       * Format: time
+       */
+      start_time: string
+    }
+    /** PeriodRead */
+    PeriodRead: {
+      /**
+       * End Time
+       * Format: time
+       */
+      end_time: string
+      /** Id */
+      id: number
+      /** Is Break */
+      is_break: boolean
+      /** Name */
+      name: string
+      /** Shift Id */
+      shift_id: number | null
+      /** Sort Order */
+      sort_order: number
+      /**
+       * Start Time
+       * Format: time
+       */
+      start_time: string
+    }
+    /**
+     * PeriodUpdate
+     * @description PATCH: omitted fields are unchanged. A period stays in its shift.
+     */
+    PeriodUpdate: {
+      /** End Time */
+      end_time?: string | null
+      /** Is Break */
+      is_break?: boolean | null
+      /** Name */
+      name?: string | null
+      /** Sort Order */
+      sort_order?: number | null
+      /** Start Time */
+      start_time?: string | null
     }
     /**
      * Permission
@@ -4482,6 +4738,201 @@ export interface operations {
       }
     }
   }
+  my_timetable_api_v1_me_timetable_get: {
+    parameters: {
+      query?: {
+        /** @description Default: the current year */
+        academic_year_id?: number | null
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_EntryRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_periods_api_v1_periods_get: {
+    parameters: {
+      query?: {
+        shift_id?: number | null
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_PeriodRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_period_api_v1_periods_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PeriodCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PeriodRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_period_api_v1_periods__period_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        period_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PeriodRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  delete_period_api_v1_periods__period_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        period_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_period_api_v1_periods__period_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        period_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PeriodUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PeriodRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   list_sections_api_v1_sections_get: {
     parameters: {
       query?: {
@@ -4808,6 +5259,75 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['Page_RosterEntry_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  section_timetable_api_v1_sections__section_id__timetable_get: {
+    parameters: {
+      query?: {
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path: {
+        section_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_EntryRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  replace_timetable_api_v1_sections__section_id__timetable_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        section_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['EntryItem'][]
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['EntryRead'][]
         }
       }
       /** @description Validation Error */
@@ -5369,6 +5889,42 @@ export interface operations {
         content: {
           'application/json':
             components['schemas']['StaffReadWithSalary'] | components['schemas']['StaffRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  staff_timetable_api_v1_staff__staff_id__timetable_get: {
+    parameters: {
+      query?: {
+        /** @description Default: the current year */
+        academic_year_id?: number | null
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path: {
+        staff_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_EntryRead_']
         }
       }
       /** @description Validation Error */

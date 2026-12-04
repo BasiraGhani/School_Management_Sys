@@ -29,6 +29,7 @@ from app.modules.subjects.router import router as subjects_router
 from app.modules.system.router import router as system_router
 from app.modules.system.service import app_version
 from app.modules.teaching.router import router as teaching_router
+from app.modules.timetable.router import router as timetable_router
 from app.modules.users.router import router as users_router
 
 logger = logging.getLogger("app.startup")
@@ -95,6 +96,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(enrollments_router)
     api.include_router(staff_router)
     api.include_router(teaching_router)
+    api.include_router(timetable_router)
     app.include_router(api)
 
     return app

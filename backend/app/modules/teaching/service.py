@@ -6,7 +6,9 @@ Rules:
 - an assigned subject must be in the curriculum of the section's grade (422
   `not_in_curriculum`); a subject appears once per section (422 `duplicate`);
 - nothing changes in a closed year (409 `year_closed`);
-- `replace_assignments` checks the whole list before changing anything.
+- `replace_assignments` checks the whole list before changing anything; a subject's timetable
+  entries move to its new teacher, or the change is refused (409 `timetable_conflict`,
+  `in_timetable`).
 """
 
 from typing import Any
@@ -32,6 +34,7 @@ from app.modules.teaching.schemas import (
     TaughtSection,
     TaughtSubject,
 )
+from app.modules.timetable.service import apply_assignment_changes
 from app.modules.users.models import User
 
 
@@ -127,6 +130,10 @@ def replace_assignments(
             errors.append({"field": f"{index}.staff_id", "code": problem})
     if errors:
         raise ValidationFailed(errors)
+    # The timetable follows: a subject's lessons move to its new teacher, or nothing changes.
+    apply_assignment_changes(
+        db, section=section, new_teachers={i.subject_id: i.staff_id for i in items}
+    )
 
     before = [_summary(a) for a in db.scalars(_assignments(section))]
     rows = {
