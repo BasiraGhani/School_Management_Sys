@@ -6,70 +6,37 @@ admission number, phones and tazkira numbers. Optional text left blank is stored
 
 import datetime as dt
 from datetime import date, datetime
-from typing import Annotated, Self
+from typing import Self
 
 from pydantic import (
-    AfterValidator,
     BaseModel,
-    BeforeValidator,
     ConfigDict,
     Field,
-    StringConstraints,
     model_validator,
 )
 from pydantic_core import PydanticCustomError
 
-from app.core import clock
-from app.core.text import normalize_digits
+from app.core.fields import (
+    IdNumber,
+    Opt100,
+    Opt200,
+    OptLong,
+    OptPhone,
+    PastDate,
+    PhoneText,
+    RunningNo,
+    Text100,
+    Text150,
+    Text500,
+)
 from app.modules.enrollments.models import EnrollmentStatus
 from app.modules.students.models import GuardianRelation, StudentGender, StudentStatus
 
 MAX_GUARDIANS = 10
 
 
-def _blank_to_none(value: object) -> object:
-    return None if isinstance(value, str) and not value.strip() else value
-
-
-def _latin_digits(value: object) -> object:
-    return normalize_digits(value) if isinstance(value, str) else value
-
-
-def _not_in_future(value: date | None) -> date | None:
-    if value is not None and value > clock.today():
-        raise PydanticCustomError("in_future", "This date is in the future.")
-    return value
-
-
-Blank = BeforeValidator(_blank_to_none)
-Digits = BeforeValidator(_latin_digits)
-
-Text100 = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
-Text150 = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=150)]
-Text200 = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
-Text500 = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
-LongText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=5000)]
-Opt100 = Annotated[Text100 | None, Blank]
-Opt200 = Annotated[Text200 | None, Blank]
-OptLong = Annotated[LongText | None, Blank]
-
-PhoneText = Annotated[
-    str,
-    Digits,
-    StringConstraints(
-        strip_whitespace=True, min_length=3, max_length=30, pattern=r"^[0-9+()\- ]+$"
-    ),
-]
-OptPhone = Annotated[PhoneText | None, Blank]
-IdNumber = Annotated[
-    Annotated[str, Digits, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
-    | None,
-    Blank,
-]
-AdmissionNo = Annotated[
-    str, Digits, StringConstraints(strip_whitespace=True, min_length=1, max_length=30)
-]
-BirthDate = Annotated[date | None, AfterValidator(_not_in_future)]
+AdmissionNo = RunningNo
+BirthDate = PastDate
 
 
 # --- guardians --------------------------------------------------------------------------------

@@ -48,6 +48,8 @@ backend/
       clock.py           now_utc(), today() in school time zone
       storage.py         Storage protocol, LocalStorage
       files.py           detect_type() by content, size limits
+      images.py          prepare_photo(): student and staff photos checked and re-encoded
+      fields.py          shared request field types (names, phones, ID and running numbers, past dates)
       text.py            normalize_digits(), normalize_search_text()
     modules/
       <feature>/

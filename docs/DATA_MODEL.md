@@ -228,6 +228,7 @@ base_salary     money     default 0
 status          enum(active, on_leave, left)   IX
 user_id         → users?  UQ
 photo_path      str(500)?
+search_text     str(400)  IX      normalised names + staff_no + phone
 ```
 
 ### teaching_assignments (P4-02)

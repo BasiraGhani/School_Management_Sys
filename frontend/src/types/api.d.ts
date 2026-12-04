@@ -669,6 +669,109 @@ export interface paths {
     patch: operations['update_shift_api_v1_shifts__shift_id__patch']
     trace?: never
   }
+  '/api/v1/staff': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Staff
+     * @description By name by default; sortable by `name`, `staff_no` or `hire_date`.
+     */
+    get: operations['list_staff_api_v1_staff_get']
+    put?: never
+    /** Create Staff */
+    post: operations['create_staff_api_v1_staff_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/staff/{staff_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Staff */
+    get: operations['read_staff_api_v1_staff__staff_id__get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    /** Update Staff */
+    patch: operations['update_staff_api_v1_staff__staff_id__patch']
+    trace?: never
+  }
+  '/api/v1/staff/{staff_id}/photo': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Photo */
+    get: operations['read_photo_api_v1_staff__staff_id__photo_get']
+    put?: never
+    /** Upload Photo */
+    post: operations['upload_photo_api_v1_staff__staff_id__photo_post']
+    /** Delete Photo */
+    delete: operations['delete_photo_api_v1_staff__staff_id__photo_delete']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/staff/{staff_id}/status': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Change Status
+     * @description Active, on leave or left. Leaving deactivates the linked user account.
+     */
+    post: operations['change_status_api_v1_staff__staff_id__status_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/staff/{staff_id}/user': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Create User
+     * @description A user account named after the staff member, with a temporary password shown once.
+     *     409 `already_linked` if they have one; 409 `duplicate` for a taken username.
+     */
+    post: operations['create_user_api_v1_staff__staff_id__user_post']
+    /**
+     * Unlink User
+     * @description The account stays as it is; it is only no longer this staff member's.
+     */
+    delete: operations['unlink_user_api_v1_staff__staff_id__user_delete']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/students': {
     parameters: {
       query?: never
@@ -1271,6 +1374,14 @@ export interface components {
        */
       file: string
     }
+    /** Body_upload_photo_api_v1_staff__staff_id__photo_post */
+    Body_upload_photo_api_v1_staff__staff_id__photo_post: {
+      /**
+       * File
+       * @description JPEG, PNG or WebP, at most 2 MB
+       */
+      file: string
+    }
     /** Body_upload_photo_api_v1_students__student_id__photo_post */
     Body_upload_photo_api_v1_students__student_id__photo_post: {
       /**
@@ -1622,6 +1733,15 @@ export interface components {
      * @enum {string}
      */
     Language: 'en' | 'fa' | 'ps'
+    /** LinkedUser */
+    LinkedUser: {
+      /** Id */
+      id: number
+      /** Is Active */
+      is_active: boolean
+      /** Username */
+      username: string
+    }
     /** LoginRequest */
     LoginRequest: {
       /** Password */
@@ -1788,6 +1908,28 @@ export interface components {
     Page_ShiftRead_: {
       /** Items */
       items: components['schemas']['ShiftRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[StaffReadWithSalary] */
+    Page_StaffReadWithSalary_: {
+      /** Items */
+      items: components['schemas']['StaffReadWithSalary'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[StaffRead] */
+    Page_StaffRead_: {
+      /** Items */
+      items: components['schemas']['StaffRead'][]
       /** Page */
       page: number
       /** Page Size */
@@ -2252,6 +2394,201 @@ export interface components {
       name?: string | null
       /** Start Time */
       start_time?: string | null
+    }
+    /** StaffCreate */
+    StaffCreate: {
+      /** Address */
+      address?: string | null
+      /**
+       * Base Salary
+       * @description Needs `staff:read_salary` to set.
+       * @default 0
+       */
+      base_salary: number
+      /** Email */
+      email?: string | null
+      /** Father Name */
+      father_name?: string | null
+      /** First Name */
+      first_name: string
+      gender: components['schemas']['StaffGender']
+      /** Hire Date */
+      hire_date?: string | null
+      /** Last Name */
+      last_name?: string | null
+      /** Phone */
+      phone?: string | null
+      /** Qualification */
+      qualification?: string | null
+      /**
+       * Staff No
+       * @description Leave out to get the next number.
+       */
+      staff_no?: string | null
+      staff_type: components['schemas']['StaffType']
+      /** Tazkira No */
+      tazkira_no?: string | null
+    }
+    /**
+     * StaffGender
+     * @enum {string}
+     */
+    StaffGender: 'male' | 'female'
+    /** StaffPhoto */
+    StaffPhoto: {
+      /** Photo Url */
+      photo_url: string
+    }
+    /**
+     * StaffRead
+     * @description A staff member without the salary.
+     */
+    StaffRead: {
+      /** Address */
+      address: string | null
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Email */
+      email: string | null
+      /** Father Name */
+      father_name: string | null
+      /** First Name */
+      first_name: string
+      gender: components['schemas']['StaffGender']
+      /** Hire Date */
+      hire_date: string | null
+      /** Id */
+      id: number
+      /** Last Name */
+      last_name: string | null
+      /** Phone */
+      phone: string | null
+      /** Photo Url */
+      photo_url: string | null
+      /** Qualification */
+      qualification: string | null
+      /** Staff No */
+      staff_no: string
+      staff_type: components['schemas']['StaffType']
+      status: components['schemas']['StaffStatus']
+      /** Tazkira No */
+      tazkira_no: string | null
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string
+      user: components['schemas']['LinkedUser'] | null
+    }
+    /**
+     * StaffReadWithSalary
+     * @description A staff member with the salary, for users with `staff:read_salary`.
+     */
+    StaffReadWithSalary: {
+      /** Address */
+      address: string | null
+      /** Base Salary */
+      base_salary: number
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Email */
+      email: string | null
+      /** Father Name */
+      father_name: string | null
+      /** First Name */
+      first_name: string
+      gender: components['schemas']['StaffGender']
+      /** Hire Date */
+      hire_date: string | null
+      /** Id */
+      id: number
+      /** Last Name */
+      last_name: string | null
+      /** Phone */
+      phone: string | null
+      /** Photo Url */
+      photo_url: string | null
+      /** Qualification */
+      qualification: string | null
+      /** Staff No */
+      staff_no: string
+      staff_type: components['schemas']['StaffType']
+      status: components['schemas']['StaffStatus']
+      /** Tazkira No */
+      tazkira_no: string | null
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string
+      user: components['schemas']['LinkedUser'] | null
+    }
+    /**
+     * StaffStatus
+     * @enum {string}
+     */
+    StaffStatus: 'active' | 'on_leave' | 'left'
+    /** StaffStatusChange */
+    StaffStatusChange: {
+      /** Reason */
+      reason?: string | null
+      status: components['schemas']['StaffStatus']
+    }
+    /**
+     * StaffType
+     * @enum {string}
+     */
+    StaffType: 'teacher' | 'administrative' | 'support'
+    /**
+     * StaffUpdate
+     * @description PATCH: omitted fields are unchanged. Status changes go through `POST …/status`.
+     */
+    StaffUpdate: {
+      /** Address */
+      address?: string | null
+      /**
+       * Base Salary
+       * @description Needs `staff:read_salary` to set.
+       */
+      base_salary?: number | null
+      /** Email */
+      email?: string | null
+      /** Father Name */
+      father_name?: string | null
+      /** First Name */
+      first_name?: string | null
+      gender?: components['schemas']['StaffGender'] | null
+      /** Hire Date */
+      hire_date?: string | null
+      /** Last Name */
+      last_name?: string | null
+      /** Phone */
+      phone?: string | null
+      /** Qualification */
+      qualification?: string | null
+      /** Staff No */
+      staff_no?: string | null
+      staff_type?: components['schemas']['StaffType'] | null
+      /** Tazkira No */
+      tazkira_no?: string | null
+    }
+    /**
+     * StaffUserCreate
+     * @description `POST /staff/{id}/user`: a user account for the staff member. Name, email and phone come
+     *     from the staff record.
+     */
+    StaffUserCreate: {
+      preferred_language?: components['schemas']['Language'] | null
+      /** Roles */
+      roles: components['schemas']['Role'][]
+      /** Username */
+      username: string
     }
     /** StatusChange */
     StatusChange: {
@@ -4387,6 +4724,346 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['ShiftRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_staff_api_v1_staff_get: {
+    parameters: {
+      query?: {
+        /** @description Names, staff number or phone */
+        q?: string | null
+        staff_type?: components['schemas']['StaffType'] | null
+        status?: components['schemas']['StaffStatus'] | null
+        /** @description Field to sort by; prefix with '-' for descending. */
+        sort?: string | null
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json':
+            | components['schemas']['Page_StaffReadWithSalary_']
+            | components['schemas']['Page_StaffRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_staff_api_v1_staff_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StaffCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json':
+            components['schemas']['StaffReadWithSalary'] | components['schemas']['StaffRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_staff_api_v1_staff__staff_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        staff_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json':
+            components['schemas']['StaffReadWithSalary'] | components['schemas']['StaffRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_staff_api_v1_staff__staff_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        staff_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StaffUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json':
+            components['schemas']['StaffReadWithSalary'] | components['schemas']['StaffRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_photo_api_v1_staff__staff_id__photo_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        staff_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'image/jpeg': unknown
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  upload_photo_api_v1_staff__staff_id__photo_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        staff_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'multipart/form-data': components['schemas']['Body_upload_photo_api_v1_staff__staff_id__photo_post']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StaffPhoto']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  delete_photo_api_v1_staff__staff_id__photo_delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        staff_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  change_status_api_v1_staff__staff_id__status_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        staff_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StaffStatusChange']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json':
+            components['schemas']['StaffReadWithSalary'] | components['schemas']['StaffRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_user_api_v1_staff__staff_id__user_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        staff_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StaffUserCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UserCreated']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  unlink_user_api_v1_staff__staff_id__user_delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        staff_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json':
+            components['schemas']['StaffReadWithSalary'] | components['schemas']['StaffRead']
         }
       }
       /** @description Validation Error */
