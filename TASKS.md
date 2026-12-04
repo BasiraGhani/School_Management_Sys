@@ -21,7 +21,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 1 Authentication and users | 7 / 7 |
 | 2 School setup | 6 / 6 |
 | 3 Students | 6 / 6 |
-| 4 Staff and timetable | 4 / 5 |
+| 4 Staff and timetable | 5 / 5 |
 | 5 Attendance | 2 / 5 |
 | 6 Exams and results | 0 / 7 |
 | 7 Fees and finance | 0 / 10 |
@@ -482,7 +482,7 @@ Update the count for your phase when you tick a task.
   - Creating a user account shows the temporary password once.
 
 ### P4-05 · Frontend: assignments and timetable · L
-- [ ] Not started
+- [x] Done 2026-12-04
 - **Depends on:** P4-03, P4-04, P3-05
 - **Refs:** FR-TCH-1…5
 - **Scope**

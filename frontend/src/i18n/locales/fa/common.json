@@ -14,7 +14,9 @@
     "subjects": "مضامین",
     "curriculum": "نصاب تعلیمی",
     "students": "شاگردان",
-    "staff": "کارمندان"
+    "staff": "کارمندان",
+    "myTimetable": "تقسیم اوقات من",
+    "periods": "ساعات درسی"
   },
   "shell": {
     "openNavigation": "باز کردن مینو",

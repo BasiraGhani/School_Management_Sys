@@ -14,7 +14,9 @@
     "subjects": "Subjects",
     "curriculum": "Curriculum",
     "students": "Students",
-    "staff": "Staff"
+    "staff": "Staff",
+    "myTimetable": "My timetable",
+    "periods": "Periods"
   },
   "shell": {
     "openNavigation": "Open menu",

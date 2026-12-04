@@ -89,7 +89,8 @@
   },
   "profile": {
     "details": "Details",
-    "changePhoto": "Change photo"
+    "changePhoto": "Change photo",
+    "timetable": "Timetable"
   },
   "account": {
     "title": "User account",

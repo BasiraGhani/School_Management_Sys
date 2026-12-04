@@ -282,7 +282,7 @@ frontend/src/
 
 Printouts are HTML pages rendered by the frontend under `/print/...` routes inside `PrintLayout`, printed with the browser. No server-side PDF in v1.
 
-- `@page` sizes: A4 portrait by default; receipt has an A5 variant.
+- `@page` sizes: A4 portrait by default; A4 landscape for timetables (`<PrintLayout orientation="landscape">`, the named page `landscape` in `src/index.css`); receipt has an A5 variant.
 - The header (school name, logo, address) comes from settings.
 - Print pages follow the UI language and direction, hide all navigation, and avoid page breaks inside table rows and cards.
 - `<PrintLayout title subtitle>` (`src/components/PrintLayout.tsx`) gives the A4 sheet, the school header from settings (logo, name, document header, address, phone), a "printed on" line, and a screen-only toolbar (Back, Print). Print routes live under `/print/...` outside the app shell, inside `RequireAuth` and the same permission guard as the screen they print. `@page` (A4 portrait, 12 mm margins) is in `src/index.css`. First use: the class list, `/print/roster/:sectionId`.

@@ -105,6 +105,9 @@
     "filterShift": "نوبت",
     "filterGender": "شاگردان",
     "all": "همه",
-    "roster": "فهرست صنف {{name}}"
+    "roster": "فهرست صنف {{name}}",
+    "teaching": "استادان و تقسیم اوقات",
+    "teachersOf": "استادان {{name}}",
+    "timetableOf": "تقسیم اوقات {{name}}"
   }
 }

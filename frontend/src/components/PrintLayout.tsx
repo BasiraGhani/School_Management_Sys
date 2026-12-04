@@ -1,3 +1,4 @@
+import { cn } from 'cn'
 import { ArrowLeft, Printer } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,6 +11,8 @@ import { useFormat } from '@/lib/settings/useFormat'
 interface PrintLayoutProps {
   title: string
   subtitle?: string
+  /** A4 portrait (default) or landscape, e.g. for a timetable. */
+  orientation?: 'portrait' | 'landscape'
   children: ReactNode
 }
 
@@ -18,7 +21,12 @@ interface PrintLayoutProps {
  * address, phone, document header), the UI language and direction, no navigation. The
  * toolbar is for the screen only. Rows and cards should carry `break-inside-avoid`.
  */
-export function PrintLayout({ title, subtitle, children }: PrintLayoutProps) {
+export function PrintLayout({
+  title,
+  subtitle,
+  orientation = 'portrait',
+  children,
+}: PrintLayoutProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const format = useFormat()
@@ -37,7 +45,14 @@ export function PrintLayout({ title, subtitle, children }: PrintLayoutProps) {
         </Button>
       </div>
 
-      <article className="mx-auto my-6 w-full max-w-[210mm] bg-white p-[12mm] text-black shadow print:my-0 print:max-w-none print:p-0 print:shadow-none">
+      <article
+        className={cn(
+          'mx-auto my-6 w-full bg-white p-[12mm] text-black shadow',
+          'print:my-0 print:max-w-none print:p-0 print:shadow-none',
+          // The landscape sheet uses the named page in index.css.
+          orientation === 'landscape' ? 'print-landscape max-w-[297mm]' : 'max-w-[210mm]',
+        )}
+      >
         <header className="mb-4 flex items-center gap-4 border-b-2 border-black pb-3">
           {logoUrl && <img src={logoUrl} alt="" className="size-16 shrink-0 object-contain" />}
           <div className="flex min-w-0 flex-1 flex-col">

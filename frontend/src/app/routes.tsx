@@ -16,6 +16,18 @@ import { SettingsPage } from '@/features/settings/pages/SettingsPage'
 import { StaffFormPage } from '@/features/staff/pages/StaffFormPage'
 import { StaffPage } from '@/features/staff/pages/StaffPage'
 import { StaffProfilePage } from '@/features/staff/pages/StaffProfilePage'
+import { SectionTeachingPage } from '@/features/teaching/pages/SectionTeachingPage'
+import { PeriodsPage } from '@/features/timetable/pages/PeriodsPage'
+import {
+  PrintMyTimetablePage,
+  PrintSectionTimetablePage,
+  PrintStaffTimetablePage,
+} from '@/features/timetable/pages/PrintTimetablePage'
+import { SectionTimetablePage } from '@/features/timetable/pages/SectionTimetablePage'
+import {
+  MyTimetablePage,
+  StaffTimetablePage,
+} from '@/features/timetable/pages/TeacherTimetablePage'
 import { AdmissionPage } from '@/features/students/pages/AdmissionPage'
 import { EditStudentPage } from '@/features/students/pages/EditStudentPage'
 import { PrintRosterPage } from '@/features/students/pages/PrintRosterPage'
@@ -36,6 +48,37 @@ export const routes: RouteObject[] = [
         <RequirePermission permission="students:read">
           <PrintRosterPage />
         </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/print/timetable/section/:sectionId',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="timetable:read">
+          <PrintSectionTimetablePage />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/print/timetable/staff/:staffId',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="timetable:read">
+          <RequirePermission permission="staff:read">
+            <PrintStaffTimetablePage />
+          </RequirePermission>
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+  {
+    // Any signed-in user: empty without a staff record, like the screen.
+    path: '/print/timetable/me',
+    element: (
+      <RequireAuth>
+        <PrintMyTimetablePage />
       </RequireAuth>
     ),
   },
@@ -149,6 +192,41 @@ export const routes: RouteObject[] = [
         element: (
           <RequirePermission permission="staff:read">
             <StaffProfilePage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'staff/:staffId/timetable',
+        element: (
+          <RequirePermission permission="timetable:read">
+            <RequirePermission permission="staff:read">
+              <StaffTimetablePage />
+            </RequirePermission>
+          </RequirePermission>
+        ),
+      },
+      { path: 'my-timetable', element: <MyTimetablePage /> },
+      {
+        path: 'periods',
+        element: (
+          <RequirePermission permission="timetable:read">
+            <PeriodsPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'sections/:sectionId/teaching',
+        element: (
+          <RequirePermission permission="academics:read">
+            <SectionTeachingPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'sections/:sectionId/timetable',
+        element: (
+          <RequirePermission permission="timetable:read">
+            <SectionTimetablePage />
           </RequirePermission>
         ),
       },

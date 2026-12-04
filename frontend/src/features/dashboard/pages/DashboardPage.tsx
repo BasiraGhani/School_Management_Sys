@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { MyClassesCard } from '@/features/teaching/components/MyClassesCard'
 import { useFormat } from '@/lib/settings/useFormat'
 
 const CARDS = ['students', 'attendance', 'fees'] as const
@@ -19,6 +20,7 @@ export function DashboardPage() {
         <h1 className="text-2xl font-semibold">{t('title')}</h1>
         <p className="text-sm text-muted-foreground">{t('today', { date: today })}</p>
       </div>
+      <MyClassesCard />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {CARDS.map((card) => (
           <Card key={card}>
