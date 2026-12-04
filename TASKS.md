@@ -22,7 +22,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 2 School setup | 6 / 6 |
 | 3 Students | 6 / 6 |
 | 4 Staff and timetable | 4 / 5 |
-| 5 Attendance | 1 / 5 |
+| 5 Attendance | 2 / 5 |
 | 6 Exams and results | 0 / 7 |
 | 7 Fees and finance | 0 / 10 |
 | 8 Dashboard and reports | 0 / 3 |
@@ -514,7 +514,7 @@ Update the count for your phase when you tick a task.
   - Saving twice for the same day updates rather than duplicates; the audit record states how many statuses changed.
 
 ### P5-02 · Attendance registers and summaries API · M
-- [ ] Not started
+- [x] Done 2026-12-04
 - **Depends on:** P5-01
 - **Refs:** FR-ATT-3…5; ARCH §10
 - **Scope**

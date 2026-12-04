@@ -147,6 +147,27 @@ export interface paths {
     patch: operations['update_term_api_v1_academic_years__year_id__terms__term_id__patch']
     trace?: never
   }
+  '/api/v1/attendance/daily-summary': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Daily Summary
+     * @description Every section of that day's academic year, by grade and name: taken or not, with
+     *     totals. Teachers see only their own sections.
+     */
+    get: operations['daily_summary_api_v1_attendance_daily_summary_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/audit-logs': {
     parameters: {
       query?: never
@@ -660,6 +681,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/sections/{section_id}/attendance/register': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Attendance Register
+     * @description Every day of the month for each of the section's students, with per-student totals.
+     */
+    get: operations['attendance_register_api_v1_sections__section_id__attendance_register_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/sections/{section_id}/class-teacher': {
     parameters: {
       query?: never
@@ -1089,6 +1130,26 @@ export interface paths {
     head?: never
     /** Update Student */
     patch: operations['update_student_api_v1_students__student_id__patch']
+    trace?: never
+  }
+  '/api/v1/students/{student_id}/attendance/summary': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Student Attendance Summary
+     * @description Counts per status for each month of the year, and the absence percentage.
+     */
+    get: operations['student_attendance_summary_api_v1_students__student_id__attendance_summary_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
     trace?: never
   }
   '/api/v1/students/{student_id}/documents': {
@@ -1555,6 +1616,40 @@ export interface components {
       /** Note */
       note?: string | null
       status: components['schemas']['AttendanceStatus']
+    }
+    /**
+     * AttendanceRegister
+     * @description A month of a section's attendance in the school's calendar (FR-ATT-3).
+     */
+    AttendanceRegister: {
+      /** Academic Year Name */
+      academic_year_name: string
+      /** Calendar */
+      calendar: string
+      /** Days */
+      days: components['schemas']['RegisterDay'][]
+      /**
+       * End Date
+       * Format: date
+       */
+      end_date: string
+      /** Grade Level Name */
+      grade_level_name: string
+      /** Month */
+      month: number
+      /** Section Id */
+      section_id: number
+      /** Section Name */
+      section_name: string
+      /**
+       * Start Date
+       * Format: date
+       */
+      start_date: string
+      /** Students */
+      students: components['schemas']['RegisterStudent'][]
+      /** Year */
+      year: number
     }
     /**
      * AttendanceRow
@@ -2176,6 +2271,40 @@ export interface components {
       phone?: string | null
       preferred_language?: components['schemas']['Language'] | null
     }
+    /** MonthSummary */
+    MonthSummary: {
+      /**
+       * Absent
+       * @default 0
+       */
+      absent: number
+      /** Days Taken */
+      days_taken: number
+      /**
+       * Late
+       * @default 0
+       */
+      late: number
+      /**
+       * Leave
+       * @default 0
+       */
+      leave: number
+      /** Month */
+      month: number
+      /**
+       * Present
+       * @default 0
+       */
+      present: number
+      /**
+       * Sick
+       * @default 0
+       */
+      sick: number
+      /** Year */
+      year: number
+    }
     /**
      * MyTeaching
      * @description The signed-in user's classes in a year; empty without a staff record.
@@ -2317,6 +2446,17 @@ export interface components {
     Page_RosterEntry_: {
       /** Items */
       items: components['schemas']['RosterEntry'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[SectionDaySummary] */
+    Page_SectionDaySummary_: {
+      /** Items */
+      items: components['schemas']['SectionDaySummary'][]
       /** Page */
       page: number
       /** Page Size */
@@ -2574,6 +2714,65 @@ export interface components {
       /** School Name */
       school_name: string
     }
+    /** RegisterDay */
+    RegisterDay: {
+      /**
+       * Date
+       * Format: date
+       */
+      date: string
+      /**
+       * Day
+       * @description Day of the month in the school's calendar.
+       */
+      day: number
+      /** Is Day Off */
+      is_day_off: boolean
+      /** Taken */
+      taken: boolean
+      /**
+       * Weekday
+       * @description 0 = Saturday … 6 = Friday
+       */
+      weekday: number
+    }
+    /** RegisterStudent */
+    RegisterStudent: {
+      /**
+       * Absence Percent X100
+       * @description Absent days ÷ days taken, in hundredths.
+       */
+      absence_percent_x100: number
+      /** Admission No */
+      admission_no: string
+      /** Days Taken */
+      days_taken: number
+      /**
+       * Enrolled On
+       * Format: date
+       */
+      enrolled_on: string
+      /** Enrollment Id */
+      enrollment_id: number
+      /** Father Name */
+      father_name: string
+      /** First Name */
+      first_name: string
+      /** Last Name */
+      last_name: string | null
+      /** Left On */
+      left_on: string | null
+      /** Roll No */
+      roll_no: number | null
+      /**
+       * Statuses
+       * @description One per day of `days`: null when not taken or not enrolled that day.
+       */
+      statuses: (components['schemas']['AttendanceStatus'] | null)[]
+      /** Student Id */
+      student_id: number
+      totals: components['schemas']['StatusCounts']
+    }
     /** Renumber */
     Renumber: {
       /** @default name */
@@ -2723,6 +2922,27 @@ export interface components {
       room?: string | null
       /** Shift Id */
       shift_id?: number | null
+    }
+    /**
+     * SectionDaySummary
+     * @description One section on one day: taken or not, with totals (FR-ATT-5).
+     */
+    SectionDaySummary: {
+      counts: components['schemas']['StatusCounts']
+      /** Grade Level Name */
+      grade_level_name: string
+      /** On Roll */
+      on_roll: number
+      /** Section Id */
+      section_id: number
+      /** Section Name */
+      section_name: string
+      /** Shift Name */
+      shift_name: string | null
+      /** Taken */
+      taken: boolean
+      /** Taken By */
+      taken_by: string | null
     }
     /**
      * SectionGender
@@ -3107,6 +3327,58 @@ export interface components {
       /** Reason */
       reason: string
       status: components['schemas']['StudentStatus']
+    }
+    /** StatusCounts */
+    StatusCounts: {
+      /**
+       * Absent
+       * @default 0
+       */
+      absent: number
+      /**
+       * Late
+       * @default 0
+       */
+      late: number
+      /**
+       * Leave
+       * @default 0
+       */
+      leave: number
+      /**
+       * Present
+       * @default 0
+       */
+      present: number
+      /**
+       * Sick
+       * @default 0
+       */
+      sick: number
+    }
+    /**
+     * StudentAttendanceSummary
+     * @description A student's attendance in one academic year (FR-ATT-4).
+     */
+    StudentAttendanceSummary: {
+      /** Absence Percent X100 */
+      absence_percent_x100: number
+      /** Academic Year Id */
+      academic_year_id: number
+      /** Calendar */
+      calendar: string
+      /** Days Taken */
+      days_taken: number
+      /**
+       * Enrollment Id
+       * @description null: not enrolled that year.
+       */
+      enrollment_id: number | null
+      /** Months */
+      months: components['schemas']['MonthSummary'][]
+      /** Student Id */
+      student_id: number
+      totals: components['schemas']['StatusCounts']
     }
     /** StudentBrief */
     StudentBrief: {
@@ -4125,6 +4397,40 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['TermRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  daily_summary_api_v1_attendance_daily_summary_get: {
+    parameters: {
+      query: {
+        /** @description The school day (Gregorian ISO date). */
+        date: string
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_SectionDaySummary_']
         }
       }
       /** @description Validation Error */
@@ -5342,6 +5648,41 @@ export interface operations {
       }
     }
   }
+  attendance_register_api_v1_sections__section_id__attendance_register_get: {
+    parameters: {
+      query: {
+        /** @description In the school's calendar. */
+        year: number
+        month: number
+      }
+      header?: never
+      path: {
+        section_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AttendanceRegister']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   set_class_teacher_api_v1_sections__section_id__class_teacher_put: {
     parameters: {
       query?: never
@@ -6432,6 +6773,40 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['StudentRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  student_attendance_summary_api_v1_students__student_id__attendance_summary_get: {
+    parameters: {
+      query?: {
+        /** @description Default: the current year */
+        academic_year_id?: number | null
+      }
+      header?: never
+      path: {
+        student_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StudentAttendanceSummary']
         }
       }
       /** @description Validation Error */

@@ -46,7 +46,7 @@ def _may_manage(user: User) -> bool:
     return not is_scoped(user, Permission.ATTENDANCE_MANAGE)
 
 
-def _ensure_section(db: Session, user: User, section: Section) -> None:
+def ensure_section(db: Session, user: User, section: Section) -> None:
     """403 `out_of_scope` for a teacher outside their sections; managers reach every one."""
     if not _may_manage(user):
         ensure_section_in_scope(db, user, section)
@@ -82,7 +82,7 @@ def _session(db: Session, section_id: int, day: dt.date) -> AttendanceSession | 
 
 def read_day(db: Session, user: User, section: Section, day: dt.date) -> AttendanceDay:
     """The roll on `day` with each student's status, or `taken: false`."""
-    _ensure_section(db, user, section)
+    ensure_section(db, user, section)
     session = _session(db, section.id, day)
     records = {r.enrollment_id: r for r in session.records} if session else {}
     rows = []
@@ -171,7 +171,7 @@ def _counts(statuses: list[AttendanceStatus]) -> dict[str, int]:
 
 def save_day(db: Session, *, actor: User, section: Section, data: AttendanceSave) -> AttendanceDay:
     """Create or replace the section's attendance for `data.date`; all or nothing."""
-    _ensure_section(db, actor, section)
+    ensure_section(db, actor, section)
     _check_date(db, actor, section, data)
     day = data.date
     roll = list(db.scalars(enrolled_on(section.id, day)))

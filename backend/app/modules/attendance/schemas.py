@@ -59,3 +59,88 @@ class AttendanceDay(BaseModel):
     taken_at: dt.datetime | None
     is_day_off: bool
     students: list[AttendanceRow]
+
+
+# --- registers and summaries (P5-02) ----------------------------------------------------------
+
+
+class StatusCounts(BaseModel):
+    present: int = 0
+    absent: int = 0
+    late: int = 0
+    sick: int = 0
+    leave: int = 0
+
+
+class RegisterDay(BaseModel):
+    date: dt.date
+    day: int = Field(description="Day of the month in the school's calendar.")
+    weekday: int = Field(description="0 = Saturday … 6 = Friday")
+    is_day_off: bool
+    taken: bool
+
+
+class RegisterStudent(BaseModel):
+    enrollment_id: int
+    student_id: int
+    roll_no: int | None
+    admission_no: str
+    first_name: str
+    last_name: str | None
+    father_name: str
+    enrolled_on: dt.date
+    left_on: dt.date | None
+    statuses: list[AttendanceStatus | None] = Field(
+        description="One per day of `days`: null when not taken or not enrolled that day."
+    )
+    totals: StatusCounts
+    days_taken: int
+    absence_percent_x100: int = Field(description="Absent days ÷ days taken, in hundredths.")
+
+
+class AttendanceRegister(BaseModel):
+    """A month of a section's attendance in the school's calendar (FR-ATT-3)."""
+
+    section_id: int
+    section_name: str
+    grade_level_name: str
+    academic_year_name: str
+    calendar: str
+    year: int
+    month: int
+    start_date: dt.date
+    end_date: dt.date
+    days: list[RegisterDay]
+    students: list[RegisterStudent]
+
+
+class MonthSummary(StatusCounts):
+    year: int
+    month: int
+    days_taken: int
+
+
+class StudentAttendanceSummary(BaseModel):
+    """A student's attendance in one academic year (FR-ATT-4)."""
+
+    student_id: int
+    academic_year_id: int
+    enrollment_id: int | None = Field(description="null: not enrolled that year.")
+    calendar: str
+    months: list[MonthSummary]
+    totals: StatusCounts
+    days_taken: int
+    absence_percent_x100: int
+
+
+class SectionDaySummary(BaseModel):
+    """One section on one day: taken or not, with totals (FR-ATT-5)."""
+
+    section_id: int
+    section_name: str
+    grade_level_name: str
+    shift_name: str | None
+    taken: bool
+    taken_by: str | None
+    on_roll: int
+    counts: StatusCounts
