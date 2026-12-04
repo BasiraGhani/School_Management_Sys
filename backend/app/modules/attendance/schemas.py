@@ -7,6 +7,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstra
 
 from app.core.fields import Blank, not_in_future
 from app.modules.attendance.models import AttendanceStatus
+from app.modules.staff.models import StaffStatus, StaffType
 from app.modules.students.models import StudentGender
 
 Note = Annotated[
@@ -144,3 +145,78 @@ class SectionDaySummary(BaseModel):
     taken_by: str | None
     on_roll: int
     counts: StatusCounts
+
+
+# --- staff attendance (P5-03) -----------------------------------------------------------------
+
+
+class StaffRecordIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    staff_id: int = Field(ge=1)
+    status: AttendanceStatus
+    note: Note = None
+
+
+class StaffAttendanceSave(BaseModel):
+    """`PUT /staff-attendance`: one record for every active staff member; staff on leave may
+    be included."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    date: Annotated[dt.date, AfterValidator(not_in_future)]
+    records: list[StaffRecordIn] = Field(max_length=2000)
+
+
+class StaffAttendanceRow(BaseModel):
+    staff_id: int
+    staff_no: str
+    first_name: str
+    last_name: str | None
+    staff_type: StaffType
+    staff_status: StaffStatus
+    expected: bool = Field(description="Must be in a submission for this date.")
+    status: AttendanceStatus | None
+    note: str | None
+
+
+class StaffAttendanceDay(BaseModel):
+    date: dt.date
+    taken: bool
+    marked_by: str | None = Field(description="Full name of whoever saved it last.")
+    is_day_off: bool
+    staff: list[StaffAttendanceRow]
+
+
+class StaffRegisterRow(BaseModel):
+    staff_id: int
+    staff_no: str
+    first_name: str
+    last_name: str | None
+    staff_type: StaffType
+    statuses: list[AttendanceStatus | None] = Field(description="One per day of `days`.")
+    totals: StatusCounts
+    days_taken: int
+    absence_percent_x100: int
+
+
+class StaffRegister(BaseModel):
+    calendar: str
+    year: int
+    month: int
+    start_date: dt.date
+    end_date: dt.date
+    days: list[RegisterDay]
+    staff: list[StaffRegisterRow]
+
+
+class StaffAttendanceSummary(BaseModel):
+    """A staff member's attendance in one academic year, month by month."""
+
+    staff_id: int
+    academic_year_id: int
+    calendar: str
+    months: list[MonthSummary]
+    totals: StatusCounts
+    days_taken: int
+    absence_percent_x100: int

@@ -1,8 +1,9 @@
 """Student attendance: a section's day (FR-ATT-1, FR-ATT-2), its monthly register (FR-ATT-3), a
-student's year (FR-ATT-4) and the school's day (FR-ATT-5).
+student's year (FR-ATT-4) and the school's day (FR-ATT-5); staff attendance (FR-ATT-6).
 
 Read: `attendance:read`; save: `attendance:mark`. Teachers are limited to their own sections
 and to the edit window; `attendance:manage` reaches every section and date of an open year.
+Staff attendance needs `staff_attendance:manage`.
 """
 
 import datetime as dt
@@ -13,12 +14,16 @@ from fastapi import APIRouter, Depends, Path, Query
 from app.core.db import DbSession
 from app.core.pagination import Page, Pagination
 from app.core.permissions import Permission, require
-from app.modules.attendance import reports, service
+from app.modules.attendance import reports, service, staff
 from app.modules.attendance.schemas import (
     AttendanceDay,
     AttendanceRegister,
     AttendanceSave,
     SectionDaySummary,
+    StaffAttendanceDay,
+    StaffAttendanceSave,
+    StaffAttendanceSummary,
+    StaffRegister,
     StudentAttendanceSummary,
 )
 from app.modules.classes.service import get_section
@@ -28,6 +33,7 @@ router = APIRouter(tags=["attendance"])
 
 Reader = Annotated[User, Depends(require(Permission.ATTENDANCE_READ))]
 Marker = Annotated[User, Depends(require(Permission.ATTENDANCE_MARK))]
+StaffManager = Annotated[User, Depends(require(Permission.STAFF_ATTENDANCE_MANAGE))]
 SectionId = Annotated[int, Path(ge=1)]
 
 
@@ -86,3 +92,49 @@ def daily_summary(
     """Every section of that day's academic year, by grade and name: taken or not, with
     totals. Teachers see only their own sections."""
     return reports.daily_summary(db, user, date, params)
+
+
+# --- staff attendance -------------------------------------------------------------------------
+
+
+@router.get("/staff-attendance", response_model=StaffAttendanceDay)
+def read_staff_attendance(
+    _: StaffManager,
+    db: DbSession,
+    date: Annotated[dt.date, Query(description="The day (Gregorian ISO date).")],
+) -> StaffAttendanceDay:
+    """Every staff member who may be recorded that day, with their status; `expected` marks
+    those a submission must include."""
+    return staff.read_day(db, date)
+
+
+@router.put("/staff-attendance", response_model=StaffAttendanceDay)
+def save_staff_attendance(
+    body: StaffAttendanceSave, actor: StaffManager, db: DbSession
+) -> StaffAttendanceDay:
+    """Create or replace the day. 422 `missing` lists expected staff left out."""
+    return staff.save_day(db, actor=actor, data=body)
+
+
+@router.get("/staff-attendance/register", response_model=StaffRegister)
+def staff_attendance_register(
+    _: StaffManager,
+    db: DbSession,
+    year: Annotated[int, Query(ge=1, le=9999, description="In the school's calendar.")],
+    month: Annotated[int, Query(ge=1, le=12)],
+) -> StaffRegister:
+    """Every day of the month for each staff member, with totals."""
+    return staff.register(db, year=year, month=month)
+
+
+@router.get("/staff/{staff_id}/attendance/summary", response_model=StaffAttendanceSummary)
+def staff_attendance_summary(
+    staff_id: Annotated[int, Path(ge=1)],
+    _: StaffManager,
+    db: DbSession,
+    academic_year_id: Annotated[
+        int | None, Query(ge=1, description="Default: the current year")
+    ] = None,
+) -> StaffAttendanceSummary:
+    """Counts per status for each month of the year, and the absence percentage."""
+    return staff.summary(db, staff_id, academic_year_id)
