@@ -20,7 +20,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 0 Foundation | 7 / 7 |
 | 1 Authentication and users | 7 / 7 |
 | 2 School setup | 6 / 6 |
-| 3 Students | 5 / 6 |
+| 3 Students | 6 / 6 |
 | 4 Staff and timetable | 0 / 5 |
 | 5 Attendance | 0 / 5 |
 | 6 Exams and results | 0 / 7 |
@@ -395,7 +395,7 @@ Update the count for your phase when you tick a task.
   - Leaving a half-filled form asks for confirmation; server validation errors land on the right step and field.
 
 ### P3-05 · Frontend: student profile · M
-- [ ] Not started
+- [x] Done 2026-12-03
 - **Depends on:** P3-03, P3-04
 - **Refs:** FR-STU-2, FR-STU-5, FR-STU-7, FR-ENR-3…6
 - **Scope**

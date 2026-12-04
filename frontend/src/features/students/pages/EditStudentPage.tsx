@@ -70,8 +70,8 @@ function EditForm({ student }: { student: Student }) {
   })
   const { isDirty, isSubmitting, dirtyFields } = form.formState
   useEffect(() => {
-    if (saved) void navigate('/students')
-  }, [saved, navigate])
+    if (saved) void navigate(`/students/${student.id}`)
+  }, [saved, navigate, student.id])
 
   const onSubmit = form.handleSubmit(async (values) => {
     setFailure(null)
@@ -111,7 +111,11 @@ function EditForm({ student }: { student: Student }) {
             <Button type="submit" disabled={!isDirty || isSubmitting}>
               {t('edit.save')}
             </Button>
-            <Button type="button" variant="outline" onClick={() => void navigate('/students')}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void navigate(`/students/${student.id}`)}
+            >
               {t('common:dialog.cancel')}
             </Button>
           </div>

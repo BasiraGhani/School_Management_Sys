@@ -84,5 +84,10 @@
     "body": "What you have entered on this page will be lost.",
     "stay": "Stay",
     "leave": "Leave"
+  },
+  "print": {
+    "back": "Back",
+    "print": "Print",
+    "printedOn": "Printed on {{date}}"
   }
 }

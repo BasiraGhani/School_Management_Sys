@@ -15,6 +15,9 @@ import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
 import { SettingsPage } from '@/features/settings/pages/SettingsPage'
 import { AdmissionPage } from '@/features/students/pages/AdmissionPage'
 import { EditStudentPage } from '@/features/students/pages/EditStudentPage'
+import { PrintRosterPage } from '@/features/students/pages/PrintRosterPage'
+import { RosterPage } from '@/features/students/pages/RosterPage'
+import { StudentProfilePage } from '@/features/students/pages/StudentProfilePage'
 import { StudentsPage } from '@/features/students/pages/StudentsPage'
 import { CurriculumPage } from '@/features/subjects/pages/CurriculumPage'
 import { SubjectsPage } from '@/features/subjects/pages/SubjectsPage'
@@ -22,6 +25,17 @@ import { UsersPage } from '@/features/users/pages/UsersPage'
 
 export const routes: RouteObject[] = [
   { path: '/login', element: <LoginPage /> },
+  {
+    // Printouts: no app shell (ARCHITECTURE.md §8).
+    path: '/print/roster/:sectionId',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="students:read">
+          <PrintRosterPage />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
   {
     path: '/change-password',
     element: (
@@ -84,6 +98,22 @@ export const routes: RouteObject[] = [
         element: (
           <RequirePermission permission="students:write">
             <EditStudentPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'students/:studentId',
+        element: (
+          <RequirePermission permission="students:read">
+            <StudentProfilePage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'sections/:sectionId/roster',
+        element: (
+          <RequirePermission permission="students:read">
+            <RosterPage />
           </RequirePermission>
         ),
       },

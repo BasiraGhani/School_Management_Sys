@@ -104,6 +104,7 @@
     "closedNotice": "{{year}} is closed, so its sections cannot be changed.",
     "filterShift": "Shift",
     "filterGender": "Students",
-    "all": "All"
+    "all": "All",
+    "roster": "Class list of {{name}}"
   }
 }
