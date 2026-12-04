@@ -21,7 +21,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 1 Authentication and users | 7 / 7 |
 | 2 School setup | 6 / 6 |
 | 3 Students | 6 / 6 |
-| 4 Staff and timetable | 2 / 5 |
+| 4 Staff and timetable | 3 / 5 |
 | 5 Attendance | 0 / 5 |
 | 6 Exams and results | 0 / 7 |
 | 7 Fees and finance | 0 / 10 |
@@ -458,7 +458,7 @@ Update the count for your phase when you tick a task.
   - A user with the teacher role but no staff link has an empty scope, not an error.
 
 ### P4-03 · Periods and timetable API · L
-- [ ] Not started
+- [x] Done 2026-12-04
 - **Depends on:** P4-02
 - **Refs:** FR-TCH-3…5; DATA_MODEL periods, timetable_entries
 - **Scope**
