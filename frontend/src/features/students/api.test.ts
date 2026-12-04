@@ -10,7 +10,8 @@ describe('asFullStudent', () => {
   })
 
   it('fills what a teacher may not see with empty values', () => {
-    const { tazkira_no: _, guardians: __, ...rest } = studentRead()
+    const { tazkira_no, guardians, ...rest } = studentRead()
+    expect([tazkira_no, guardians]).toEqual([null, []]) // what the teacher view leaves out
     const teacherView: StudentTeacherView = {
       ...rest,
       guardians: [
