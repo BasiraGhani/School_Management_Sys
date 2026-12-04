@@ -37,6 +37,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       currencyCode: full?.currency_code ?? FALLBACK_SETTINGS.currencyCode,
       currencySymbol: full?.currency_symbol ?? FALLBACK_SETTINGS.currencySymbol,
       weekDaysOff: full?.week_days_off ?? FALLBACK_SETTINGS.weekDaysOff,
+      attendanceEditWindowDays:
+        full?.attendance_edit_window_days ?? FALLBACK_SETTINGS.attendanceEditWindowDays,
       address: full?.address ?? FALLBACK_SETTINGS.address,
       phone: full?.phone ?? FALLBACK_SETTINGS.phone,
       documentHeader: full?.document_header ?? FALLBACK_SETTINGS.documentHeader,

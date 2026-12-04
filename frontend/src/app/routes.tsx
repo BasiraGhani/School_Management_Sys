@@ -7,6 +7,14 @@ import { ChangePasswordPage } from '@/features/auth/pages/ChangePasswordPage'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { ProfilePage } from '@/features/auth/pages/ProfilePage'
 import { AcademicYearsPage } from '@/features/academics/pages/AcademicYearsPage'
+import { AttendanceOverviewPage } from '@/features/attendance/pages/AttendanceOverviewPage'
+import { PrintRegisterPage, RegisterPage } from '@/features/attendance/pages/RegisterPage'
+import { StaffAttendancePage } from '@/features/attendance/pages/StaffAttendancePage'
+import {
+  PrintStaffRegisterPage,
+  StaffRegisterPage,
+} from '@/features/attendance/pages/StaffRegisterPage'
+import { TakeAttendancePage } from '@/features/attendance/pages/TakeAttendancePage'
 import { AuditLogPage } from '@/features/audit/pages/AuditLogPage'
 import { GradesAndShiftsPage } from '@/features/classes/pages/GradesAndShiftsPage'
 import { ImportStudentsPage } from '@/features/imports/pages/ImportStudentsPage'
@@ -79,6 +87,26 @@ export const routes: RouteObject[] = [
     element: (
       <RequireAuth>
         <PrintMyTimetablePage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/print/attendance/register/:sectionId',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="attendance:read">
+          <PrintRegisterPage />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/print/staff-attendance/register',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="staff_attendance:manage">
+          <PrintStaffRegisterPage />
+        </RequirePermission>
       </RequireAuth>
     ),
   },
@@ -227,6 +255,46 @@ export const routes: RouteObject[] = [
         element: (
           <RequirePermission permission="timetable:read">
             <SectionTimetablePage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'attendance',
+        element: (
+          <RequirePermission permission="attendance:read">
+            <TakeAttendancePage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'staff-attendance',
+        element: (
+          <RequirePermission permission="staff_attendance:manage">
+            <StaffAttendancePage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'staff-attendance/register',
+        element: (
+          <RequirePermission permission="staff_attendance:manage">
+            <StaffRegisterPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'attendance/overview',
+        element: (
+          <RequirePermission permission="attendance:read">
+            <AttendanceOverviewPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'sections/:sectionId/attendance/register',
+        element: (
+          <RequirePermission permission="attendance:read">
+            <RegisterPage />
           </RequirePermission>
         ),
       },

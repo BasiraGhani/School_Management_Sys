@@ -18,6 +18,7 @@ import {
   type Language,
 } from '@/i18n/languages'
 import enAcademics from '@/i18n/locales/en/academics.json'
+import enAttendance from '@/i18n/locales/en/attendance.json'
 import enAudit from '@/i18n/locales/en/audit.json'
 import enAuth from '@/i18n/locales/en/auth.json'
 import enClasses from '@/i18n/locales/en/classes.json'
@@ -32,6 +33,7 @@ import enSubjects from '@/i18n/locales/en/subjects.json'
 import enTimetable from '@/i18n/locales/en/timetable.json'
 import enUsers from '@/i18n/locales/en/users.json'
 import faAcademics from '@/i18n/locales/fa/academics.json'
+import faAttendance from '@/i18n/locales/fa/attendance.json'
 import faAudit from '@/i18n/locales/fa/audit.json'
 import faAuth from '@/i18n/locales/fa/auth.json'
 import faClasses from '@/i18n/locales/fa/classes.json'
@@ -46,6 +48,7 @@ import faSubjects from '@/i18n/locales/fa/subjects.json'
 import faTimetable from '@/i18n/locales/fa/timetable.json'
 import faUsers from '@/i18n/locales/fa/users.json'
 import psAcademics from '@/i18n/locales/ps/academics.json'
+import psAttendance from '@/i18n/locales/ps/attendance.json'
 import psAudit from '@/i18n/locales/ps/audit.json'
 import psAuth from '@/i18n/locales/ps/auth.json'
 import psClasses from '@/i18n/locales/ps/classes.json'
@@ -76,6 +79,7 @@ export const NAMESPACES = [
   'imports',
   'staff',
   'timetable',
+  'attendance',
 ] as const
 
 export const resources = {
@@ -94,6 +98,7 @@ export const resources = {
     imports: enImports,
     staff: enStaff,
     timetable: enTimetable,
+    attendance: enAttendance,
   },
   fa: {
     common: faCommon,
@@ -110,6 +115,7 @@ export const resources = {
     imports: faImports,
     staff: faStaff,
     timetable: faTimetable,
+    attendance: faAttendance,
   },
   ps: {
     common: psCommon,
@@ -126,6 +132,7 @@ export const resources = {
     imports: psImports,
     staff: psStaff,
     timetable: psTimetable,
+    attendance: psAttendance,
   },
 } as const
 

@@ -19,5 +19,6 @@
   "year_is_current": "This is the current year. Make another year current first.",
   "terms_outside_year": "Some terms would fall outside the new dates. Change the terms first.",
   "already_linked": "This staff member already has a user account.",
-  "still_teaching": "This person still teaches this year. Change their class teacher roles and teaching assignments first."
+  "still_teaching": "This person still teaches this year. Change their class teacher roles and teaching assignments first.",
+  "edit_window_closed": "Teachers can no longer change attendance for this date. Ask the office to correct it."
 }
