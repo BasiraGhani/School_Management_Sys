@@ -12,7 +12,8 @@ from fastapi import APIRouter, Depends, Path, Query, Response, status
 from app.core.db import DbSession
 from app.core.deps import get_storage
 from app.core.pagination import Page, Pagination, SortParam
-from app.core.permissions import Permission, require
+from app.core.permissions import Permission, require, require_any
+from app.core.scope import ensure_student_in_scope, is_scoped, teacher_section_ids
 from app.core.storage import Storage
 from app.modules.documents.service import delete_student_with_files
 from app.modules.students import service
@@ -27,6 +28,7 @@ from app.modules.students.schemas import (
     StudentGuardianRead,
     StudentListItem,
     StudentRead,
+    StudentTeacherRead,
     StudentUpdate,
 )
 from app.modules.users.models import User
@@ -34,6 +36,10 @@ from app.modules.users.models import User
 router = APIRouter()
 
 Reader = Annotated[User, Depends(require(Permission.STUDENTS_READ))]
+# Everyone with students:read, and teachers for their own sections (ARCHITECTURE.md §4.3).
+OwnReader = Annotated[
+    User, Depends(require_any(Permission.STUDENTS_READ, Permission.STUDENTS_READ_OWN))
+]
 Writer = Annotated[User, Depends(require(Permission.STUDENTS_WRITE))]
 Deleter = Annotated[User, Depends(require(Permission.STUDENTS_WRITE, Permission.SETTINGS_MANAGE))]
 StudentId = Annotated[int, Path(ge=1)]
@@ -43,7 +49,7 @@ GuardianId = Annotated[int, Path(ge=1)]
 
 @router.get("/students", response_model=Page[StudentListItem], tags=["students"])
 def list_students(
-    _: Reader,
+    user: OwnReader,
     db: DbSession,
     params: Pagination,
     q: Annotated[
@@ -60,7 +66,13 @@ def list_students(
     sort: SortParam = None,
 ) -> Page[StudentListItem]:
     """By name by default; sortable by `name` or `admission_no`. Each student comes with
-    their enrollment in the current year."""
+    their enrollment in the current year. A teacher sees only students actively enrolled in
+    their sections of the year asked for (default: current)."""
+    within = (
+        teacher_section_ids(db, user, academic_year_id)
+        if is_scoped(user, Permission.STUDENTS_READ)
+        else None
+    )
     return service.list_students(
         db,
         params,
@@ -71,6 +83,7 @@ def list_students(
         grade_level_id=grade_level_id,
         section_id=section_id,
         sort=sort,
+        within_sections=within,
     )
 
 
@@ -82,9 +95,19 @@ def create_student(body: StudentCreate, actor: Writer, db: DbSession) -> Student
     return service.student_read(db, service.create_student(db, actor=actor, data=body))
 
 
-@router.get("/students/{student_id}", response_model=StudentRead, tags=["students"])
-def read_student(student_id: StudentId, _: Reader, db: DbSession) -> StudentRead:
-    return service.student_read(db, service.get_student(db, student_id))
+@router.get(
+    "/students/{student_id}",
+    response_model=StudentRead | StudentTeacherRead,
+    tags=["students"],
+)
+def read_student(student_id: StudentId, user: OwnReader, db: DbSession) -> StudentTeacherRead:
+    """A teacher may read only students of their sections (403 `out_of_scope`), and gets
+    the record without tazkira numbers."""
+    student = service.get_student(db, student_id)
+    if is_scoped(user, Permission.STUDENTS_READ):
+        ensure_student_in_scope(db, user, student.id)
+        return service.student_teacher_read(db, student)
+    return service.student_read(db, student)
 
 
 @router.patch("/students/{student_id}", response_model=StudentRead, tags=["students"])

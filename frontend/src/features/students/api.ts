@@ -55,11 +55,33 @@ export function useStudents(query: StudentListQuery, { enabled = true } = {}) {
   })
 }
 
+export type StudentTeacherView = components['schemas']['StudentTeacherRead']
+
+/**
+ * A teacher gets a student without tazkira numbers (the student's or the guardians') and
+ * without guardians' occupation and address. Screens use one shape: those fields are empty.
+ */
+export function asFullStudent(student: Student | StudentTeacherView): Student {
+  if ('tazkira_no' in student) return student
+  return {
+    ...student,
+    tazkira_no: null,
+    guardians: student.guardians.map((g) => ({
+      ...g,
+      occupation: null,
+      address: null,
+      tazkira_no: null,
+    })),
+  }
+}
+
 export function useStudent(id: number) {
   return useQuery({
     queryKey: studentsKeys.one(id),
-    queryFn: ({ signal }) =>
-      api.get('/api/v1/students/{student_id}', { path: { student_id: id }, signal }),
+    queryFn: async ({ signal }) =>
+      asFullStudent(
+        await api.get('/api/v1/students/{student_id}', { path: { student_id: id }, signal }),
+      ),
     meta: { silentErrors: true },
   })
 }

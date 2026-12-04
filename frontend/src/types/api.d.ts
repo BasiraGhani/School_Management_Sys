@@ -478,6 +478,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/me/teaching': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * My Teaching
+     * @description The signed-in user's sections and subjects in a year.
+     */
+    get: operations['my_teaching_api_v1_me_teaching_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/sections': {
     parameters: {
       query?: never
@@ -524,6 +544,51 @@ export interface paths {
     patch: operations['update_section_api_v1_sections__section_id__patch']
     trace?: never
   }
+  '/api/v1/sections/{section_id}/assignments': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Assignments
+     * @description Who teaches each subject, by subject code.
+     */
+    get: operations['list_assignments_api_v1_sections__section_id__assignments_get']
+    /**
+     * Replace Assignments
+     * @description Replace the whole list. Each subject must be in the grade's curriculum and each teacher
+     *     an active teacher; nothing changes if any item is invalid.
+     */
+    put: operations['replace_assignments_api_v1_sections__section_id__assignments_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/sections/{section_id}/class-teacher': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Set Class Teacher
+     * @description An active teacher, or null to remove the class teacher.
+     */
+    put: operations['set_class_teacher_api_v1_sections__section_id__class_teacher_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/sections/{section_id}/renumber': {
     parameters: {
       query?: never
@@ -553,7 +618,8 @@ export interface paths {
     }
     /**
      * Roster
-     * @description Active students by roll number.
+     * @description Active students by roll number. A teacher may read only their own sections' rosters
+     *     (403 `out_of_scope`).
      */
     get: operations['roster_api_v1_sections__section_id__roster_get']
     put?: never
@@ -782,7 +848,8 @@ export interface paths {
     /**
      * List Students
      * @description By name by default; sortable by `name` or `admission_no`. Each student comes with
-     *     their enrollment in the current year.
+     *     their enrollment in the current year. A teacher sees only students actively enrolled in
+     *     their sections of the year asked for (default: current).
      */
     get: operations['list_students_api_v1_students_get']
     put?: never
@@ -867,7 +934,11 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Read Student */
+    /**
+     * Read Student
+     * @description A teacher may read only students of their sections (403 `out_of_scope`), and gets
+     *     the record without tazkira numbers.
+     */
     get: operations['read_student_api_v1_students__student_id__get']
     put?: never
     post?: never
@@ -1013,7 +1084,10 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Read Photo */
+    /**
+     * Read Photo
+     * @description Teachers may see the photos of their own students (ARCHITECTURE.md §4.3).
+     */
     get: operations['read_photo_api_v1_students__student_id__photo_get']
     put?: never
     /**
@@ -1294,6 +1368,26 @@ export interface components {
        */
       subject_pass_mark: number
     }
+    /** AssignmentItem */
+    AssignmentItem: {
+      /** Staff Id */
+      staff_id: number
+      /** Subject Id */
+      subject_id: number
+    }
+    /** AssignmentRead */
+    AssignmentRead: {
+      /** Staff Id */
+      staff_id: number
+      /** Staff Name */
+      staff_name: string
+      /** Subject Code */
+      subject_code: string
+      /** Subject Id */
+      subject_id: number
+      /** Subject Name */
+      subject_name: string
+    }
     /**
      * AuditAction
      * @description Verbs from ARCHITECTURE.md §12.
@@ -1418,6 +1512,14 @@ export interface components {
       current_password: string
       /** New Password */
       new_password: string
+    }
+    /** ClassTeacherSet */
+    ClassTeacherSet: {
+      /**
+       * Staff Id
+       * @description null removes the class teacher.
+       */
+      staff_id?: number | null
     }
     /**
      * CurriculumItem
@@ -1612,6 +1714,23 @@ export interface components {
       /** Name */
       name?: string | null
     }
+    /**
+     * GuardianContact
+     * @description A guardian's name and phones, as a teacher sees them (ARCHITECTURE.md §4.3).
+     */
+    GuardianContact: {
+      /** Full Name */
+      full_name: string
+      /** Guardian Id */
+      guardian_id: number
+      /** Is Primary */
+      is_primary: boolean
+      /** Phone */
+      phone: string
+      /** Phone Alt */
+      phone_alt: string | null
+      relation: components['schemas']['GuardianRelation']
+    }
     /** GuardianCreate */
     GuardianCreate: {
       /** Address */
@@ -1791,6 +1910,18 @@ export interface components {
       preferred_language?: components['schemas']['Language'] | null
     }
     /**
+     * MyTeaching
+     * @description The signed-in user's classes in a year; empty without a staff record.
+     */
+    MyTeaching: {
+      /** Academic Year Id */
+      academic_year_id: number | null
+      /** Sections */
+      sections: components['schemas']['TaughtSection'][]
+      /** Staff Id */
+      staff_id: number | null
+    }
+    /**
      * NumberFormats
      * @description Templates for running numbers (FR-SET-4); `seq` comes from `next_sequence()`.
      */
@@ -1815,6 +1946,17 @@ export interface components {
        * @default S-{seq:04d}
        */
       staff: string
+    }
+    /** Page[AssignmentRead] */
+    Page_AssignmentRead_: {
+      /** Items */
+      items: components['schemas']['AssignmentRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
     }
     /** Page[AuditLogRead] */
     Page_AuditLogRead_: {
@@ -2234,6 +2376,10 @@ export interface components {
       academic_year_name: string
       /** Capacity */
       capacity: number | null
+      /** Class Teacher Id */
+      class_teacher_id?: number | null
+      /** Class Teacher Name */
+      class_teacher_name?: string | null
       /**
        * Created At
        * Format: date-time
@@ -2709,7 +2855,10 @@ export interface components {
       photo_url?: string | null
       status: components['schemas']['StudentStatus']
     }
-    /** StudentRead */
+    /**
+     * StudentRead
+     * @description A student with everything, for users with `students:read`.
+     */
     StudentRead: {
       /** Address */
       address: string | null
@@ -2775,6 +2924,69 @@ export interface components {
      * @enum {string}
      */
     StudentStatus: 'active' | 'suspended' | 'withdrawn' | 'transferred_out' | 'graduated'
+    /**
+     * StudentTeacherRead
+     * @description A student as a teacher sees one of their own students: no tazkira numbers (the
+     *     student's or the guardians'); documents are not available to them at all.
+     */
+    StudentTeacherRead: {
+      /** Address */
+      address: string | null
+      /**
+       * Admission Date
+       * Format: date
+       */
+      admission_date: string
+      /** Admission No */
+      admission_no: string
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      current_enrollment: components['schemas']['EnrollmentSummary'] | null
+      /** Date Of Birth */
+      date_of_birth: string | null
+      /** District */
+      district: string | null
+      /** Father Name */
+      father_name: string
+      /** First Name */
+      first_name: string
+      gender: components['schemas']['StudentGender']
+      /** Grandfather Name */
+      grandfather_name: string | null
+      /** Guardians */
+      guardians: components['schemas']['GuardianContact'][]
+      /** Id */
+      id: number
+      /** Last Name */
+      last_name: string | null
+      /** Name En */
+      name_en: string | null
+      /** Notes */
+      notes: string | null
+      /** Phone */
+      phone: string | null
+      /** Photo Url */
+      photo_url: string | null
+      /** Place Of Birth */
+      place_of_birth: string | null
+      /** Previous School */
+      previous_school: string | null
+      /** Province */
+      province: string | null
+      status: components['schemas']['StudentStatus']
+      /** Status Date */
+      status_date: string | null
+      /** Status Reason */
+      status_reason: string | null
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string
+    }
     /**
      * StudentUpdate
      * @description PATCH: omitted fields are unchanged. Status changes go through `POST …/status`.
@@ -2857,6 +3069,30 @@ export interface components {
       code?: string | null
       /** Name */
       name?: string | null
+    }
+    /** TaughtSection */
+    TaughtSection: {
+      /** Grade Level Id */
+      grade_level_id: number
+      /** Grade Level Name */
+      grade_level_name: string
+      /** Is Class Teacher */
+      is_class_teacher: boolean
+      /** Section Id */
+      section_id: number
+      /** Section Name */
+      section_name: string
+      /** Subjects */
+      subjects: components['schemas']['TaughtSubject'][]
+    }
+    /** TaughtSubject */
+    TaughtSubject: {
+      /** Code */
+      code: string
+      /** Id */
+      id: number
+      /** Name */
+      name: string
     }
     /** TemporaryPassword */
     TemporaryPassword: {
@@ -4214,6 +4450,38 @@ export interface operations {
       }
     }
   }
+  my_teaching_api_v1_me_teaching_get: {
+    parameters: {
+      query?: {
+        /** @description Default: the current year */
+        academic_year_id?: number | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MyTeaching']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   list_sections_api_v1_sections_get: {
     parameters: {
       query?: {
@@ -4357,6 +4625,110 @@ export interface operations {
     requestBody: {
       content: {
         'application/json': components['schemas']['SectionUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SectionRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_assignments_api_v1_sections__section_id__assignments_get: {
+    parameters: {
+      query?: {
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path: {
+        section_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_AssignmentRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  replace_assignments_api_v1_sections__section_id__assignments_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        section_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AssignmentItem'][]
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AssignmentRead'][]
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  set_class_teacher_api_v1_sections__section_id__class_teacher_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        section_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ClassTeacherSet']
       }
     }
     responses: {
@@ -5264,7 +5636,8 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['StudentRead']
+          'application/json':
+            components['schemas']['StudentRead'] | components['schemas']['StudentTeacherRead']
         }
       }
       /** @description Validation Error */

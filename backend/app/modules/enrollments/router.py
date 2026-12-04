@@ -10,7 +10,8 @@ from fastapi import APIRouter, Depends, Path, status
 
 from app.core.db import DbSession
 from app.core.pagination import Page, Pagination
-from app.core.permissions import Permission, require
+from app.core.permissions import Permission, require, require_any
+from app.core.scope import ensure_section_in_scope, is_scoped
 from app.modules.classes.service import get_section
 from app.modules.enrollments import service
 from app.modules.enrollments.schemas import (
@@ -30,6 +31,9 @@ from app.modules.users.models import User
 router = APIRouter()
 
 Reader = Annotated[User, Depends(require(Permission.STUDENTS_READ))]
+OwnReader = Annotated[
+    User, Depends(require_any(Permission.STUDENTS_READ, Permission.STUDENTS_READ_OWN))
+]
 Manager = Annotated[User, Depends(require(Permission.ENROLLMENT_MANAGE))]
 Id = Annotated[int, Path(ge=1)]
 
@@ -104,9 +108,13 @@ def student_history(
 
 
 @router.get("/sections/{section_id}/roster", response_model=Page[RosterEntry], tags=["enrollment"])
-def roster(section_id: Id, _: Reader, db: DbSession, params: Pagination) -> Page[RosterEntry]:
-    """Active students by roll number."""
-    return service.roster(db, get_section(db, section_id), params)
+def roster(section_id: Id, user: OwnReader, db: DbSession, params: Pagination) -> Page[RosterEntry]:
+    """Active students by roll number. A teacher may read only their own sections' rosters
+    (403 `out_of_scope`)."""
+    section = get_section(db, section_id)
+    if is_scoped(user, Permission.STUDENTS_READ):
+        ensure_section_in_scope(db, user, section)
+    return service.roster(db, section, params)
 
 
 @router.post("/sections/{section_id}/renumber", response_model=RenumberResult, tags=["enrollment"])

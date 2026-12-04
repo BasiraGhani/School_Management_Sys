@@ -101,7 +101,7 @@ Rules:
 | 403 | Signed in but not allowed | `forbidden`, `out_of_scope`, `password_change_required` |
 | 404 | Missing resource | `not_found` |
 | 405 | Wrong HTTP method for the route | `method_not_allowed` |
-| 409 | Business rule conflict | `duplicate`, `section_full`, `year_closed`, `sheet_locked`, `has_dependents`, `timetable_conflict`, `last_admin`, `cannot_deactivate_self`, `date_overlap`, `year_is_current`, `terms_outside_year`, `primary_required`, `too_many`, `already_enrolled`, `student_not_active`, `gender_mismatch`, `enrollment_not_active`, `enrollment_rejected` |
+| 409 | Business rule conflict | `duplicate`, `section_full`, `year_closed`, `sheet_locked`, `has_dependents`, `timetable_conflict`, `last_admin`, `cannot_deactivate_self`, `date_overlap`, `year_is_current`, `terms_outside_year`, `primary_required`, `too_many`, `still_teaching`, `already_enrolled`, `student_not_active`, `gender_mismatch`, `enrollment_not_active`, `enrollment_rejected` |
 | 422 | Field validation | `validation_error` |
 
 The frontend client adds three codes of its own when there is no envelope to read: `network_error` (status 0, no response), `server_unavailable` (5xx without an envelope, e.g. a proxy with the backend down) and `unexpected_response` (anything else it cannot read). Every code the UI may show has an `errors:<code>` translation; unknown codes fall back to `errors:unknown`.
@@ -177,6 +177,8 @@ In code: `Permission` and `ROLE_PERMISSIONS` in `core/permissions.py`; endpoints
 - Users who also hold `attendance:manage`, `marks:lock` or `students:read` are not scoped for the corresponding data.
 
 Scope violations return 403 `out_of_scope`. Every scoped endpoint has a test proving a teacher cannot reach another teacher's section.
+
+Implementation (`core/scope.py`): a user is a teacher through `staff.user_id`; a user with no staff record has an empty scope, not an error. The year is the one the request names, else the current year. `is_scoped(user, unscoped_permission)` decides whether to restrict; `teacher_section_ids`, `teacher_sheet_pairs`, `ensure_section_in_scope` and `ensure_student_in_scope` (an active enrollment in one of the user's current-year sections) apply it. Scoped so far: `GET /students` (list), `GET /students/{id}`, `GET /students/{id}/photo` and `GET /sections/{id}/roster`, which accept `students:read_own`. A teacher's student record (`StudentTeacherRead`) leaves out tazkira numbers (the student's and the guardians') and the guardians' occupation and address; documents, siblings, guardian lists and enrollment histories stay with `students:read`.
 
 ### 4.4 Guard test
 

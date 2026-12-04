@@ -26,7 +26,7 @@ from app.core.pagination import Page, PageParams, paginate, sort_order
 from app.core.text import LIKE_ESCAPE, contains_pattern, normalize_digits, normalize_search_text
 from app.modules.academics.models import AcademicYear
 from app.modules.classes.models import Section
-from app.modules.enrollments.models import Enrollment
+from app.modules.enrollments.models import Enrollment, EnrollmentStatus
 from app.modules.settings.service import next_number
 from app.modules.students.models import (
     Guardian,
@@ -48,6 +48,7 @@ from app.modules.students.schemas import (
     StudentGuardianRead,
     StudentListItem,
     StudentRead,
+    StudentTeacherRead,
     StudentUpdate,
 )
 from app.modules.users.models import User
@@ -173,6 +174,11 @@ def current_enrollments(db: Session, student_ids: list[int]) -> dict[int, Enroll
     }
 
 
+def student_teacher_read(db: Session, student: Student) -> StudentTeacherRead:
+    """The record without tazkira numbers, for a teacher's own student."""
+    return StudentTeacherRead.model_validate(student_read(db, student).model_dump())
+
+
 def student_read(db: Session, student: Student) -> StudentRead:
     return StudentRead(
         **{field: getattr(student, field) for field in STUDENT_FIELDS},
@@ -194,6 +200,7 @@ def students_query(
     grade_level_id: int | None = None,
     section_id: int | None = None,
     sort: str | None = None,
+    within_sections: set[int] | None = None,
 ) -> Select[Student]:
     """The students matching a search and filters, in order (the list and the export).
 
@@ -216,6 +223,16 @@ def students_query(
         if section_id is not None:
             enrolled = enrolled.where(Enrollment.section_id == section_id)
         stmt = stmt.where(Student.id.in_(enrolled))
+    if within_sections is not None:
+        # A teacher's scope: students actively enrolled in one of their sections.
+        stmt = stmt.where(
+            Student.id.in_(
+                select(Enrollment.student_id).where(
+                    Enrollment.section_id.in_(within_sections),
+                    Enrollment.status == EnrollmentStatus.ACTIVE,
+                )
+            )
+        )
     extra = [Student.father_name] if (sort or "name").lstrip("-") == "name" else []
     return stmt.order_by(*sort_order(sort, SORTABLE, default="name"), *extra, Student.id)
 
@@ -231,6 +248,7 @@ def list_students(
     grade_level_id: int | None = None,
     section_id: int | None = None,
     sort: str | None = None,
+    within_sections: set[int] | None = None,
 ) -> Page[StudentListItem]:
     """One page of `students_query`, each with their current enrollment and photo URL."""
     stmt = students_query(
@@ -241,6 +259,7 @@ def list_students(
         grade_level_id=grade_level_id,
         section_id=section_id,
         sort=sort,
+        within_sections=within_sections,
     )
     page = paginate(db, stmt, params)
     current = current_enrollments(db, [student.id for student in page.items])

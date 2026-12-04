@@ -9,6 +9,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.db import Base, TimestampMixin
 from app.core.types import str_enum
 from app.modules.academics.models import AcademicYear
+from app.modules.staff.models import Staff
 
 
 class SectionGender(StrEnum):
@@ -52,7 +53,11 @@ class Section(TimestampMixin, Base):
     gender: Mapped[SectionGender] = mapped_column(str_enum(SectionGender))
     capacity: Mapped[int | None] = mapped_column(Integer)
     room: Mapped[str | None] = mapped_column(String(50))
+    class_teacher_id: Mapped[int | None] = mapped_column(
+        ForeignKey("staff.id", ondelete="RESTRICT"), index=True
+    )
 
     academic_year: Mapped[AcademicYear] = relationship()
     grade_level: Mapped[GradeLevel] = relationship()
     shift: Mapped[Shift | None] = relationship()
+    class_teacher: Mapped[Staff | None] = relationship()

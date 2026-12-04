@@ -5,6 +5,7 @@ admission number, phones and tazkira numbers. Optional text left blank is stored
 """
 
 import datetime as dt
+from collections.abc import Sequence
 from datetime import date, datetime
 from typing import Self
 
@@ -91,18 +92,23 @@ class GuardianLinkUpdate(BaseModel):
     tazkira_no: IdNumber = None
 
 
-class StudentGuardianRead(BaseModel):
-    """A guardian as linked to one student."""
+class GuardianContact(BaseModel):
+    """A guardian's name and phones, as a teacher sees them (ARCHITECTURE.md §4.3)."""
 
     guardian_id: int
     full_name: str
     phone: str
     phone_alt: str | None
+    relation: GuardianRelation
+    is_primary: bool
+
+
+class StudentGuardianRead(GuardianContact):
+    """A guardian as linked to one student."""
+
     occupation: str | None
     address: str | None
     tazkira_no: str | None
-    relation: GuardianRelation
-    is_primary: bool
 
 
 class StudentBrief(BaseModel):
@@ -220,7 +226,10 @@ class StudentListItem(BaseModel):
     photo_url: str | None = None
 
 
-class StudentRead(BaseModel):
+class StudentTeacherRead(BaseModel):
+    """A student as a teacher sees one of their own students: no tazkira numbers (the
+    student's or the guardians'); documents are not available to them at all."""
+
     id: int
     admission_no: str
     first_name: str
@@ -231,7 +240,6 @@ class StudentRead(BaseModel):
     gender: StudentGender
     date_of_birth: date | None
     place_of_birth: str | None
-    tazkira_no: str | None
     phone: str | None
     province: str | None
     district: str | None
@@ -242,8 +250,15 @@ class StudentRead(BaseModel):
     status_date: date | None
     status_reason: str | None
     notes: str | None
-    guardians: list[StudentGuardianRead]
+    guardians: Sequence[GuardianContact]
     current_enrollment: EnrollmentSummary | None
     photo_url: str | None
     created_at: datetime
     updated_at: datetime
+
+
+class StudentRead(StudentTeacherRead):
+    """A student with everything, for users with `students:read`."""
+
+    tazkira_no: str | None
+    guardians: Sequence[StudentGuardianRead]

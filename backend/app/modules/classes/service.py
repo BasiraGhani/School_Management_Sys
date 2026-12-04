@@ -207,10 +207,12 @@ def _sections() -> Select[Section]:
         .join(Section.academic_year)
         .join(Section.grade_level)
         .outerjoin(Section.shift)
+        .outerjoin(Section.class_teacher)
         .options(
             contains_eager(Section.academic_year),
             contains_eager(Section.grade_level),
             contains_eager(Section.shift),
+            contains_eager(Section.class_teacher),
         )
     )
 
@@ -249,6 +251,14 @@ def _section_read(section: Section, enrolled: int) -> SectionRead:
         capacity=section.capacity,
         room=section.room,
         enrolled_count=enrolled,
+        class_teacher_id=section.class_teacher_id,
+        class_teacher_name=(
+            " ".join(
+                p for p in (section.class_teacher.first_name, section.class_teacher.last_name) if p
+            )
+            if section.class_teacher
+            else None
+        ),
         created_at=section.created_at,
         updated_at=section.updated_at,
     )

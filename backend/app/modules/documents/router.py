@@ -12,7 +12,8 @@ from app.core.db import DbSession
 from app.core.deps import get_storage
 from app.core.files import DOCUMENT_MAX_BYTES, IMAGE_MAX_BYTES
 from app.core.pagination import Page, Pagination
-from app.core.permissions import Permission, require
+from app.core.permissions import Permission, require, require_any
+from app.core.scope import ensure_student_in_scope, is_scoped
 from app.core.storage import Storage
 from app.modules.documents import service
 from app.modules.documents.models import DocumentKind
@@ -23,6 +24,9 @@ from app.modules.users.models import User
 router = APIRouter(prefix="/students/{student_id}", tags=["student files"])
 
 Reader = Annotated[User, Depends(require(Permission.STUDENTS_READ))]
+OwnReader = Annotated[
+    User, Depends(require_any(Permission.STUDENTS_READ, Permission.STUDENTS_READ_OWN))
+]
 Writer = Annotated[User, Depends(require(Permission.STUDENTS_WRITE))]
 FileStorage = Annotated[Storage, Depends(get_storage)]
 StudentId = Annotated[int, Path(ge=1)]
@@ -47,8 +51,14 @@ def upload_photo(
 
 
 @router.get("/photo", response_class=Response, responses={200: {"content": {"image/jpeg": {}}}})
-def read_photo(student_id: StudentId, _: Reader, db: DbSession, storage: FileStorage) -> Response:
-    data = service.read_photo(storage, get_student(db, student_id))
+def read_photo(
+    student_id: StudentId, user: OwnReader, db: DbSession, storage: FileStorage
+) -> Response:
+    """Teachers may see the photos of their own students (ARCHITECTURE.md §4.3)."""
+    student = get_student(db, student_id)
+    if is_scoped(user, Permission.STUDENTS_READ):
+        ensure_student_in_scope(db, user, student.id)
+    data = service.read_photo(storage, student)
     return Response(content=data, media_type="image/jpeg", headers=PRIVATE)
 
 

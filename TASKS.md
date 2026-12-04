@@ -21,7 +21,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 1 Authentication and users | 7 / 7 |
 | 2 School setup | 6 / 6 |
 | 3 Students | 6 / 6 |
-| 4 Staff and timetable | 1 / 5 |
+| 4 Staff and timetable | 2 / 5 |
 | 5 Attendance | 0 / 5 |
 | 6 Exams and results | 0 / 7 |
 | 7 Fees and finance | 0 / 10 |
@@ -441,7 +441,7 @@ Update the count for your phase when you tick a task.
   - Setting status to `left` deactivates the linked user and is refused while the person is class teacher or has teaching assignments in the current year (409, once P4-02 exists; add that check there).
 
 ### P4-02 · Teaching assignments and teacher scope · L
-- [ ] Not started
+- [x] Done 2026-12-04
 - **Depends on:** P4-01, P3-02
 - **Refs:** FR-TCH-1, FR-TCH-2, FR-AUTH-5; ARCH §4.3; DATA_MODEL teaching_assignments, sections
 - **Scope**

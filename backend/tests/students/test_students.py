@@ -361,12 +361,17 @@ def test_only_an_admin_deletes_a_student(
 # --- rule 28 ----------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("role", [Role.TEACHER])
-def test_reading_needs_students_read(client: TestClient, headers: H, role: Role) -> None:
+def test_a_teacher_reads_only_their_own_students(client: TestClient, headers: H) -> None:
+    """Since P4-02 teachers hold students:read_own: scoped to their sections (tests/teaching).
+    This teacher has no staff record, so no sections: an empty list and 403 for any one."""
     student = admit(client, headers[Role.REGISTRAR])
+    teacher = headers[Role.TEACHER]
 
-    assert client.get(STUDENTS, headers=headers[role]).status_code == 403
-    assert client.get(f"{STUDENTS}/{student['id']}", headers=headers[role]).status_code == 403
+    listed = client.get(STUDENTS, headers=teacher)
+    assert listed.status_code == 200 and listed.json()["total"] == 0
+    one = client.get(f"{STUDENTS}/{student['id']}", headers=teacher)
+    assert one.status_code == 403 and error_code(one) == "out_of_scope"
+    assert client.get(f"{STUDENTS}/{student['id']}/guardians", headers=teacher).status_code == 403
 
 
 @pytest.mark.parametrize("role", [Role.ACCOUNTANT, Role.TEACHER])

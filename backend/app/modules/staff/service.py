@@ -6,8 +6,8 @@ Rules:
 - the salary is read and written only by users with `staff:read_salary`; anyone else gets the
   record without it, and setting it is refused (403);
 - a user account belongs to at most one staff record (unique `user_id`);
-- setting the status to `left` deactivates the linked user account. (Refusing it while the
-  person teaches in the current year is added with teaching assignments, P4-02.)
+- setting the status to `left` is refused while the person is class teacher or teaches in
+  the current year (409 `still_teaching`); otherwise it deactivates the linked user account.
 """
 
 from pathlib import PurePosixPath
@@ -25,6 +25,8 @@ from app.core.pagination import Page, PageParams, paginate, sort_order
 from app.core.permissions import Permission, permissions_for
 from app.core.storage import Storage
 from app.core.text import LIKE_ESCAPE, contains_pattern, normalize_search_text
+from app.modules.academics.service import get_current_year
+from app.modules.classes.models import Section
 from app.modules.settings.service import next_number
 from app.modules.staff.models import Staff, StaffStatus, StaffType
 from app.modules.staff.schemas import (
@@ -36,6 +38,7 @@ from app.modules.staff.schemas import (
     StaffUpdate,
     StaffUserCreate,
 )
+from app.modules.teaching.models import TeachingAssignment
 from app.modules.users.models import User
 from app.modules.users.schemas import UserCreate
 from app.modules.users.service import admin_create_user, set_active
@@ -221,10 +224,34 @@ def update_staff(db: Session, *, actor: User, staff: Staff, changes: StaffUpdate
     return staff
 
 
+def _teaches_this_year(db: Session, staff: Staff) -> bool:
+    """Class teacher of a section, or a teaching assignment, in the current year."""
+    year = get_current_year(db)
+    if year is None:
+        return False
+    class_teacher = db.scalars(
+        select(Section.id).where(
+            Section.academic_year_id == year.id, Section.class_teacher_id == staff.id
+        )
+    ).first()
+    teaches = db.scalars(
+        select(TeachingAssignment.id)
+        .join(TeachingAssignment.section)
+        .where(Section.academic_year_id == year.id, TeachingAssignment.staff_id == staff.id)
+    ).first()
+    return class_teacher is not None or teaches is not None
+
+
 def change_status(db: Session, *, actor: User, staff: Staff, change: StaffStatusChange) -> Staff:
     """Active, on leave or left (FR-STF-4). Leaving deactivates the linked user account."""
     if change.status == staff.status:
         raise ValidationFailed([{"field": "status", "code": "unchanged"}])
+    if change.status == StaffStatus.LEFT and _teaches_this_year(db, staff):
+        raise Conflict(
+            "This person is a class teacher or teaches in the current year; "
+            "assign their classes to someone else first.",
+            code="still_teaching",
+        )
     before = staff.status
     staff.status = change.status
     db.flush()
