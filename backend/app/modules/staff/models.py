@@ -49,6 +49,9 @@ class Staff(TimestampMixin, Base):
     status: Mapped[StaffStatus] = mapped_column(
         str_enum(StaffStatus), default=StaffStatus.ACTIVE, index=True
     )
+    # The day the status became `left` (cleared on return): staff attendance stops expecting
+    # them from that date (P5-03).
+    left_on: Mapped[date | None] = mapped_column(Date)
     # A user account belongs to at most one staff record (unique).
     user_id: Mapped[int | None] = mapped_column(
         ForeignKey("users.id", ondelete="RESTRICT"), unique=True

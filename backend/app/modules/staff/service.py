@@ -16,7 +16,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import QueryableAttribute, Session, selectinload
 
-from app.core import audit
+from app.core import audit, clock
 from app.core.audit import AuditAction
 from app.core.config import API_PREFIX
 from app.core.errors import Conflict, Forbidden, NotFound, ValidationFailed
@@ -254,6 +254,7 @@ def change_status(db: Session, *, actor: User, staff: Staff, change: StaffStatus
         )
     before = staff.status
     staff.status = change.status
+    staff.left_on = clock.today() if change.status == StaffStatus.LEFT else None
     db.flush()
     reason = f": {change.reason}" if change.reason else ""
     audit.record(
