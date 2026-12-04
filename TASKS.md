@@ -23,7 +23,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 3 Students | 6 / 6 |
 | 4 Staff and timetable | 5 / 5 |
 | 5 Attendance | 5 / 5 |
-| 6 Exams and results | 1 / 7 |
+| 6 Exams and results | 2 / 7 |
 | 7 Fees and finance | 0 / 10 |
 | 8 Dashboard and reports | 0 / 3 |
 | 9 Hardening and production | 0 / 6 |
@@ -578,7 +578,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - Status moves only draft → open → closed, with reopen from closed limited to admins and audited.
 
 ### P6-02 · Mark sheets and marks entry API · L
-- [ ] Not started
+- [x] Done 2026-12-04
 - **Depends on:** P6-01, P4-02
 - **Refs:** FR-EXM-2…4; NFR-DATA-2; ARCH §4.3; DATA_MODEL mark_sheets, marks
 - **Scope**

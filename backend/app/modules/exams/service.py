@@ -4,7 +4,7 @@ Rules:
 - one exam per kind per academic year (409 `duplicate`, `details.field = "kind"`);
 - `max_marks` defaults from the assessment settings: `midterm_max`, `final_max`, or both added
   for a retake; it cannot change once any mark has been entered for the exam (409
-  `marks_exist`; marks arrive with mark sheets in P6-02, see `has_marks`);
+  `marks_exist`);
 - a term must belong to the exam's year (422 `other_year`), dates must lie inside it (422
   `outside_year`) and end on or after the start (422 `end_before_start`);
 - nothing changes in a closed year (409 `year_closed`);
@@ -14,7 +14,7 @@ Rules:
 
 import datetime as dt
 
-from sqlalchemy import Select, case, select
+from sqlalchemy import Select, case, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core import audit
@@ -27,6 +27,7 @@ from app.modules.academics.models import AcademicYear, Term
 from app.modules.academics.service import ensure_year_open
 from app.modules.exams.models import Exam, ExamKind, ExamStatus
 from app.modules.exams.schemas import ExamCreate, ExamRead, ExamUpdate
+from app.modules.marks.models import Mark, MarkSheet
 from app.modules.settings.service import get_school_settings
 from app.modules.users.models import User
 
@@ -84,9 +85,17 @@ def default_max_marks(db: Session, kind: ExamKind) -> int:
 
 
 def has_marks(db: Session, exam: Exam) -> bool:
-    """Whether any mark has been entered for the exam. Marks do not exist before P6-02, which
-    adds the query here; until then no exam can have any."""
-    return False
+    """Whether any mark (or absence) has been entered for the exam."""
+    first = db.scalars(
+        select(Mark.id)
+        .join(Mark.sheet)
+        .where(
+            MarkSheet.exam_id == exam.id,
+            or_(Mark.marks_obtained.is_not(None), Mark.is_absent.is_(True)),
+        )
+        .limit(1)
+    ).first()
+    return first is not None
 
 
 def _check(

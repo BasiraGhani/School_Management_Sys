@@ -457,6 +457,27 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/exams/{exam_id}/mark-sheets': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Section Sheets
+     * @description One sheet per subject of the grade's curriculum (a teacher's own subjects only), created
+     *     on first access, with entered / total counts.
+     */
+    get: operations['section_sheets_api_v1_exams__exam_id__mark_sheets_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/exams/{exam_id}/open': {
     parameters: {
       query?: never
@@ -596,6 +617,106 @@ export interface paths {
     get: operations['health_api_v1_health_get']
     put?: never
     post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/mark-sheets/{sheet_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Read Sheet
+     * @description The section's active students with their marks; students who left keep theirs.
+     */
+    get: operations['read_sheet_api_v1_mark_sheets__sheet_id__get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/mark-sheets/{sheet_id}/lock': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Lock
+     * @description submitted → locked.
+     */
+    post: operations['lock_api_v1_mark_sheets__sheet_id__lock_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/mark-sheets/{sheet_id}/marks': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Save Marks
+     * @description Create or change the listed students' marks; all or nothing.
+     */
+    put: operations['save_marks_api_v1_mark_sheets__sheet_id__marks_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/mark-sheets/{sheet_id}/submit': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Submit
+     * @description draft → submitted; 422 `missing` lists students without a mark.
+     */
+    post: operations['submit_api_v1_mark_sheets__sheet_id__submit_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/mark-sheets/{sheet_id}/unlock': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Unlock
+     * @description locked → draft, with a reason.
+     */
+    post: operations['unlock_api_v1_mark_sheets__sheet_id__unlock_post']
     delete?: never
     options?: never
     head?: never
@@ -2487,6 +2608,48 @@ export interface components {
       /** Logo Url */
       logo_url: string
     }
+    /** MarkIn */
+    MarkIn: {
+      /** Enrollment Id */
+      enrollment_id: number
+      /**
+       * Is Absent
+       * @default false
+       */
+      is_absent: boolean
+      /**
+       * Marks Obtained
+       * @description null clears the mark.
+       */
+      marks_obtained?: number | null
+    }
+    /** MarkRow */
+    MarkRow: {
+      /**
+       * Active
+       * @description Still enrolled in the section (others are shown only because they have a mark here).
+       */
+      active: boolean
+      /** Admission No */
+      admission_no: string
+      /** Enrollment Id */
+      enrollment_id: number
+      /** Father Name */
+      father_name: string
+      /** First Name */
+      first_name: string
+      gender: components['schemas']['StudentGender']
+      /** Is Absent */
+      is_absent: boolean
+      /** Last Name */
+      last_name: string | null
+      /** Marks Obtained */
+      marks_obtained: number | null
+      /** Roll No */
+      roll_no: number | null
+      /** Student Id */
+      student_id: number
+    }
     /** MeRead */
     MeRead: {
       /** Email */
@@ -3257,6 +3420,15 @@ export interface components {
        */
       updated_at: string
     }
+    /** SectionSheets */
+    SectionSheets: {
+      /** Exam Id */
+      exam_id: number
+      /** Section Id */
+      section_id: number
+      /** Sheets */
+      sheets: components['schemas']['SheetSummary'][]
+    }
     /**
      * SectionUpdate
      * @description PATCH: omitted fields are unchanged; `null` clears shift, capacity or room. A section
@@ -3343,6 +3515,82 @@ export interface components {
        * @description 0 = Saturday … 6 = Friday (ARCHITECTURE.md §6).
        */
       week_days_off?: number[]
+    }
+    /** SheetLock */
+    SheetLock: {
+      /** Reason */
+      reason?: string | null
+    }
+    /** SheetRead */
+    SheetRead: {
+      /** Exam Id */
+      exam_id: number
+      exam_kind: components['schemas']['ExamKind']
+      /** Exam Name */
+      exam_name: string
+      exam_status: components['schemas']['ExamStatus']
+      /** Grade Level Name */
+      grade_level_name: string
+      /** Id */
+      id: number
+      /** Locked At */
+      locked_at: string | null
+      /** Locked By */
+      locked_by: string | null
+      /** Max Marks */
+      max_marks: number
+      /** Rows */
+      rows: components['schemas']['MarkRow'][]
+      /** Section Id */
+      section_id: number
+      /** Section Name */
+      section_name: string
+      status: components['schemas']['SheetStatus']
+      /** Subject Code */
+      subject_code: string
+      /** Subject Id */
+      subject_id: number
+      /** Subject Name */
+      subject_name: string
+      /** Submitted At */
+      submitted_at: string | null
+      /** Submitted By */
+      submitted_by: string | null
+    }
+    /**
+     * SheetStatus
+     * @enum {string}
+     */
+    SheetStatus: 'draft' | 'submitted' | 'locked'
+    /**
+     * SheetSummary
+     * @description One curriculum subject of a section for an exam.
+     */
+    SheetSummary: {
+      /**
+       * Entered
+       * @description Active students with a mark or marked absent.
+       */
+      entered: number
+      /** Id */
+      id: number
+      status: components['schemas']['SheetStatus']
+      /** Subject Code */
+      subject_code: string
+      /** Subject Id */
+      subject_id: number
+      /** Subject Name */
+      subject_name: string
+      /**
+       * Total
+       * @description Active students in the section.
+       */
+      total: number
+    }
+    /** SheetUnlock */
+    SheetUnlock: {
+      /** Reason */
+      reason: string
     }
     /** ShiftCreate */
     ShiftCreate: {
@@ -5415,6 +5663,39 @@ export interface operations {
       }
     }
   }
+  section_sheets_api_v1_exams__exam_id__mark_sheets_get: {
+    parameters: {
+      query: {
+        section_id: number
+      }
+      header?: never
+      path: {
+        exam_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SectionSheets']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   open_exam_api_v1_exams__exam_id__open_post: {
     parameters: {
       query?: never
@@ -5760,6 +6041,173 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['HealthRead']
+        }
+      }
+    }
+  }
+  read_sheet_api_v1_mark_sheets__sheet_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        sheet_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SheetRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  lock_api_v1_mark_sheets__sheet_id__lock_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        sheet_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['SheetLock'] | null
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SheetRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  save_marks_api_v1_mark_sheets__sheet_id__marks_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        sheet_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MarkIn'][]
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SheetRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  submit_api_v1_mark_sheets__sheet_id__submit_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        sheet_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SheetRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  unlock_api_v1_mark_sheets__sheet_id__unlock_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        sheet_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SheetUnlock']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SheetRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
         }
       }
     }

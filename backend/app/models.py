@@ -14,6 +14,7 @@ from app.modules.classes.models import GradeLevel, Section, Shift
 from app.modules.documents.models import StudentDocument
 from app.modules.enrollments.models import Enrollment
 from app.modules.exams.models import Exam
+from app.modules.marks.models import Mark, MarkSheet
 from app.modules.settings.models import Setting
 from app.modules.staff.models import Staff
 from app.modules.students.models import Guardian, Student, StudentGuardian
@@ -32,6 +33,8 @@ __all__ = [
     "GradeLevel",
     "GradeSubject",
     "Guardian",
+    "Mark",
+    "MarkSheet",
     "Period",
     "RefreshToken",
     "Section",
