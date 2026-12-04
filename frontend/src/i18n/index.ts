@@ -26,6 +26,7 @@ import enDashboard from '@/i18n/locales/en/dashboard.json'
 import enErrors from '@/i18n/locales/en/errors.json'
 import enImports from '@/i18n/locales/en/imports.json'
 import enSettings from '@/i18n/locales/en/settings.json'
+import enStaff from '@/i18n/locales/en/staff.json'
 import enStudents from '@/i18n/locales/en/students.json'
 import enSubjects from '@/i18n/locales/en/subjects.json'
 import enUsers from '@/i18n/locales/en/users.json'
@@ -38,6 +39,7 @@ import faDashboard from '@/i18n/locales/fa/dashboard.json'
 import faErrors from '@/i18n/locales/fa/errors.json'
 import faImports from '@/i18n/locales/fa/imports.json'
 import faSettings from '@/i18n/locales/fa/settings.json'
+import faStaff from '@/i18n/locales/fa/staff.json'
 import faStudents from '@/i18n/locales/fa/students.json'
 import faSubjects from '@/i18n/locales/fa/subjects.json'
 import faUsers from '@/i18n/locales/fa/users.json'
@@ -50,6 +52,7 @@ import psDashboard from '@/i18n/locales/ps/dashboard.json'
 import psErrors from '@/i18n/locales/ps/errors.json'
 import psImports from '@/i18n/locales/ps/imports.json'
 import psSettings from '@/i18n/locales/ps/settings.json'
+import psStaff from '@/i18n/locales/ps/staff.json'
 import psStudents from '@/i18n/locales/ps/students.json'
 import psSubjects from '@/i18n/locales/ps/subjects.json'
 import psUsers from '@/i18n/locales/ps/users.json'
@@ -68,6 +71,7 @@ export const NAMESPACES = [
   'subjects',
   'students',
   'imports',
+  'staff',
 ] as const
 
 export const resources = {
@@ -84,6 +88,7 @@ export const resources = {
     subjects: enSubjects,
     students: enStudents,
     imports: enImports,
+    staff: enStaff,
   },
   fa: {
     common: faCommon,
@@ -98,6 +103,7 @@ export const resources = {
     subjects: faSubjects,
     students: faStudents,
     imports: faImports,
+    staff: faStaff,
   },
   ps: {
     common: psCommon,
@@ -112,6 +118,7 @@ export const resources = {
     subjects: psSubjects,
     students: psStudents,
     imports: psImports,
+    staff: psStaff,
   },
 } as const
 

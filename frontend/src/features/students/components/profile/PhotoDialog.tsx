@@ -11,8 +11,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { StudentAvatar } from '@/features/students/components/StudentBits'
-import { useDeletePhoto, useUploadPhoto, type Student } from '@/features/students/api'
-import { fullName } from '@/features/students/studentForm'
 import { errorMessage } from '@/lib/api/errorMessage'
 import { isApiError } from '@/lib/api/errors'
 import { notifySuccess } from '@/lib/toast'
@@ -20,27 +18,37 @@ import { notifySuccess } from '@/lib/toast'
 const MAX_BYTES = 2 * 1024 * 1024
 const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp']
 
-/** Choose a photo, see it, then save it (or remove the current one). FR-STU-5. */
-export function PhotoDialog({
-  student,
-  open,
-  onClose,
-}: {
-  student: Student
+interface PhotoDialogProps {
+  /** Whose photo: shown in the title and as initials. */
+  name: string
+  photoUrl: string | null
   open: boolean
   onClose: () => void
-}) {
+  /** Save the chosen file; rejects with the server's error. */
+  onUpload: (file: File) => Promise<unknown>
+  /** Remove the current photo; rejects with the server's error. */
+  onRemove: () => Promise<unknown>
+}
+
+/** Choose a photo, see it, then save it (or remove the current one). Students (FR-STU-5) and
+ * staff. */
+export function PhotoDialog({ open, onClose, ...props }: PhotoDialogProps) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent>{open && <PhotoForm student={student} onClose={onClose} />}</DialogContent>
+      <DialogContent>{open && <PhotoForm {...props} onClose={onClose} />}</DialogContent>
     </Dialog>
   )
 }
 
-function PhotoForm({ student, onClose }: { student: Student; onClose: () => void }) {
+function PhotoForm({
+  name,
+  photoUrl,
+  onClose,
+  onUpload,
+  onRemove,
+}: Omit<PhotoDialogProps, 'open'>) {
   const { t } = useTranslation(['students', 'common'])
-  const upload = useUploadPhoto()
-  const remove = useDeletePhoto()
+  const [busy, setBusy] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
@@ -67,24 +75,27 @@ function PhotoForm({ student, onClose }: { student: Student; onClose: () => void
     )
   }
 
+  const run = async (action: () => Promise<unknown>, done: string) => {
+    setBusy(true)
+    try {
+      await action()
+      notifySuccess(done)
+      onClose()
+    } catch (error) {
+      failed(error)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const save = () => {
-    if (!file) return
-    upload.mutate(
-      { id: student.id, file },
-      {
-        onSuccess: () => {
-          notifySuccess(t('profile.photo.saved'))
-          onClose()
-        },
-        onError: failed,
-      },
-    )
+    if (file) void run(() => onUpload(file), t('profile.photo.saved'))
   }
 
   return (
     <div className="flex flex-col gap-4">
       <DialogHeader>
-        <DialogTitle>{t('profile.photo.title', { name: fullName(student) })}</DialogTitle>
+        <DialogTitle>{t('profile.photo.title', { name })}</DialogTitle>
         <DialogDescription>{t('profile.photo.hint')}</DialogDescription>
       </DialogHeader>
       <div className="flex items-center gap-4">
@@ -95,30 +106,18 @@ function PhotoForm({ student, onClose }: { student: Student; onClose: () => void
             className="size-32 rounded-lg object-cover"
           />
         ) : (
-          <StudentAvatar
-            name={fullName(student)}
-            photoUrl={student.photo_url}
-            className="size-32 text-2xl"
-          />
+          <StudentAvatar name={name} photoUrl={photoUrl} className="size-32 text-2xl" />
         )}
         <div className="flex flex-col gap-2">
           <Button type="button" variant="outline" onClick={() => input.current?.click()}>
             {t('profile.photo.choose')}
           </Button>
-          {student.photo_url && !file && (
+          {photoUrl && !file && (
             <Button
               type="button"
               variant="ghost"
-              disabled={remove.isPending}
-              onClick={() =>
-                remove.mutate(student.id, {
-                  onSuccess: () => {
-                    notifySuccess(t('profile.photo.removed'))
-                    onClose()
-                  },
-                  onError: failed,
-                })
-              }
+              disabled={busy}
+              onClick={() => void run(onRemove, t('profile.photo.removed'))}
             >
               {t('profile.photo.remove')}
             </Button>
@@ -143,8 +142,8 @@ function PhotoForm({ student, onClose }: { student: Student; onClose: () => void
         <Button type="button" variant="outline" onClick={onClose}>
           {t('common:dialog.cancel')}
         </Button>
-        <Button type="button" disabled={!file || upload.isPending} onClick={save}>
-          {upload.isPending ? t('profile.photo.saving') : t('profile.photo.save')}
+        <Button type="button" disabled={!file || busy} onClick={save}>
+          {busy ? t('profile.photo.saving') : t('profile.photo.save')}
         </Button>
       </DialogFooter>
     </div>

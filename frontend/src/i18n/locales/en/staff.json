@@ -1,0 +1,107 @@
+{
+  "title": "Staff",
+  "description": "Teachers and other staff, their details and accounts.",
+  "search": "Search by name, staff number or phone",
+  "empty": "No staff members match.",
+  "retry": "Try again",
+  "choose": "Choose…",
+  "columns": {
+    "photo": "Photo",
+    "staffNo": "Staff no.",
+    "name": "Name",
+    "type": "Type",
+    "phone": "Phone",
+    "hireDate": "Hired",
+    "salary": "Base salary",
+    "status": "Status"
+  },
+  "actions": {
+    "add": "Add staff member",
+    "edit": "Edit",
+    "changeStatus": "Change status"
+  },
+  "filters": {
+    "type": "Type",
+    "allTypes": "All types",
+    "status": "Status",
+    "allStatuses": "All statuses"
+  },
+  "type": {
+    "teacher": "Teacher",
+    "administrative": "Administrative",
+    "support": "Support"
+  },
+  "status": {
+    "active": "Active",
+    "on_leave": "On leave",
+    "left": "Left"
+  },
+  "gender": {
+    "male": "Male",
+    "female": "Female"
+  },
+  "fields": {
+    "staff_no": "Staff number",
+    "first_name": "First name",
+    "last_name": "Last name",
+    "father_name": "Father's name",
+    "gender": "Gender",
+    "phone": "Phone",
+    "email": "Email",
+    "address": "Address",
+    "tazkira_no": "Tazkira number",
+    "staff_type": "Type",
+    "qualification": "Qualification",
+    "hire_date": "Hire date",
+    "base_salary": "Base salary"
+  },
+  "groups": {
+    "identity": "Identity",
+    "contact": "Contact",
+    "work": "Work"
+  },
+  "form": {
+    "newTitle": "New staff member",
+    "newDescription": "Their details; an account can be created from their profile.",
+    "editTitle": "Edit {{name}}",
+    "editDescription": "Staff number {{number}}",
+    "staffNoHint": "Leave empty to get the next number.",
+    "staffNoEditHint": "Change only to correct a mistake.",
+    "create": "Add staff member",
+    "save": "Save changes",
+    "created": "{{name}} was added.",
+    "saved": "{{name}} was saved."
+  },
+  "errors": {
+    "phone": "Enter a phone number (digits, +, spaces, brackets or dashes).",
+    "hireInFuture": "The hire date cannot be in the future.",
+    "salary": "Enter a whole amount from 0 to 1,000,000,000."
+  },
+  "statusDialog": {
+    "title": "Change the status of {{name}}",
+    "current": "Now: {{status}}",
+    "newStatus": "New status",
+    "reason": "Reason (optional)",
+    "save": "Change status",
+    "done": "{{name}} is now {{status}}.",
+    "stillTeaching": "This person is still a class teacher or teaches a subject this year. Change the class teachers and teaching assignments first.",
+    "leftDeactivates": "Their user account will be deactivated."
+  },
+  "profile": {
+    "details": "Details",
+    "changePhoto": "Change photo"
+  },
+  "account": {
+    "title": "User account",
+    "none": "No user account.",
+    "active": "Active",
+    "inactive": "Inactive",
+    "create": "Create user account",
+    "createTitle": "User account for {{name}}",
+    "createDescription": "The name, email and phone come from the staff record. A temporary password is shown once.",
+    "usernameTaken": "This username is taken.",
+    "unlink": "Unlink account",
+    "unlinkTitle": "Unlink the account of {{name}}?",
+    "unlinkDescription": "The account {{username}} stays as it is, but no longer belongs to this staff member."
+  }
+}
