@@ -1,0 +1,80 @@
+{
+  "retry": "Try again",
+  "print": "Print",
+  "loading": "Loading…",
+  "status": {
+    "present": "Present",
+    "absent": "Absent",
+    "late": "Late",
+    "sick": "Sick",
+    "leave": "Leave"
+  },
+  "code": {
+    "present": "P",
+    "absent": "A",
+    "late": "L",
+    "sick": "S",
+    "leave": "Lv"
+  },
+  "take": {
+    "title": "Take attendance",
+    "section": "Class",
+    "date": "Date",
+    "chooseSection": "Choose a class",
+    "noSections": "You have no classes to take attendance for this year.",
+    "notTaken": "Not taken yet: everyone starts as present.",
+    "takenBy": "Taken by {{name}}, {{time}}",
+    "readOnly": {
+      "permission": "You can see this day but not change it.",
+      "future": "Attendance cannot be taken for a future date.",
+      "window": "Teachers can take or change attendance only for today and the {{days}} days before. Ask the office to correct older days.",
+      "dayOff": "This is a weekly day off. Only the office can take attendance on it."
+    },
+    "dayOffForce": "This is a weekly day off. Take attendance anyway.",
+    "rollChanged": "The class list has changed since it was opened (students marked below). Reload it; nothing was saved.",
+    "reload": "Reload the class",
+    "empty": "No students are on this class's roll on this date.",
+    "allPresent": "Mark everyone present",
+    "list": "Students",
+    "statusOf": "{{name}}: {{status}}. Tap to change.",
+    "more": "Status and note for {{name}}",
+    "chooseStatus": "Status of {{name}}",
+    "noteFor": "Note for {{name}}",
+    "note": "Note (optional)",
+    "counts": "Totals",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Attendance saved."
+  },
+  "register": {
+    "open": "Monthly register",
+    "heading": "Monthly register",
+    "name": "Name",
+    "absencePercent": "Absent %",
+    "title": "{{name}} · {{month}}",
+    "empty": "No students in this class this month.",
+    "previous": "Previous month",
+    "next": "Next month",
+    "printSubtitle": "Attendance register · {{year}}"
+  },
+  "overview": {
+    "title": "Attendance today",
+    "empty": "There are no classes on this date.",
+    "allTaken": "Every class has taken attendance.",
+    "section": "Class",
+    "state": "Attendance",
+    "counts": "Students",
+    "takenBy": "Taken by {{name}}",
+    "notTaken": "Not taken",
+    "onRoll": "{{n}} on the roll",
+    "progress": "{{taken}} of {{total}} classes have taken attendance.",
+    "onlyMissing": "Only classes not yet taken"
+  },
+  "student": {
+    "title": "Attendance by month",
+    "empty": "No attendance has been taken for this student this year.",
+    "overall": "This year: {{days}} days taken, absent {{absent}} ({{percent}}).",
+    "month": "Month",
+    "days": "Days"
+  }
+}

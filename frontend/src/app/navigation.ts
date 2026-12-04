@@ -2,6 +2,8 @@ import {
   BookOpen,
   Briefcase,
   CalendarDays,
+  ClipboardCheck,
+  ClipboardList,
   Clock,
   CalendarRange,
   GraduationCap,
@@ -33,6 +35,18 @@ export interface NavItem {
 export const navItems: readonly NavItem[] = [
   { to: '/', labelKey: 'nav.dashboard', icon: LayoutDashboard },
   { to: '/students', labelKey: 'nav.students', icon: GraduationCap, permission: 'students:read' },
+  {
+    to: '/attendance',
+    labelKey: 'nav.attendance',
+    icon: ClipboardCheck,
+    permission: 'attendance:mark',
+  },
+  {
+    to: '/attendance/overview',
+    labelKey: 'nav.attendanceOverview',
+    icon: ClipboardList,
+    permission: 'attendance:manage',
+  },
   { to: '/staff', labelKey: 'nav.staff', icon: Briefcase, permission: 'staff:read' },
   {
     to: '/my-timetable',

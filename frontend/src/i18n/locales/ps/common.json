@@ -16,7 +16,9 @@
     "students": "زده کوونکي",
     "staff": "کارکوونکي",
     "myTimetable": "زما مهالوېش",
-    "periods": "درسي ساعتونه"
+    "periods": "درسي ساعتونه",
+    "attendance": "حاضري",
+    "attendanceOverview": "د نن حاضري"
   },
   "shell": {
     "openNavigation": "مینو پرانیستل",

@@ -22,6 +22,8 @@ export interface SchoolSettingsView {
   currencySymbol: string
   /** 0 = Saturday … 6 = Friday. */
   weekDaysOff: number[]
+  /** How many days back a teacher may still take or change attendance. */
+  attendanceEditWindowDays: number
   /** For printed headers; empty until the full settings are loaded. */
   address: string
   phone: string
@@ -37,6 +39,7 @@ export const FALLBACK_SETTINGS: SchoolSettingsView = {
   currencyCode: '',
   currencySymbol: '',
   weekDaysOff: [],
+  attendanceEditWindowDays: 2,
   address: '',
   phone: '',
   documentHeader: '',

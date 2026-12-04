@@ -16,7 +16,9 @@
     "students": "Students",
     "staff": "Staff",
     "myTimetable": "My timetable",
-    "periods": "Periods"
+    "periods": "Periods",
+    "attendance": "Attendance",
+    "attendanceOverview": "Attendance today"
   },
   "shell": {
     "openNavigation": "Open menu",
