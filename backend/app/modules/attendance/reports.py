@@ -48,7 +48,7 @@ def percent_x100(absent: int, taken: int) -> int:
     return int(value.quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
-def _counts(statuses: Iterable[AttendanceStatus]) -> StatusCounts:
+def status_counts(statuses: Iterable[AttendanceStatus]) -> StatusCounts:
     counted = Counter(statuses)
     return StatusCounts(**{status.value: counted[status] for status in AttendanceStatus})
 
@@ -70,14 +70,14 @@ def absence_percent_x100(db: Session, enrollment: Enrollment) -> int:
 # --- monthly register -------------------------------------------------------------------------
 
 
-def _month(year: int, month: int, calendar: str) -> tuple[dt.date, dt.date]:
+def month_dates(year: int, month: int, calendar: str) -> tuple[dt.date, dt.date]:
     try:
         return month_range(year, month, calendar)
     except ValueError:
         raise ValidationFailed([{"field": "year", "code": "invalid"}]) from None
 
 
-def _day_of_month(day: dt.date, calendar: str) -> int:
+def day_of_month(day: dt.date, calendar: str) -> int:
     return to_jalali(day).day if calendar == "jalali" else day.day
 
 
@@ -89,7 +89,7 @@ def register(
     ensure_section(db, user, section)
     settings = get_school_settings(db)
     calendar = settings.calendar.value
-    start, end = _month(year, month, calendar)
+    start, end = month_dates(year, month, calendar)
     days = [start + dt.timedelta(days=n) for n in range((end - start).days + 1)]
 
     sessions = {
@@ -147,7 +147,7 @@ def register(
                 enrolled_on=e.enrolled_on,
                 left_on=e.left_on,
                 statuses=[mine.get(day) for day in days],
-                totals=_counts(mine.values()),
+                totals=status_counts(mine.values()),
                 days_taken=len(mine),
                 absence_percent_x100=percent_x100(
                     sum(1 for s in mine.values() if s == AttendanceStatus.ABSENT), len(mine)
@@ -167,7 +167,7 @@ def register(
         days=[
             RegisterDay(
                 date=day,
-                day=_day_of_month(day, calendar),
+                day=day_of_month(day, calendar),
                 weekday=school_weekday(day),
                 is_day_off=school_weekday(day) in settings.week_days_off,
                 taken=day in sessions,
@@ -181,7 +181,7 @@ def register(
 # --- one student's year -----------------------------------------------------------------------
 
 
-def _months_of(year: AcademicYear, calendar: str) -> list[tuple[int, int]]:
+def months_of(year: AcademicYear, calendar: str) -> list[tuple[int, int]]:
     """Every (year, month) of the school calendar that the academic year touches, in order."""
     months: list[tuple[int, int]] = []
     current = period_of(year.start_date, calendar)
@@ -234,11 +234,11 @@ def student_summary(
                 year=y,
                 month=m,
                 days_taken=len(by_month[(y, m)]),
-                **_counts(by_month[(y, m)]).model_dump(),
+                **status_counts(by_month[(y, m)]).model_dump(),
             )
-            for y, m in _months_of(year, calendar)
+            for y, m in months_of(year, calendar)
         ],
-        totals=_counts(statuses),
+        totals=status_counts(statuses),
         days_taken=len(statuses),
         absence_percent_x100=percent_x100(statuses.count(AttendanceStatus.ABSENT), len(statuses)),
     )
@@ -311,7 +311,7 @@ def daily_summary(
             taken=session is not None,
             taken_by=session.taker.full_name if session else None,
             on_roll=on_roll.get(section.id, 0),
-            counts=_counts(counts[section.id].elements()),
+            counts=status_counts(counts[section.id].elements()),
         )
 
     return page.map(summary)

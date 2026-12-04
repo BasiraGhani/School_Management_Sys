@@ -914,6 +914,51 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/staff-attendance': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Read Staff Attendance
+     * @description Every staff member who may be recorded that day, with their status; `expected` marks
+     *     those a submission must include.
+     */
+    get: operations['read_staff_attendance_api_v1_staff_attendance_get']
+    /**
+     * Save Staff Attendance
+     * @description Create or replace the day. 422 `missing` lists expected staff left out.
+     */
+    put: operations['save_staff_attendance_api_v1_staff_attendance_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/staff-attendance/register': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Staff Attendance Register
+     * @description Every day of the month for each staff member, with totals.
+     */
+    get: operations['staff_attendance_register_api_v1_staff_attendance_register_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/staff/{staff_id}': {
     parameters: {
       query?: never
@@ -930,6 +975,26 @@ export interface paths {
     head?: never
     /** Update Staff */
     patch: operations['update_staff_api_v1_staff__staff_id__patch']
+    trace?: never
+  }
+  '/api/v1/staff/{staff_id}/attendance/summary': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Staff Attendance Summary
+     * @description Counts per status for each month of the year, and the absence percentage.
+     */
+    get: operations['staff_attendance_summary_api_v1_staff__staff_id__attendance_summary_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
     trace?: never
   }
   '/api/v1/staff/{staff_id}/photo': {
@@ -3122,6 +3187,79 @@ export interface components {
       /** Start Time */
       start_time?: string | null
     }
+    /** StaffAttendanceDay */
+    StaffAttendanceDay: {
+      /**
+       * Date
+       * Format: date
+       */
+      date: string
+      /** Is Day Off */
+      is_day_off: boolean
+      /**
+       * Marked By
+       * @description Full name of whoever saved it last.
+       */
+      marked_by: string | null
+      /** Staff */
+      staff: components['schemas']['StaffAttendanceRow'][]
+      /** Taken */
+      taken: boolean
+    }
+    /** StaffAttendanceRow */
+    StaffAttendanceRow: {
+      /**
+       * Expected
+       * @description Must be in a submission for this date.
+       */
+      expected: boolean
+      /** First Name */
+      first_name: string
+      /** Last Name */
+      last_name: string | null
+      /** Note */
+      note: string | null
+      /** Staff Id */
+      staff_id: number
+      /** Staff No */
+      staff_no: string
+      staff_status: components['schemas']['StaffStatus']
+      staff_type: components['schemas']['StaffType']
+      status: components['schemas']['AttendanceStatus'] | null
+    }
+    /**
+     * StaffAttendanceSave
+     * @description `PUT /staff-attendance`: one record for every active staff member; staff on leave may
+     *     be included.
+     */
+    StaffAttendanceSave: {
+      /**
+       * Date
+       * Format: date
+       */
+      date: string
+      /** Records */
+      records: components['schemas']['StaffRecordIn'][]
+    }
+    /**
+     * StaffAttendanceSummary
+     * @description A staff member's attendance in one academic year, month by month.
+     */
+    StaffAttendanceSummary: {
+      /** Absence Percent X100 */
+      absence_percent_x100: number
+      /** Academic Year Id */
+      academic_year_id: number
+      /** Calendar */
+      calendar: string
+      /** Days Taken */
+      days_taken: number
+      /** Months */
+      months: components['schemas']['MonthSummary'][]
+      /** Staff Id */
+      staff_id: number
+      totals: components['schemas']['StatusCounts']
+    }
     /** StaffCreate */
     StaffCreate: {
       /** Address */
@@ -3255,6 +3393,59 @@ export interface components {
        */
       updated_at: string
       user: components['schemas']['LinkedUser'] | null
+    }
+    /** StaffRecordIn */
+    StaffRecordIn: {
+      /** Note */
+      note?: string | null
+      /** Staff Id */
+      staff_id: number
+      status: components['schemas']['AttendanceStatus']
+    }
+    /** StaffRegister */
+    StaffRegister: {
+      /** Calendar */
+      calendar: string
+      /** Days */
+      days: components['schemas']['RegisterDay'][]
+      /**
+       * End Date
+       * Format: date
+       */
+      end_date: string
+      /** Month */
+      month: number
+      /** Staff */
+      staff: components['schemas']['StaffRegisterRow'][]
+      /**
+       * Start Date
+       * Format: date
+       */
+      start_date: string
+      /** Year */
+      year: number
+    }
+    /** StaffRegisterRow */
+    StaffRegisterRow: {
+      /** Absence Percent X100 */
+      absence_percent_x100: number
+      /** Days Taken */
+      days_taken: number
+      /** First Name */
+      first_name: string
+      /** Last Name */
+      last_name: string | null
+      /** Staff Id */
+      staff_id: number
+      /** Staff No */
+      staff_no: string
+      staff_type: components['schemas']['StaffType']
+      /**
+       * Statuses
+       * @description One per day of `days`.
+       */
+      statuses: (components['schemas']['AttendanceStatus'] | null)[]
+      totals: components['schemas']['StatusCounts']
     }
     /**
      * StaffStatus
@@ -6218,6 +6409,104 @@ export interface operations {
       }
     }
   }
+  read_staff_attendance_api_v1_staff_attendance_get: {
+    parameters: {
+      query: {
+        /** @description The day (Gregorian ISO date). */
+        date: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StaffAttendanceDay']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  save_staff_attendance_api_v1_staff_attendance_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StaffAttendanceSave']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StaffAttendanceDay']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  staff_attendance_register_api_v1_staff_attendance_register_get: {
+    parameters: {
+      query: {
+        /** @description In the school's calendar. */
+        year: number
+        month: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StaffRegister']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   read_staff_api_v1_staff__staff_id__get: {
     parameters: {
       query?: never
@@ -6273,6 +6562,40 @@ export interface operations {
         content: {
           'application/json':
             components['schemas']['StaffReadWithSalary'] | components['schemas']['StaffRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  staff_attendance_summary_api_v1_staff__staff_id__attendance_summary_get: {
+    parameters: {
+      query?: {
+        /** @description Default: the current year */
+        academic_year_id?: number | null
+      }
+      header?: never
+      path: {
+        staff_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StaffAttendanceSummary']
         }
       }
       /** @description Validation Error */

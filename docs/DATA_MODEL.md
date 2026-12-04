@@ -226,6 +226,7 @@ qualification   str(200)?
 hire_date       date?
 base_salary     money     default 0
 status          enum(active, on_leave, left)   IX
+left_on         date?     the day status became left; cleared on return (P5-03)
 user_id         → users?  UQ
 photo_path      str(500)?
 search_text     str(400)  IX      normalised names + staff_no + phone

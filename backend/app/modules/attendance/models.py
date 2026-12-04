@@ -1,4 +1,4 @@
-"""Daily student attendance (DATA_MODEL.md: attendance_sessions, student_attendance)."""
+"""Daily attendance (DATA_MODEL.md: attendance_sessions, student_attendance, staff_attendance)."""
 
 import datetime
 from enum import StrEnum
@@ -10,6 +10,7 @@ from app.core.db import Base, TimestampMixin
 from app.core.types import str_enum
 from app.modules.classes.models import Section
 from app.modules.enrollments.models import Enrollment
+from app.modules.staff.models import Staff
 from app.modules.users.models import User
 
 
@@ -61,3 +62,20 @@ class StudentAttendance(TimestampMixin, Base):
 
     session: Mapped[AttendanceSession] = relationship(back_populates="records")
     enrollment: Mapped[Enrollment] = relationship()
+
+
+class StaffAttendance(TimestampMixin, Base):
+    """One staff member's status on one day (FR-ATT-6); `marked_by` saved it last."""
+
+    __tablename__ = "staff_attendance"
+    __table_args__ = (UniqueConstraint("staff_id", "date"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    staff_id: Mapped[int] = mapped_column(ForeignKey("staff.id", ondelete="RESTRICT"), index=True)
+    date: Mapped[datetime.date] = mapped_column(Date)
+    status: Mapped[AttendanceStatus] = mapped_column(str_enum(AttendanceStatus))
+    note: Mapped[str | None] = mapped_column(String(255))
+    marked_by: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"), index=True)
+
+    staff: Mapped[Staff] = relationship()
+    marker: Mapped[User] = relationship()
