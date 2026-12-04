@@ -18,7 +18,8 @@
     "myTimetable": "My timetable",
     "periods": "Periods",
     "attendance": "Attendance",
-    "attendanceOverview": "Attendance today"
+    "attendanceOverview": "Attendance today",
+    "staffAttendance": "Staff attendance"
   },
   "shell": {
     "openNavigation": "Open menu",

@@ -18,7 +18,8 @@
     "myTimetable": "زما مهالوېش",
     "periods": "درسي ساعتونه",
     "attendance": "حاضري",
-    "attendanceOverview": "د نن حاضري"
+    "attendanceOverview": "د نن حاضري",
+    "staffAttendance": "د کارکوونکو حاضري"
   },
   "shell": {
     "openNavigation": "مینو پرانیستل",

@@ -1,6 +1,6 @@
-import { ChevronLeft, ChevronRight, Printer } from 'lucide-react'
+import { Printer } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 
 import { PageHeader } from '@/components/PageHeader'
 import { PrintLayout } from '@/components/PrintLayout'
@@ -8,13 +8,10 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAttendanceRegister, type AttendanceRegister } from '@/features/attendance/api'
 import { RegisterTable, type RegisterRowData } from '@/features/attendance/components/RegisterTable'
-import {
-  monthFromParams,
-  monthLabel,
-  monthOf,
-  shiftMonth,
-  type Month,
-} from '@/features/attendance/month'
+import { MonthNav } from '@/features/attendance/components/MonthNav'
+import { RegisterLegend } from '@/features/attendance/components/RegisterLegend'
+import { monthLabel } from '@/features/attendance/month'
+import { useMonthParam } from '@/features/attendance/useMonthParam'
 import { errorMessage } from '@/lib/api/errorMessage'
 import { useFormat } from '@/lib/settings/useFormat'
 
@@ -29,26 +26,14 @@ function rowsOf(register: AttendanceRegister): RegisterRowData[] {
   }))
 }
 
-/** The month in the URL, or the current one. */
-function useMonth(): Month {
-  const format = useFormat()
-  const [params] = useSearchParams()
-  return monthFromParams(params) ?? monthOf(format.today(), format.calendar)
-}
-
 /** `/sections/:sectionId/attendance/register?year=&month=` (FR-ATT-3). */
 export function RegisterPage() {
   const { t } = useTranslation('attendance')
   const format = useFormat()
   const sectionId = Number(useParams().sectionId)
-  const month = useMonth()
-  const [, setParams] = useSearchParams()
+  const [month, go] = useMonthParam()
   const register = useAttendanceRegister(sectionId, month.year, month.month)
   const label = monthLabel(month, format.language, format.calendar, format.number)
-  const go = (by: number) => {
-    const next = shiftMonth(month, by)
-    setParams({ year: String(next.year), month: String(next.month) }, { replace: true })
-  }
   const data = register.data
   const name = data ? `${data.grade_level_name} ${data.section_name}` : ''
 
@@ -92,20 +77,7 @@ export function RegisterPage() {
           </Button>
         }
       />
-      <div className="flex items-center gap-2">
-        <Button
-          variant="outline"
-          size="icon"
-          aria-label={t('register.previous')}
-          onClick={() => go(-1)}
-        >
-          <ChevronLeft className="rtl:-scale-x-100" aria-hidden="true" />
-        </Button>
-        <span className="min-w-32 text-center font-medium">{label}</span>
-        <Button variant="outline" size="icon" aria-label={t('register.next')} onClick={() => go(1)}>
-          <ChevronRight className="rtl:-scale-x-100" aria-hidden="true" />
-        </Button>
-      </div>
+      <MonthNav label={label} onMove={go} />
       {body}
     </div>
   )
@@ -116,7 +88,7 @@ export function PrintRegisterPage() {
   const { t } = useTranslation('attendance')
   const format = useFormat()
   const sectionId = Number(useParams().sectionId)
-  const month = useMonth()
+  const [month] = useMonthParam()
   const register = useAttendanceRegister(sectionId, month.year, month.month)
   const label = monthLabel(month, format.language, format.calendar, format.number)
 
@@ -137,11 +109,7 @@ export function PrintRegisterPage() {
       subtitle={t('register.printSubtitle', { year: data.academic_year_name })}
     >
       <RegisterTable label={name} days={data.days} rows={rowsOf(data)} printable />
-      <p className="mt-2 text-[9px]">
-        {(['present', 'absent', 'late', 'sick', 'leave'] as const)
-          .map((s) => `${t(`code.${s}`)} = ${t(`status.${s}`)}`)
-          .join(' · ')}
-      </p>
+      <RegisterLegend />
     </PrintLayout>
   )
 }

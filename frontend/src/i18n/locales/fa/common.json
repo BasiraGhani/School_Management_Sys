@@ -18,7 +18,8 @@
     "myTimetable": "تقسیم اوقات من",
     "periods": "ساعات درسی",
     "attendance": "حاضری",
-    "attendanceOverview": "حاضری امروز"
+    "attendanceOverview": "حاضری امروز",
+    "staffAttendance": "حاضری کارمندان"
   },
   "shell": {
     "openNavigation": "باز کردن مینو",

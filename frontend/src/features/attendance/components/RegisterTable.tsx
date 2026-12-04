@@ -2,7 +2,7 @@ import { cn } from 'cn'
 import { useTranslation } from 'react-i18next'
 
 import type { AttendanceStatus } from '@/features/attendance/api'
-import { STATUS_CLASS, fromHundredths } from '@/features/attendance/status'
+import { STATUSES, STATUS_CLASS, fromHundredths } from '@/features/attendance/status'
 import { useFormat } from '@/lib/settings/useFormat'
 
 /** One row of a register: a student or a staff member. */
@@ -61,7 +61,7 @@ export function RegisterTable({
                 {format.number(d.day)}
               </th>
             ))}
-            {(['present', 'absent', 'late', 'sick', 'leave'] as const).map((status) => (
+            {STATUSES.map((status) => (
               <th key={status} scope="col" className={cell} title={t(`status.${status}`)}>
                 {t(`code.${status}`)}
               </th>
@@ -98,7 +98,7 @@ export function RegisterTable({
                   {status ? t(`code.${status}`) : ''}
                 </td>
               ))}
-              {(['present', 'absent', 'late', 'sick', 'leave'] as const).map((status) => (
+              {STATUSES.map((status) => (
                 <td key={status} className={cell}>
                   {format.number(row.totals[status])}
                 </td>

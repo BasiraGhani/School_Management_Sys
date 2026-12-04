@@ -7,6 +7,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { StaffAttendanceSummary } from '@/features/attendance/components/StaffAttendanceSummary'
 import { CreateAccountDialog } from '@/features/staff/components/CreateAccountDialog'
 import { StaffStatusBadge, StaffStatusDialog } from '@/features/staff/components/StaffStatusDialog'
 import {
@@ -52,6 +53,7 @@ function Profile({ staff }: { staff: StaffMember }) {
   const canWrite = permissions.includes('staff:write')
   const canManageUsers = permissions.includes('users:manage')
   const canReadTimetable = permissions.includes('timetable:read')
+  const canSeeAttendance = permissions.includes('staff_attendance:manage')
   const uploadPhoto = useUploadStaffPhoto()
   const deletePhoto = useDeleteStaffPhoto()
   const unlink = useUnlinkStaffUser()
@@ -144,6 +146,8 @@ function Profile({ staff }: { staff: StaffMember }) {
           ))}
         </dl>
       </section>
+
+      {canSeeAttendance && <StaffAttendanceSummary staffId={staff.id} />}
 
       <section aria-labelledby="staff-account" className="flex flex-col items-start gap-3">
         <h2 id="staff-account" className="text-lg font-semibold">

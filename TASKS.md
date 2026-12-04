@@ -22,7 +22,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 2 School setup | 6 / 6 |
 | 3 Students | 6 / 6 |
 | 4 Staff and timetable | 5 / 5 |
-| 5 Attendance | 4 / 5 |
+| 5 Attendance | 5 / 5 |
 | 6 Exams and results | 0 / 7 |
 | 7 Fees and finance | 0 / 10 |
 | 8 Dashboard and reports | 0 / 3 |
@@ -552,7 +552,7 @@ Update the count for your phase when you tick a task.
   - The register prints on A4 landscape with Jalali day numbers and the month name in the UI language.
 
 ### P5-05 · Frontend: staff attendance · S
-- [ ] Not started
+- [x] Done 2026-12-04
 - **Depends on:** P5-03, P4-04
 - **Refs:** FR-ATT-6
 - **Scope**

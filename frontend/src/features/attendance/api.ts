@@ -102,3 +102,65 @@ export function useDailySummary(date: string | null) {
     meta: { silentErrors: true },
   })
 }
+
+// --- staff attendance (FR-ATT-6) ----------------------------------------------------------------
+
+export type StaffAttendanceDay = components['schemas']['StaffAttendanceDay']
+export type StaffAttendanceSave = components['schemas']['StaffAttendanceSave']
+export type StaffRegister = components['schemas']['StaffRegister']
+
+/** A staff member missing from a submission (422 `records`/`missing`, `details.missing`). */
+export interface MissingStaff {
+  staff_id: number
+  staff_no: string
+  name: string
+}
+
+export const staffAttendanceKeys = {
+  all: ['staff-attendance'] as const,
+  day: (date: string) => [...staffAttendanceKeys.all, 'day', date] as const,
+  register: (year: number, month: number) =>
+    [...staffAttendanceKeys.all, 'register', year, month] as const,
+  summary: (staffId: number) => [...staffAttendanceKeys.all, 'summary', staffId] as const,
+}
+
+export function useStaffAttendanceDay(date: string) {
+  return useQuery({
+    queryKey: staffAttendanceKeys.day(date),
+    queryFn: ({ signal }) => api.get('/api/v1/staff-attendance', { query: { date }, signal }),
+    meta: { silentErrors: true },
+  })
+}
+
+export function useSaveStaffAttendance() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: StaffAttendanceSave) => api.put('/api/v1/staff-attendance', { body }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: staffAttendanceKeys.all }),
+    meta: { silentErrors: true }, // the screen shows what went wrong
+  })
+}
+
+export function useStaffRegister(year: number, month: number) {
+  return useQuery({
+    queryKey: staffAttendanceKeys.register(year, month),
+    queryFn: ({ signal }) =>
+      api.get('/api/v1/staff-attendance/register', { query: { year, month }, signal }),
+    placeholderData: keepPreviousData,
+    meta: { silentErrors: true },
+  })
+}
+
+/** A staff member's attendance in the current academic year, month by month. */
+export function useStaffAttendanceSummary(staffId: number, { enabled = true } = {}) {
+  return useQuery({
+    queryKey: staffAttendanceKeys.summary(staffId),
+    queryFn: ({ signal }) =>
+      api.get('/api/v1/staff/{staff_id}/attendance/summary', {
+        path: { staff_id: staffId },
+        signal,
+      }),
+    enabled,
+    meta: { silentErrors: true },
+  })
+}

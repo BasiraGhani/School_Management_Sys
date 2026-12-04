@@ -71,10 +71,23 @@
     "onlyMissing": "Only classes not yet taken"
   },
   "student": {
+    "empty": "No attendance has been taken for this student this year."
+  },
+  "summary": {
     "title": "Attendance by month",
-    "empty": "No attendance has been taken for this student this year.",
     "overall": "This year: {{days}} days taken, absent {{absent}} ({{percent}}).",
     "month": "Month",
     "days": "Days"
+  },
+  "staff": {
+    "title": "Staff attendance",
+    "list": "Staff",
+    "empty": "No staff to record on this date.",
+    "dayOff": "This is a weekly day off; record only the staff who worked.",
+    "listChanged": "The staff list has changed since it was opened (marked below). Reload it; nothing was saved.",
+    "registerTitle": "Staff attendance · {{month}}",
+    "registerEmpty": "No staff this month.",
+    "summaryTitle": "Attendance this year",
+    "summaryEmpty": "No attendance has been recorded for this staff member this year."
   }
 }

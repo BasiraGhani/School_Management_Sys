@@ -4,6 +4,7 @@ import {
   CalendarDays,
   ClipboardCheck,
   ClipboardList,
+  ClipboardPen,
   Clock,
   CalendarRange,
   GraduationCap,
@@ -46,6 +47,12 @@ export const navItems: readonly NavItem[] = [
     labelKey: 'nav.attendanceOverview',
     icon: ClipboardList,
     permission: 'attendance:manage',
+  },
+  {
+    to: '/staff-attendance',
+    labelKey: 'nav.staffAttendance',
+    icon: ClipboardPen,
+    permission: 'staff_attendance:manage',
   },
   { to: '/staff', labelKey: 'nav.staff', icon: Briefcase, permission: 'staff:read' },
   {
