@@ -19,7 +19,8 @@
     "periods": "درسي ساعتونه",
     "attendance": "حاضري",
     "attendanceOverview": "د نن حاضري",
-    "staffAttendance": "د کارکوونکو حاضري"
+    "staffAttendance": "د کارکوونکو حاضري",
+    "exams": "ازموینې او نمرې"
   },
   "shell": {
     "openNavigation": "مینو پرانیستل",

@@ -19,7 +19,8 @@
     "periods": "ساعات درسی",
     "attendance": "حاضری",
     "attendanceOverview": "حاضری امروز",
-    "staffAttendance": "حاضری کارمندان"
+    "staffAttendance": "حاضری کارمندان",
+    "exams": "امتحانات و نمره‌ها"
   },
   "shell": {
     "openNavigation": "باز کردن مینو",

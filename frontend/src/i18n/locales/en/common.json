@@ -19,7 +19,8 @@
     "periods": "Periods",
     "attendance": "Attendance",
     "attendanceOverview": "Attendance today",
-    "staffAttendance": "Staff attendance"
+    "staffAttendance": "Staff attendance",
+    "exams": "Exams and marks"
   },
   "shell": {
     "openNavigation": "Open menu",

@@ -20,5 +20,11 @@
   "terms_outside_year": "Some terms would fall outside the new dates. Change the terms first.",
   "already_linked": "This staff member already has a user account.",
   "still_teaching": "This person still teaches this year. Change their class teacher roles and teaching assignments first.",
-  "edit_window_closed": "Teachers can no longer change attendance for this date. Ask the office to correct it."
+  "edit_window_closed": "Teachers can no longer change attendance for this date. Ask the office to correct it.",
+  "exam_not_open": "Marks can be entered only while the exam is open.",
+  "sheet_locked": "This mark sheet is locked.",
+  "sheet_submitted": "This mark sheet has been submitted.",
+  "invalid_transition": "This change of status is not possible now.",
+  "marks_exist": "Marks have been entered; the maximum can no longer change.",
+  "results_finalized": "The results of this class are final. An admin must reopen them first."
 }

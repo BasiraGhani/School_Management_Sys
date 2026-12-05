@@ -25,6 +25,7 @@ import enClasses from '@/i18n/locales/en/classes.json'
 import enCommon from '@/i18n/locales/en/common.json'
 import enDashboard from '@/i18n/locales/en/dashboard.json'
 import enErrors from '@/i18n/locales/en/errors.json'
+import enExams from '@/i18n/locales/en/exams.json'
 import enImports from '@/i18n/locales/en/imports.json'
 import enSettings from '@/i18n/locales/en/settings.json'
 import enStaff from '@/i18n/locales/en/staff.json'
@@ -40,6 +41,7 @@ import faClasses from '@/i18n/locales/fa/classes.json'
 import faCommon from '@/i18n/locales/fa/common.json'
 import faDashboard from '@/i18n/locales/fa/dashboard.json'
 import faErrors from '@/i18n/locales/fa/errors.json'
+import faExams from '@/i18n/locales/fa/exams.json'
 import faImports from '@/i18n/locales/fa/imports.json'
 import faSettings from '@/i18n/locales/fa/settings.json'
 import faStaff from '@/i18n/locales/fa/staff.json'
@@ -55,6 +57,7 @@ import psClasses from '@/i18n/locales/ps/classes.json'
 import psCommon from '@/i18n/locales/ps/common.json'
 import psDashboard from '@/i18n/locales/ps/dashboard.json'
 import psErrors from '@/i18n/locales/ps/errors.json'
+import psExams from '@/i18n/locales/ps/exams.json'
 import psImports from '@/i18n/locales/ps/imports.json'
 import psSettings from '@/i18n/locales/ps/settings.json'
 import psStaff from '@/i18n/locales/ps/staff.json'
@@ -80,6 +83,7 @@ export const NAMESPACES = [
   'staff',
   'timetable',
   'attendance',
+  'exams',
 ] as const
 
 export const resources = {
@@ -99,6 +103,7 @@ export const resources = {
     staff: enStaff,
     timetable: enTimetable,
     attendance: enAttendance,
+    exams: enExams,
   },
   fa: {
     common: faCommon,
@@ -116,6 +121,7 @@ export const resources = {
     staff: faStaff,
     timetable: faTimetable,
     attendance: faAttendance,
+    exams: faExams,
   },
   ps: {
     common: psCommon,
@@ -133,6 +139,7 @@ export const resources = {
     staff: psStaff,
     timetable: psTimetable,
     attendance: psAttendance,
+    exams: psExams,
   },
 } as const
 

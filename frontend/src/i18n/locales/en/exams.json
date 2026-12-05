@@ -1,0 +1,108 @@
+{
+  "title": "Exams",
+  "description": "The exams of {{year}}: midterm, final and retake.",
+  "noYear": "Create an academic year first.",
+  "empty": "{{year}} has no exams yet.",
+  "retry": "Try again",
+  "kind": {
+    "midterm": "Midterm",
+    "final": "Final",
+    "retake": "Retake"
+  },
+  "status": {
+    "draft": "Draft",
+    "open": "Open",
+    "closed": "Closed"
+  },
+  "sheetStatus": {
+    "draft": "Draft",
+    "submitted": "Submitted",
+    "locked": "Locked"
+  },
+  "fields": {
+    "name": "Name",
+    "kind": "Kind",
+    "max_marks": "Maximum marks",
+    "dates": "Dates",
+    "start_date": "Starts",
+    "end_date": "Ends",
+    "status": "Status",
+    "actions": "Actions"
+  },
+  "actions": {
+    "new": "New exam",
+    "sheets": "Mark sheets",
+    "open": "Open",
+    "close": "Close",
+    "reopen": "Reopen",
+    "openDone": "{{name}} is open for marks.",
+    "closeDone": "{{name}} is closed.",
+    "reopenDone": "{{name}} is open again."
+  },
+  "new": {
+    "title": "New exam",
+    "create": "Create exam",
+    "created": "{{name}} was created.",
+    "maxHint": "Leave empty to use the default from the assessment settings."
+  },
+  "reopen": {
+    "title": "Reopen {{name}}?",
+    "description": "Marks can be entered again. Say why; it is recorded."
+  },
+  "reason": {
+    "required": "Reason",
+    "optional": "Reason (optional)"
+  },
+  "errors": {
+    "maxMarks": "Enter a whole number from 1 to 1000.",
+    "outsideYear": "This date is outside the academic year.",
+    "endBeforeStart": "The end is before the start."
+  },
+  "sheets": {
+    "title": "Mark sheets · {{name}}",
+    "description": "{{status}} · out of {{max}}",
+    "section": "Class",
+    "chooseSection": "Choose a class",
+    "empty": "This class has no subjects for you on this exam.",
+    "subject": "Subject",
+    "progress": "Entered",
+    "count": "{{entered}} of {{total}}",
+    "progressOf": "Marks entered for {{subject}}"
+  },
+  "sheet": {
+    "title": "{{subject}} · {{section}}",
+    "description": "{{exam}} · out of {{max}}",
+    "back": "All subjects",
+    "grid": "Marks",
+    "student": "Student",
+    "mark": "Mark (of {{max}})",
+    "absent": "Absent",
+    "markOf": "Mark of {{name}}",
+    "absentOf": "{{name}} was absent",
+    "left": "Has left the class",
+    "empty": "No students in this class.",
+    "over": "More than {{max}}.",
+    "invalid": "Enter a whole number.",
+    "keyboardHint": "Type a mark and press Enter for the next student. Arrow keys move up and down; Ctrl+S saves.",
+    "readOnly": {
+      "locked": "This sheet is locked. Only an admin can unlock it, with a reason.",
+      "examNotOpen": "The exam is {{status}}: marks can be entered only while it is open.",
+      "submitted": "You have submitted this sheet; it can no longer be changed by teachers. Ask the office to correct it."
+    },
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Marks saved.",
+    "unsaved": "Unsaved changes",
+    "saveFirst": "Save your changes first.",
+    "submit": "Submit",
+    "submitted": "The sheet was submitted.",
+    "missing": "{{n}} student(s) still need a mark or to be marked absent (highlighted).",
+    "lock": "Lock",
+    "lockTitle": "Lock this sheet?",
+    "locked": "The sheet is locked.",
+    "unlock": "Unlock",
+    "unlockTitle": "Unlock this sheet?",
+    "unlockDescription": "It goes back to the teacher as a draft. The reason is recorded.",
+    "unlocked": "The sheet was unlocked."
+  }
+}

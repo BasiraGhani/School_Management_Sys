@@ -17,6 +17,9 @@ import {
 import { TakeAttendancePage } from '@/features/attendance/pages/TakeAttendancePage'
 import { AuditLogPage } from '@/features/audit/pages/AuditLogPage'
 import { GradesAndShiftsPage } from '@/features/classes/pages/GradesAndShiftsPage'
+import { ExamsPage } from '@/features/exams/pages/ExamsPage'
+import { MarkSheetPage } from '@/features/exams/pages/MarkSheetPage'
+import { MarkSheetsPage } from '@/features/exams/pages/MarkSheetsPage'
 import { ImportStudentsPage } from '@/features/imports/pages/ImportStudentsPage'
 import { SectionsPage } from '@/features/classes/pages/SectionsPage'
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
@@ -295,6 +298,30 @@ export const routes: RouteObject[] = [
         element: (
           <RequirePermission permission="attendance:read">
             <RegisterPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'exams',
+        element: (
+          <RequirePermission permission="academics:read">
+            <ExamsPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'exams/:examId/mark-sheets',
+        element: (
+          <RequirePermission permission="marks:enter">
+            <MarkSheetsPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'mark-sheets/:sheetId',
+        element: (
+          <RequirePermission permission="marks:enter">
+            <MarkSheetPage />
           </RequirePermission>
         ),
       },

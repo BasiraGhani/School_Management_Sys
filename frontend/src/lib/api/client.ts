@@ -31,12 +31,16 @@ export type ResponseOf<O> = O extends { responses: infer R }
       : undefined
   : never
 
+/** The request body, whether the operation requires it (`requestBody`) or not (`requestBody?`,
+ * then `body` is optional too). */
+type RequestBodyOf<O> = O extends { requestBody?: infer RB } ? NonNullable<RB> : never
 /** JSON bodies are typed from the schema; a multipart upload takes a `FormData`. */
-type BodyOf<O> = O extends { requestBody: { content: { 'application/json': infer B } } }
-  ? B
-  : O extends { requestBody: { content: { 'multipart/form-data': unknown } } }
-    ? FormData
-    : never
+type BodyOf<O> =
+  RequestBodyOf<O> extends { content: { 'application/json': infer B } }
+    ? B
+    : RequestBodyOf<O> extends { content: { 'multipart/form-data': unknown } }
+      ? FormData
+      : never
 type QueryOf<O> = O extends { parameters: { query?: infer Q } } ? Q : never
 type PathParamsOf<O> = O extends { parameters: { path: infer PP } } ? PP : never
 
@@ -46,7 +50,11 @@ export type RequestOptions<O> = { signal?: AbortSignal } & (IsEmpty<QueryOf<O>> 
   ? { query?: never }
   : { query?: QueryOf<O> }) &
   (IsEmpty<PathParamsOf<O>> extends true ? { path?: never } : { path: PathParamsOf<O> }) &
-  (IsEmpty<BodyOf<O>> extends true ? { body?: never } : { body: BodyOf<O> })
+  (IsEmpty<BodyOf<O>> extends true
+    ? { body?: never }
+    : O extends { requestBody: unknown }
+      ? { body: BodyOf<O> }
+      : { body?: BodyOf<O> })
 
 /** Options are optional unless the operation needs path parameters or a body. */
 type Args<O> =
