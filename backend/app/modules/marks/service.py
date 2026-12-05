@@ -36,6 +36,7 @@ from app.modules.enrollments.models import Enrollment, EnrollmentStatus
 from app.modules.exams.models import Exam, ExamStatus
 from app.modules.marks.models import Mark, MarkSheet, SheetStatus
 from app.modules.marks.schemas import MarkIn, MarkRow, SectionSheets, SheetRead, SheetSummary
+from app.modules.results.service import ensure_not_finalized
 from app.modules.students.models import Student
 from app.modules.students.service import student_name
 from app.modules.subjects.models import GradeSubject
@@ -397,8 +398,10 @@ def lock(db: Session, *, actor: User, sheet: MarkSheet, reason: str | None) -> M
 
 
 def unlock(db: Session, *, actor: User, sheet: MarkSheet, reason: str) -> MarkSheet:
-    """locked → draft, so the teacher can correct it."""
+    """locked → draft, so the teacher can correct it. Not while the section's results are
+    final (409 `results_finalized`)."""
     ensure_year_open(sheet.exam.academic_year)
+    ensure_not_finalized(db, sheet.section_id)
     if sheet.status != SheetStatus.LOCKED:
         raise _invalid(sheet, SheetStatus.DRAFT)
     sheet.status = SheetStatus.DRAFT
