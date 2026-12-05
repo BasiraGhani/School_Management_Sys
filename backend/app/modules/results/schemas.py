@@ -5,8 +5,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from app.modules.results.engine import Outcome
-from app.modules.results.models import FinalOutcome
+from app.modules.results.engine import FinalOutcome, Outcome
 
 Reason = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
 

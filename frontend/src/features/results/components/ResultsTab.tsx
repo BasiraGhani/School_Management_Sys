@@ -41,6 +41,11 @@ export function ResultsTab({ student }: { student: Student }) {
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-4 text-sm">
         <OutcomeLabel outcome={r.outcome} />
+        {r.final_outcome && (
+          <span className="flex items-center gap-1">
+            {t('finalOutcome')}: <OutcomeLabel outcome={r.final_outcome} />
+          </span>
+        )}
         <span>
           {t('outOf', { total: format.number(r.total), max: format.number(r.max_total) })}
         </span>

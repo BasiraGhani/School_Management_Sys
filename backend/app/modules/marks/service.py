@@ -33,10 +33,12 @@ from app.core.scope import is_scoped, out_of_scope, teacher_sheet_pairs
 from app.modules.academics.service import ensure_year_open
 from app.modules.classes.models import Section
 from app.modules.enrollments.models import Enrollment, EnrollmentStatus
-from app.modules.exams.models import Exam, ExamStatus
+from app.modules.exams.models import Exam, ExamKind, ExamStatus
 from app.modules.marks.models import Mark, MarkSheet, SheetStatus
 from app.modules.marks.schemas import MarkIn, MarkRow, SectionSheets, SheetRead, SheetSummary
-from app.modules.results.service import ensure_not_finalized
+from app.modules.results.engine import Outcome
+from app.modules.results.models import AnnualResult, AnnualResultSubject
+from app.modules.results.service import ensure_not_finalized, is_finalized
 from app.modules.students.models import Student
 from app.modules.students.service import student_name
 from app.modules.subjects.models import GradeSubject
@@ -66,6 +68,29 @@ def _active(section_id: int) -> Select[Enrollment]:
     )
 
 
+def _retaking(section_id: int, subject_id: int) -> Select[int]:
+    """Enrollments with a conditional result that failed `subject_id` (P6-06)."""
+    return (
+        select(AnnualResult.enrollment_id)
+        .join(AnnualResult.subjects)
+        .where(
+            AnnualResult.section_id == section_id,
+            AnnualResult.outcome == Outcome.CONDITIONAL,
+            AnnualResultSubject.subject_id == subject_id,
+            AnnualResultSubject.passed.is_(False),
+        )
+    )
+
+
+def roll(exam: Exam, section_id: int, subject_id: int) -> Select[Enrollment]:
+    """Who is on a sheet: the section's active students, or for a retake only the conditional
+    students who failed the subject."""
+    stmt = _active(section_id)
+    if exam.kind == ExamKind.RETAKE:
+        stmt = stmt.where(Enrollment.id.in_(_retaking(section_id, subject_id)))
+    return stmt
+
+
 def _where(sheet: MarkSheet) -> str:
     return (
         f"{sheet.subject.code} of {sheet.section.grade_level.name} {sheet.section.name} "
@@ -78,9 +103,16 @@ def _where(sheet: MarkSheet) -> str:
 
 def section_sheets(db: Session, *, actor: User, exam: Exam, section: Section) -> SectionSheets:
     """One sheet per curriculum subject (a teacher's own subjects only), created on first use,
-    with how many active students have been marked."""
+    with how many students on it have been marked. A retake exam offers only the subjects a
+    conditional student failed, once the results are final (409 `results_not_final`)."""
     if section.academic_year_id != exam.academic_year_id:
         raise ValidationFailed([{"field": "section_id", "code": "other_year"}])
+    retake = exam.kind == ExamKind.RETAKE
+    if retake and not is_finalized(db, section.id):
+        raise Conflict(
+            "Retake sheets are made from the section's final results; finalise them first.",
+            code="results_not_final",
+        )
     curriculum = list(
         db.scalars(
             select(GradeSubject)
@@ -98,6 +130,25 @@ def section_sheets(db: Session, *, actor: User, exam: Exam, section: Section) ->
         if not mine:
             raise out_of_scope()
         curriculum = [c for c in curriculum if c.subject_id in mine]
+    retakers: dict[int, int] = {}
+    if retake:
+        # Only subjects that a conditional student failed, with how many failed each.
+        retakers = {
+            subject_id: count
+            for subject_id, count in db.execute(
+                select(AnnualResultSubject.subject_id, func.count())
+                .join(AnnualResultSubject.result)
+                .join(AnnualResult.enrollment)
+                .where(
+                    AnnualResult.section_id == section.id,
+                    AnnualResult.outcome == Outcome.CONDITIONAL,
+                    AnnualResultSubject.passed.is_(False),
+                    Enrollment.status == EnrollmentStatus.ACTIVE,
+                )
+                .group_by(AnnualResultSubject.subject_id)
+            )
+        }
+        curriculum = [c for c in curriculum if c.subject_id in retakers]
 
     sheets = {
         s.subject_id: s
@@ -162,7 +213,7 @@ def section_sheets(db: Session, *, actor: User, exam: Exam, section: Section) ->
                 subject_name=c.subject.name,
                 status=sheets[c.subject_id].status,
                 entered=entered.get(sheets[c.subject_id].id, 0),
-                total=total or 0,
+                total=retakers.get(c.subject_id, 0) if retake else total or 0,
             )
             for c in curriculum
         ],
@@ -201,7 +252,7 @@ def sheet_read(db: Session, sheet: MarkSheet) -> SheetRead:
     marks = {
         m.enrollment_id: m for m in db.scalars(select(Mark).where(Mark.mark_sheet_id == sheet.id))
     }
-    active = list(db.scalars(_active(sheet.section_id)))
+    active = list(db.scalars(roll(sheet.exam, sheet.section_id, sheet.subject_id)))
     active_ids = {e.id for e in active}
     # Students who have left keep their marks; they are listed after the class.
     gone = list(
@@ -262,7 +313,8 @@ def save_marks(db: Session, *, actor: User, sheet: MarkSheet, items: Sequence[Ma
     if sheet.status == SheetStatus.SUBMITTED and not _can_lock(actor):
         raise Conflict("This mark sheet has been submitted.", code="sheet_submitted")
 
-    active = {e.id for e in db.scalars(_active(sheet.section_id))}
+    active = {e.id for e in db.scalars(roll(sheet.exam, sheet.section_id, sheet.subject_id))}
+    outsider = "not_retaking" if sheet.exam.kind == ExamKind.RETAKE else "not_in_section"
     maximum = sheet.exam.max_marks
     errors: list[dict[str, str]] = []
     seen: set[int] = set()
@@ -270,7 +322,7 @@ def save_marks(db: Session, *, actor: User, sheet: MarkSheet, items: Sequence[Ma
         if item.enrollment_id in seen:
             errors.append({"field": f"{index}.enrollment_id", "code": "duplicate"})
         elif item.enrollment_id not in active:
-            errors.append({"field": f"{index}.enrollment_id", "code": "not_in_section"})
+            errors.append({"field": f"{index}.enrollment_id", "code": outsider})
         seen.add(item.enrollment_id)
         if item.marks_obtained is not None:
             if item.is_absent:
@@ -365,7 +417,11 @@ def submit(db: Session, *, actor: User, sheet: MarkSheet) -> MarkSheet:
         for m in db.scalars(select(Mark).where(Mark.mark_sheet_id == sheet.id))
         if m.marks_obtained is not None or m.is_absent
     }
-    missing = [e for e in db.scalars(_active(sheet.section_id)) if e.id not in done]
+    missing = [
+        e
+        for e in db.scalars(roll(sheet.exam, sheet.section_id, sheet.subject_id))
+        if e.id not in done
+    ]
     if missing:
         failure = ValidationFailed([{"field": "marks", "code": "missing"}])
         failure.details["missing"] = [
@@ -401,7 +457,8 @@ def unlock(db: Session, *, actor: User, sheet: MarkSheet, reason: str) -> MarkSh
     """locked → draft, so the teacher can correct it. Not while the section's results are
     final (409 `results_finalized`)."""
     ensure_year_open(sheet.exam.academic_year)
-    ensure_not_finalized(db, sheet.section_id)
+    if sheet.exam.kind != ExamKind.RETAKE:  # retakes happen after the results are final
+        ensure_not_finalized(db, sheet.section_id)
     if sheet.status != SheetStatus.LOCKED:
         raise _invalid(sheet, SheetStatus.DRAFT)
     sheet.status = SheetStatus.DRAFT

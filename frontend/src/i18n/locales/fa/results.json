@@ -16,7 +16,8 @@
   "blockingSheet": "{{exam}} · {{subject}}: {{status}}",
   "examKind": {
     "midterm": "چهارنیم‌ونیم",
-    "final": "سالانه"
+    "final": "سالانه",
+    "retake": "مشروطی"
   },
   "sheetState": {
     "draft": "پیش‌نویس",
@@ -80,7 +81,9 @@
       "classTeacher": "سرمعلم",
       "principal": "مدیر مکتب",
       "parent": "ولی یا سرپرست"
-    }
+    },
+    "retake": "مشروطی",
+    "finalOutcome": "نتیجه بعد از مشروطی"
   },
   "tab": {
     "title": "نتیجه به تفکیک مضمون",
@@ -90,5 +93,8 @@
     "print": "چاپ اطلاعیه",
     "notFinal": "هنوز نهایی نیست: نتیجه ممکن است تغییر کند."
   },
-  "overrideOf": "تغییر نتیجه {{name}}"
+  "overrideOf": "تغییر نتیجه {{name}}",
+  "applyRetake": "اعمال نتیجه مشروطی",
+  "retakeApplied": "نتیجه مشروطی اعمال شد.",
+  "finalOutcome": "بعد از مشروطی"
 }

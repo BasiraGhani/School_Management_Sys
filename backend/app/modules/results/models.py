@@ -1,7 +1,6 @@
 """Stored annual results (DATA_MODEL.md: annual_results, annual_result_subjects)."""
 
 import datetime
-from enum import StrEnum
 
 from sqlalchemy import ForeignKey, Integer, String, UniqueConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -10,17 +9,9 @@ from app.core.db import Base, TimestampMixin
 from app.core.types import UTCDateTime, str_enum
 from app.modules.classes.models import Section
 from app.modules.enrollments.models import Enrollment
-from app.modules.results.engine import Outcome
+from app.modules.results.engine import FinalOutcome, Outcome
 from app.modules.subjects.models import Subject
 from app.modules.users.models import User
-
-
-class FinalOutcome(StrEnum):
-    """After retakes (P6-06)."""
-
-    PASS = "pass"
-    FAIL = "fail"
-    DEPRIVED = "deprived"
 
 
 class AnnualResult(TimestampMixin, Base):

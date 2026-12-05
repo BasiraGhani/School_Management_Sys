@@ -65,3 +65,10 @@ def override(
     return service.override(
         db, actor=actor, enrollment_id=enrollment_id, outcome=body.outcome, reason=body.reason
     )
+
+
+@router.post("/sections/{section_id}/results/apply-retake", response_model=SectionResults)
+def apply_retake(section_id: SectionId, actor: Computer, db: DbSession) -> SectionResults:
+    """Store the conditional students' retake marks and final outcome. Needs final results and
+    every retake sheet locked."""
+    return service.apply_retake(db, actor=actor, section=get_section(db, section_id))

@@ -68,13 +68,19 @@ function Results({ data }: { data: SectionResults }) {
   const final = data.finalized_at !== null
   const subjects = data.results[0]?.subjects ?? []
 
-  const run = (verb: 'compute' | 'finalize') => {
+  const conditional = data.results.some((r) => r.outcome === 'conditional')
+  const run = (verb: 'compute' | 'finalize' | 'apply-retake') => {
     setFailure(null)
     setBlocking([])
     action.mutate(
       { sectionId: data.section_id, action: verb },
       {
-        onSuccess: () => notifySuccess(t(verb === 'compute' ? 'computed' : 'finalized')),
+        onSuccess: () =>
+          notifySuccess(
+            t(
+              verb === 'compute' ? 'computed' : verb === 'finalize' ? 'finalized' : 'retakeApplied',
+            ),
+          ),
         onError: (error) => {
           if (isApiError(error) && error.code === 'sheets_not_locked') {
             setBlocking((error.details.sheets ?? []) as NotLockedSheet[])
@@ -111,6 +117,15 @@ function Results({ data }: { data: SectionResults }) {
             {canCompute && !final && data.results.length > 0 && (
               <Button variant="outline" disabled={action.isPending} onClick={() => run('finalize')}>
                 {t('finalize')}
+              </Button>
+            )}
+            {canCompute && final && conditional && (
+              <Button
+                variant="outline"
+                disabled={action.isPending}
+                onClick={() => run('apply-retake')}
+              >
+                {t('applyRetake')}
               </Button>
             )}
             {canCompute && isAdmin && final && (

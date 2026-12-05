@@ -411,3 +411,105 @@ def override(
     )
     db.expire_all()
     return result_read(_one(db, enrollment_id))
+
+
+# --- retake (P6-06) ---------------------------------------------------------------------------
+
+
+def apply_retake(db: Session, *, actor: User, section: Section) -> SectionResults:
+    """Store each conditional student's retake marks and final outcome (FR-RES-6).
+
+    Needs final results (409 `results_not_final`) and, for every subject a conditional student
+    failed, the retake exam's sheet locked (409 `sheets_not_locked`). Pass, fail and deprived
+    results are left alone; running it again with the same marks gives the same result.
+    """
+    ensure_year_open(section.academic_year)
+    if not is_finalized(db, section.id):
+        raise Conflict("Finalise the results before applying the retake.", code="results_not_final")
+    conditional = list(
+        db.scalars(
+            select(AnnualResult)
+            .where(
+                AnnualResult.section_id == section.id,
+                AnnualResult.outcome == engine.Outcome.CONDITIONAL,
+            )
+            .options(selectinload(AnnualResult.subjects).selectinload(AnnualResultSubject.subject))
+        )
+    )
+    failed = {s.subject_id: s.subject for r in conditional for s in r.subjects if not s.passed}
+    retake = db.scalars(
+        select(Exam).where(
+            Exam.academic_year_id == section.academic_year_id, Exam.kind == ExamKind.RETAKE
+        )
+    ).one_or_none()
+    sheets = (
+        {
+            s.subject_id: s
+            for s in db.scalars(
+                select(MarkSheet).where(
+                    MarkSheet.exam_id == retake.id, MarkSheet.section_id == section.id
+                )
+            )
+        }
+        if retake
+        else {}
+    )
+    problems = [
+        NotLockedSheet(
+            exam_kind=ExamKind.RETAKE.value,
+            subject_id=subject_id,
+            subject_code=subject.code,
+            mark_sheet_id=sheets[subject_id].id if subject_id in sheets else None,
+            status=sheets[subject_id].status.value if subject_id in sheets else "missing",
+        )
+        for subject_id, subject in failed.items()
+        if subject_id not in sheets or sheets[subject_id].status != SheetStatus.LOCKED
+    ]
+    if problems:
+        raise Conflict(
+            "Every retake mark sheet of the section must be locked first.",
+            code="sheets_not_locked",
+            details={"sheets": [p.model_dump() for p in problems]},
+        )
+
+    marks = {
+        (m.enrollment_id, m.sheet.subject_id): m
+        for m in db.scalars(
+            select(Mark)
+            .where(Mark.mark_sheet_id.in_([s.id for s in sheets.values()]))
+            .options(selectinload(Mark.sheet))
+        )
+    }
+    assessment = get_school_settings(db).assessment
+    rules = engine.Rules(
+        midterm_max=assessment.midterm_max,
+        final_max=assessment.final_max,
+        subject_pass_mark=assessment.subject_pass_mark,
+        max_failed_subjects_for_conditional=assessment.max_failed_subjects_for_conditional,
+        max_absence_percent=assessment.max_absence_percent,
+    )
+    counts: dict[str, int] = {}
+    for result in conditional:
+        retakes: dict[int, int | None] = {}
+        for subject in result.subjects:
+            if subject.passed:
+                continue
+            mark = marks.get((result.enrollment_id, subject.subject_id))
+            value = mark.marks_obtained if mark and not mark.is_absent else None
+            subject.retake_marks = value
+            retakes[subject.subject_id] = value
+        result.final_outcome = engine.retake_outcome(retakes, rules)
+        counts[result.final_outcome.value] = counts.get(result.final_outcome.value, 0) + 1
+    db.flush()
+    audit.record(
+        db,
+        actor,
+        AuditAction.GENERATE,
+        "section_results",
+        section.id,
+        f"Applied the retake to {section.grade_level.name} {section.name}: "
+        + (", ".join(f"{n} {o}" for o, n in counts.items()) or "no conditional students"),
+        {"final_outcomes": [None, counts]},
+    )
+    db.expire_all()
+    return section_results(db, section)

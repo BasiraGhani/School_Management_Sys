@@ -24,6 +24,7 @@ export function ResultsTable({
   const { t } = useTranslation('results')
   const format = useFormat()
   const percent = usePercent()
+  const withFinal = results.some((r) => r.final_outcome !== null)
   const cell = printable ? 'border border-black px-1 py-0.5' : 'border-b px-2 py-1.5'
 
   return (
@@ -54,6 +55,11 @@ export function ResultsTable({
             <th scope="col" className={`${cell} text-start`}>
               {t('outcomeColumn')}
             </th>
+            {withFinal && (
+              <th scope="col" className={`${cell} text-start`}>
+                {t('finalOutcome')}
+              </th>
+            )}
             {onOverride && (
               <th scope="col" className={cell}>
                 <span className="sr-only">{t('actions')}</span>
@@ -96,6 +102,15 @@ export function ResultsTable({
                     </span>
                   )}
                 </td>
+                {withFinal && (
+                  <td className={cell}>
+                    {r.final_outcome ? (
+                      <OutcomeLabel outcome={r.final_outcome} printable={printable} />
+                    ) : (
+                      '—'
+                    )}
+                  </td>
+                )}
                 {onOverride && (
                   <td className={cell}>
                     <Button

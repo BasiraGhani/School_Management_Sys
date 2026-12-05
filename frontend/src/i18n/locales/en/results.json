@@ -16,7 +16,8 @@
   "blockingSheet": "{{exam}} · {{subject}}: {{status}}",
   "examKind": {
     "midterm": "Midterm",
-    "final": "Final"
+    "final": "Final",
+    "retake": "Retake"
   },
   "sheetState": {
     "draft": "draft",
@@ -80,7 +81,9 @@
       "classTeacher": "Class teacher",
       "principal": "Principal",
       "parent": "Parent or guardian"
-    }
+    },
+    "retake": "Retake",
+    "finalOutcome": "Outcome after the retake"
   },
   "tab": {
     "title": "Result by subject",
@@ -90,5 +93,8 @@
     "print": "Print report card",
     "notFinal": "Not final yet: the result may still change."
   },
-  "overrideOf": "Override the outcome of {{name}}"
+  "overrideOf": "Override the outcome of {{name}}",
+  "applyRetake": "Apply the retake",
+  "retakeApplied": "The retake was applied.",
+  "finalOutcome": "After retake"
 }
