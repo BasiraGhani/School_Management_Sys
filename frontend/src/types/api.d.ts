@@ -354,6 +354,43 @@ export interface paths {
     patch: operations['update_enrollment_api_v1_enrollments__enrollment_id__patch']
     trace?: never
   }
+  '/api/v1/enrollments/{enrollment_id}/result': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Enrollment Result */
+    get: operations['enrollment_result_api_v1_enrollments__enrollment_id__result_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/enrollments/{enrollment_id}/result/override': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Override
+     * @description Set the outcome by hand, with a reason. Admins only.
+     */
+    post: operations['override_api_v1_enrollments__enrollment_id__result_override_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/enrollments/{enrollment_id}/transfer': {
     parameters: {
       query?: never
@@ -959,6 +996,87 @@ export interface paths {
      * @description Roll numbers 1, 2, 3… by name or by admission number.
      */
     post: operations['renumber_api_v1_sections__section_id__renumber_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/sections/{section_id}/results': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Section Results
+     * @description By rank (unranked last), then roll number and name.
+     */
+    get: operations['section_results_api_v1_sections__section_id__results_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/sections/{section_id}/results/compute': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Compute
+     * @description Compute and store the section's results, replacing earlier ones. 409 `sheets_not_locked`
+     *     lists the sheets that are missing or not locked.
+     */
+    post: operations['compute_api_v1_sections__section_id__results_compute_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/sections/{section_id}/results/finalize': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Finalize
+     * @description Make the results final: no recompute and no mark-sheet unlock until reopened.
+     */
+    post: operations['finalize_api_v1_sections__section_id__results_finalize_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/sections/{section_id}/results/reopen': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Reopen
+     * @description Admins only.
+     */
+    post: operations['reopen_api_v1_sections__section_id__results_reopen_post']
     delete?: never
     options?: never
     head?: never
@@ -2423,6 +2541,12 @@ export interface components {
       /** Term Id */
       term_id?: number | null
     }
+    /**
+     * FinalOutcome
+     * @description After retakes (P6-06).
+     * @enum {string}
+     */
+    FinalOutcome: 'pass' | 'fail' | 'deprived'
     /** GradeLevelCreate */
     GradeLevelCreate: {
       /** Level Number */
@@ -2758,6 +2882,11 @@ export interface components {
        */
       staff: string
     }
+    /**
+     * Outcome
+     * @enum {string}
+     */
+    Outcome: 'pass' | 'conditional' | 'fail' | 'deprived'
     /** Page[AssignmentRead] */
     Page_AssignmentRead_: {
       /** Items */
@@ -3214,6 +3343,61 @@ export interface components {
       /** Renumbered */
       renumbered: number
     }
+    /** ResultOverride */
+    ResultOverride: {
+      outcome: components['schemas']['Outcome']
+      /** Reason */
+      reason: string
+    }
+    /** ResultRead */
+    ResultRead: {
+      /** Absence Percent X100 */
+      absence_percent_x100: number
+      /** Admission No */
+      admission_no: string
+      /**
+       * Computed At
+       * Format: date-time
+       */
+      computed_at: string
+      /** Enrollment Id */
+      enrollment_id: number
+      /** Failed Subjects */
+      failed_subjects: number
+      /** Father Name */
+      father_name: string
+      final_outcome: components['schemas']['FinalOutcome'] | null
+      /** Finalized At */
+      finalized_at: string | null
+      /** First Name */
+      first_name: string
+      /** Last Name */
+      last_name: string | null
+      /** Max Total */
+      max_total: number
+      outcome: components['schemas']['Outcome']
+      /** Overridden By */
+      overridden_by: string | null
+      /** Override Reason */
+      override_reason: string | null
+      /** Percentage X100 */
+      percentage_x100: number
+      /** Rank */
+      rank: number | null
+      /** Roll No */
+      roll_no: number | null
+      /** Student Id */
+      student_id: number
+      /** Subjects */
+      subjects: components['schemas']['SubjectResultRead'][]
+      /** Total */
+      total: number
+    }
+    /** ResultsReopen */
+    ResultsReopen: {
+      /** Reason */
+      reason?: string | null
+    }
     /**
      * Role
      * @enum {string}
@@ -3419,6 +3603,26 @@ export interface components {
        * Format: date-time
        */
       updated_at: string
+    }
+    /**
+     * SectionResults
+     * @description A section's stored results, by rank (unranked last), then roll number and name.
+     */
+    SectionResults: {
+      /** Academic Year Name */
+      academic_year_name: string
+      /** Computed At */
+      computed_at: string | null
+      /** Finalized At */
+      finalized_at: string | null
+      /** Grade Level Name */
+      grade_level_name: string
+      /** Results */
+      results: components['schemas']['ResultRead'][]
+      /** Section Id */
+      section_id: number
+      /** Section Name */
+      section_name: string
     }
     /** SectionSheets */
     SectionSheets: {
@@ -4329,6 +4533,29 @@ export interface components {
        * Format: date-time
        */
       updated_at: string
+    }
+    /** SubjectResultRead */
+    SubjectResultRead: {
+      /** Final Absent */
+      final_absent: boolean
+      /** Final Marks */
+      final_marks: number | null
+      /** Midterm Absent */
+      midterm_absent: boolean
+      /** Midterm Marks */
+      midterm_marks: number | null
+      /** Passed */
+      passed: boolean
+      /** Retake Marks */
+      retake_marks: number | null
+      /** Subject Code */
+      subject_code: string
+      /** Subject Id */
+      subject_id: number
+      /** Subject Name */
+      subject_name: string
+      /** Subject Total */
+      subject_total: number
     }
     /**
      * SubjectUpdate
@@ -5388,6 +5615,72 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['EnrollmentRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  enrollment_result_api_v1_enrollments__enrollment_id__result_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        enrollment_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ResultRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  override_api_v1_enrollments__enrollment_id__result_override_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        enrollment_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ResultOverride']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ResultRead']
         }
       }
       /** @description Validation Error */
@@ -6835,6 +7128,134 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['RenumberResult']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  section_results_api_v1_sections__section_id__results_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        section_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SectionResults']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  compute_api_v1_sections__section_id__results_compute_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        section_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SectionResults']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  finalize_api_v1_sections__section_id__results_finalize_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        section_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SectionResults']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  reopen_api_v1_sections__section_id__results_reopen_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        section_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['ResultsReopen'] | null
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SectionResults']
         }
       }
       /** @description Validation Error */

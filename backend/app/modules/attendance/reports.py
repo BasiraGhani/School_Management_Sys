@@ -53,18 +53,30 @@ def status_counts(statuses: Iterable[AttendanceStatus]) -> StatusCounts:
     return StatusCounts(**{status.value: counted[status] for status in AttendanceStatus})
 
 
+def absence_percents_x100(db: Session, enrollment_ids: Iterable[int]) -> dict[int, int]:
+    """Absence percentages of many enrollments in one query (0 for those without any day)."""
+    ids = list(enrollment_ids)
+    found = {
+        enrollment_id: percent_x100(absent, taken)
+        for enrollment_id, taken, absent in db.execute(
+            select(
+                StudentAttendance.enrollment_id,
+                func.count(StudentAttendance.id),
+                func.count(StudentAttendance.id).filter(
+                    StudentAttendance.status == AttendanceStatus.ABSENT
+                ),
+            )
+            .where(StudentAttendance.enrollment_id.in_(ids))
+            .group_by(StudentAttendance.enrollment_id)
+        )
+    }
+    return {i: found.get(i, 0) for i in ids}
+
+
 def absence_percent_x100(db: Session, enrollment: Enrollment) -> int:
     """The enrollment's absence percentage for its year, in hundredths (for the results
     engine, ARCHITECTURE.md §10)."""
-    taken, absent = db.execute(
-        select(
-            func.count(StudentAttendance.id),
-            func.count(StudentAttendance.id).filter(
-                StudentAttendance.status == AttendanceStatus.ABSENT
-            ),
-        ).where(StudentAttendance.enrollment_id == enrollment.id)
-    ).one()
-    return percent_x100(absent, taken)
+    return absence_percents_x100(db, [enrollment.id])[enrollment.id]
 
 
 # --- monthly register -------------------------------------------------------------------------
