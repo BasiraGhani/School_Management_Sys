@@ -292,6 +292,24 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/discounts/{discount_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Delete Discount */
+    delete: operations['delete_discount_api_v1_discounts__discount_id__delete']
+    options?: never
+    head?: never
+    /** Update Discount */
+    patch: operations['update_discount_api_v1_discounts__discount_id__patch']
+    trace?: never
+  }
   '/api/v1/enrollments': {
     parameters: {
       query?: never
@@ -352,6 +370,27 @@ export interface paths {
      * @description Roll number and enrolled date.
      */
     patch: operations['update_enrollment_api_v1_enrollments__enrollment_id__patch']
+    trace?: never
+  }
+  '/api/v1/enrollments/{enrollment_id}/discounts': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Discounts */
+    get: operations['list_discounts_api_v1_enrollments__enrollment_id__discounts_get']
+    put?: never
+    /**
+     * Create Discount
+     * @description The user creating it is recorded as the approver.
+     */
+    post: operations['create_discount_api_v1_enrollments__enrollment_id__discounts_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
     trace?: never
   }
   '/api/v1/enrollments/{enrollment_id}/result': {
@@ -553,6 +592,93 @@ export interface paths {
     options?: never
     head?: never
     patch?: never
+    trace?: never
+  }
+  '/api/v1/fee-plans': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Read Fee Plan
+     * @description The year's plan as grades by fee types.
+     */
+    get: operations['read_fee_plan_api_v1_fee_plans_get']
+    /**
+     * Save Fee Plan
+     * @description Set the listed cells; `amount: null` removes one. Other cells are unchanged.
+     */
+    put: operations['save_fee_plan_api_v1_fee_plans_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/fee-plans/copy': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Copy Fee Plan
+     * @description Copy one year's plan to another, keeping cells the target already has.
+     */
+    post: operations['copy_fee_plan_api_v1_fee_plans_copy_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/fee-types': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Fee Types
+     * @description By name; `active` filters.
+     */
+    get: operations['list_fee_types_api_v1_fee_types_get']
+    put?: never
+    /** Create Fee Type */
+    post: operations['create_fee_type_api_v1_fee_types_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/fee-types/{fee_type_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Fee Type */
+    get: operations['read_fee_type_api_v1_fee_types__fee_type_id__get']
+    put?: never
+    post?: never
+    /**
+     * Delete Fee Type
+     * @description 409 `has_dependents` when in use: deactivate it instead.
+     */
+    delete: operations['delete_fee_type_api_v1_fee_types__fee_type_id__delete']
+    options?: never
+    head?: never
+    /** Update Fee Type */
+    patch: operations['update_fee_type_api_v1_fee_types__fee_type_id__patch']
     trace?: never
   }
   '/api/v1/grade-levels': {
@@ -2297,6 +2423,84 @@ export interface components {
      * @enum {string}
      */
     DateFormat: 'iso' | 'jalali'
+    /** DiscountCreate */
+    DiscountCreate: {
+      /**
+       * Fee Type Id
+       * @description null: every fee type.
+       */
+      fee_type_id?: number | null
+      kind: components['schemas']['DiscountKind']
+      /** Reason */
+      reason: string
+      /** Valid From */
+      valid_from?: string | null
+      /** Valid To */
+      valid_to?: string | null
+      /**
+       * Value
+       * @description 1 to 100 for percent; a positive amount for fixed.
+       */
+      value: number
+    }
+    /**
+     * DiscountKind
+     * @enum {string}
+     */
+    DiscountKind: 'percent' | 'fixed'
+    /** DiscountRead */
+    DiscountRead: {
+      /** Approved By */
+      approved_by: string
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Enrollment Id */
+      enrollment_id: number
+      /** Fee Type Id */
+      fee_type_id: number | null
+      /** Fee Type Name */
+      fee_type_name: string | null
+      /** Id */
+      id: number
+      /** Is Active */
+      is_active: boolean
+      kind: components['schemas']['DiscountKind']
+      /** Reason */
+      reason: string
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string
+      /** Valid From */
+      valid_from: string | null
+      /** Valid To */
+      valid_to: string | null
+      /** Value */
+      value: number
+    }
+    /**
+     * DiscountUpdate
+     * @description PATCH: omitted fields are unchanged; the user making the change becomes the approver.
+     */
+    DiscountUpdate: {
+      /** Fee Type Id */
+      fee_type_id?: number | null
+      /** Is Active */
+      is_active?: boolean | null
+      kind?: components['schemas']['DiscountKind'] | null
+      /** Reason */
+      reason?: string | null
+      /** Valid From */
+      valid_from?: string | null
+      /** Valid To */
+      valid_to?: string | null
+      /** Value */
+      value?: number | null
+    }
     /**
      * DocumentKind
      * @enum {string}
@@ -2561,6 +2765,85 @@ export interface components {
       start_date?: string | null
       /** Term Id */
       term_id?: number | null
+    }
+    /**
+     * FeeFrequency
+     * @enum {string}
+     */
+    FeeFrequency: 'monthly' | 'term' | 'annual' | 'one_time'
+    /** FeePlanCopy */
+    FeePlanCopy: {
+      /** From Year Id */
+      from_year_id: number
+      /** To Year Id */
+      to_year_id: number
+    }
+    /** FeePlanCopyResult */
+    FeePlanCopyResult: {
+      /** Copied */
+      copied: number
+      /**
+       * Skipped
+       * @description Cells the target year already had.
+       */
+      skipped: number
+    }
+    /**
+     * FeePlanMatrix
+     * @description A year's fee plan: grades down, fee types across, an amount where one is set.
+     */
+    FeePlanMatrix: {
+      /** Academic Year Id */
+      academic_year_id: number
+      /** Cells */
+      cells: components['schemas']['PlanCell'][]
+      /** Fee Types */
+      fee_types: components['schemas']['FeeTypeRead'][]
+      /** Grades */
+      grades: components['schemas']['PlanGrade'][]
+    }
+    /** FeePlanSave */
+    FeePlanSave: {
+      /** Academic Year Id */
+      academic_year_id: number
+      /** Cells */
+      cells: components['schemas']['PlanCellIn'][]
+    }
+    /** FeeTypeCreate */
+    FeeTypeCreate: {
+      /**
+       * Code
+       * @example TUITION
+       */
+      code: string
+      frequency: components['schemas']['FeeFrequency']
+      /** Name */
+      name: string
+    }
+    /** FeeTypeRead */
+    FeeTypeRead: {
+      /** Code */
+      code: string
+      frequency: components['schemas']['FeeFrequency']
+      /** Id */
+      id: number
+      /** Is Active */
+      is_active: boolean
+      /** Name */
+      name: string
+    }
+    /**
+     * FeeTypeUpdate
+     * @description PATCH: omitted fields are unchanged. Deactivate a fee type that is in use.
+     */
+    FeeTypeUpdate: {
+      /** Code */
+      code?: string | null
+      frequency?: components['schemas']['FeeFrequency'] | null
+      /** Is Active */
+      is_active?: boolean | null
+      /** Name */
+      name?: string | null
     }
     /**
      * FinalOutcome
@@ -2941,6 +3224,17 @@ export interface components {
       /** Total */
       total: number
     }
+    /** Page[DiscountRead] */
+    Page_DiscountRead_: {
+      /** Items */
+      items: components['schemas']['DiscountRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
     /** Page[DocumentRead] */
     Page_DocumentRead_: {
       /** Items */
@@ -2978,6 +3272,17 @@ export interface components {
     Page_ExamRead_: {
       /** Items */
       items: components['schemas']['ExamRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[FeeTypeRead] */
+    Page_FeeTypeRead_: {
+      /** Items */
+      items: components['schemas']['FeeTypeRead'][]
       /** Page */
       page: number
       /** Page Size */
@@ -3277,6 +3582,36 @@ export interface components {
     PhotoRead: {
       /** Photo Url */
       photo_url: string
+    }
+    /** PlanCell */
+    PlanCell: {
+      /** Amount */
+      amount: number
+      /** Fee Type Id */
+      fee_type_id: number
+      /** Grade Level Id */
+      grade_level_id: number
+    }
+    /** PlanCellIn */
+    PlanCellIn: {
+      /**
+       * Amount
+       * @description null removes the cell.
+       */
+      amount: number | null
+      /** Fee Type Id */
+      fee_type_id: number
+      /** Grade Level Id */
+      grade_level_id: number
+    }
+    /** PlanGrade */
+    PlanGrade: {
+      /** Id */
+      id: number
+      /** Level Number */
+      level_number: number
+      /** Name */
+      name: string
     }
     /**
      * PublicSettings
@@ -5548,6 +5883,70 @@ export interface operations {
       }
     }
   }
+  delete_discount_api_v1_discounts__discount_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        discount_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_discount_api_v1_discounts__discount_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        discount_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DiscountUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['DiscountRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   enroll_api_v1_enrollments_post: {
     parameters: {
       query?: never
@@ -5636,6 +6035,75 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['EnrollmentRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_discounts_api_v1_enrollments__enrollment_id__discounts_get: {
+    parameters: {
+      query?: {
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path: {
+        enrollment_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_DiscountRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_discount_api_v1_enrollments__enrollment_id__discounts_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        enrollment_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DiscountCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['DiscountRead']
         }
       }
       /** @description Validation Error */
@@ -6063,6 +6531,264 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['ExamRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_fee_plan_api_v1_fee_plans_get: {
+    parameters: {
+      query: {
+        academic_year_id: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FeePlanMatrix']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  save_fee_plan_api_v1_fee_plans_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['FeePlanSave']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FeePlanMatrix']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  copy_fee_plan_api_v1_fee_plans_copy_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['FeePlanCopy']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FeePlanCopyResult']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_fee_types_api_v1_fee_types_get: {
+    parameters: {
+      query?: {
+        active?: boolean | null
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_FeeTypeRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_fee_type_api_v1_fee_types_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['FeeTypeCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FeeTypeRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_fee_type_api_v1_fee_types__fee_type_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        fee_type_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FeeTypeRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  delete_fee_type_api_v1_fee_types__fee_type_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        fee_type_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_fee_type_api_v1_fee_types__fee_type_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        fee_type_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['FeeTypeUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FeeTypeRead']
         }
       }
       /** @description Validation Error */

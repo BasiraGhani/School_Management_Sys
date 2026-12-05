@@ -3,7 +3,7 @@
 Commands:
     export-openapi [--output PATH]                write the OpenAPI schema as JSON
     create-admin --username NAME --full-name NAME create the first admin user
-    seed-reference                                add grades 1-12 and two shifts (idempotent)
+    seed-reference                                add grades, shifts and fee types (idempotent)
 
 Later tasks add seed-demo and backup.
 """
@@ -26,6 +26,7 @@ from app.core.permissions import Role
 from app.core.security import PASSWORD_MIN_LENGTH, PASSWORD_SAME_AS_USERNAME, PASSWORD_TOO_SHORT
 from app.main import create_app
 from app.modules.classes.service import seed_reference
+from app.modules.fees.service import seed_fee_types
 from app.modules.users.service import create_user
 
 ADMIN_PASSWORD_ENV = "ADMIN_PASSWORD"
@@ -132,12 +133,14 @@ def _seed_reference(args: argparse.Namespace) -> int:
     try:
         with create_session_factory(engine)() as db, db.begin():
             grades, shifts = seed_reference(db)
+            fee_types = seed_fee_types(db)
     except (OperationalError, ProgrammingError):
         return _fail("the database is not set up; run `uv run alembic upgrade head` first")
     finally:
         engine.dispose()
 
     sys.stdout.write(f"Reference data: {grades} grade levels and {shifts} shifts added.\n")
+    sys.stdout.write(f"Reference data: {fee_types} fee types added.\n")
     return 0
 
 
@@ -164,7 +167,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     seed = commands.add_parser(
         "seed-reference",
-        help="add grades 1-12 and a morning and an afternoon shift",
+        help="add grades 1-12, a morning and an afternoon shift, and the usual fee types",
         description="Add grades 1-12 and a morning and an afternoon shift, named in the "
         "school's default language. Safe to run again: existing grades and shifts are kept.",
     )

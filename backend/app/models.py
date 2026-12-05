@@ -14,6 +14,7 @@ from app.modules.classes.models import GradeLevel, Section, Shift
 from app.modules.documents.models import StudentDocument
 from app.modules.enrollments.models import Enrollment
 from app.modules.exams.models import Exam
+from app.modules.fees.models import FeePlan, FeeType, StudentDiscount
 from app.modules.marks.models import Mark, MarkSheet
 from app.modules.results.models import AnnualResult, AnnualResultSubject
 from app.modules.settings.models import Setting
@@ -33,6 +34,8 @@ __all__ = [
     "Base",
     "Enrollment",
     "Exam",
+    "FeePlan",
+    "FeeType",
     "GradeLevel",
     "GradeSubject",
     "Guardian",
@@ -48,6 +51,7 @@ __all__ = [
     "StaffAttendance",
     "Student",
     "StudentAttendance",
+    "StudentDiscount",
     "StudentDocument",
     "StudentGuardian",
     "Subject",

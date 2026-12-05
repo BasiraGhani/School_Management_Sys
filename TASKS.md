@@ -24,7 +24,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 4 Staff and timetable | 5 / 5 |
 | 5 Attendance | 5 / 5 |
 | 6 Exams and results | 6 / 7 |
-| 7 Fees and finance | 0 / 10 |
+| 7 Fees and finance | 1 / 10 |
 | 8 Dashboard and reports | 0 / 3 |
 | 9 Hardening and production | 0 / 6 |
 
@@ -666,7 +666,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
 # Phase 7 — Fees and finance
 
 ### P7-01 · Fee types, fee plans, discounts API · M
-- [ ] Not started
+- [x] Done 2026-12-05
 - **Depends on:** P3-02
 - **Refs:** FR-FEE-1…3; ARCH §11; DATA_MODEL fee_types, fee_plans, student_discounts
 - **Scope**

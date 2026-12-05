@@ -22,6 +22,7 @@ from app.modules.classes.router import router as classes_router
 from app.modules.documents.router import router as documents_router
 from app.modules.enrollments.router import router as enrollments_router
 from app.modules.exams.router import router as exams_router
+from app.modules.fees.router import router as fees_router
 from app.modules.marks.router import router as marks_router
 from app.modules.results.router import router as results_router
 from app.modules.settings import service as settings_service
@@ -105,6 +106,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(exams_router)
     api.include_router(marks_router)
     api.include_router(results_router)
+    api.include_router(fees_router)
     app.include_router(api)
 
     return app
