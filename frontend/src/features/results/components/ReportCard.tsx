@@ -26,6 +26,8 @@ export function ReportCard({ result, context }: { result: Result; context: CardC
   const student = useStudent(result.student_id)
   const attendance = useStudentAttendance(result.student_id)
   const name = [result.first_name, result.last_name].filter(Boolean).join(' ')
+  // Retake marks appear once the retake has been applied to a conditional student.
+  const retaken = result.final_outcome !== null && result.outcome === 'conditional'
   const days = attendance.data
 
   return (
@@ -68,6 +70,9 @@ export function ReportCard({ result, context }: { result: Result; context: CardC
             <th className="w-20 border border-black p-1 text-center">{t('card.midterm')}</th>
             <th className="w-20 border border-black p-1 text-center">{t('card.final')}</th>
             <th className="w-20 border border-black p-1 text-center">{t('card.total')}</th>
+            {retaken && (
+              <th className="w-20 border border-black p-1 text-center">{t('card.retake')}</th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -91,6 +96,15 @@ export function ReportCard({ result, context }: { result: Result; context: CardC
               <td className="border border-black p-1 text-center">
                 <SubjectTotal subject={s} printable />
               </td>
+              {retaken && (
+                <td className="border border-black p-1 text-center">
+                  {s.passed
+                    ? ''
+                    : s.retake_marks === null
+                      ? t('card.absent')
+                      : format.number(s.retake_marks)}
+                </td>
+              )}
             </tr>
           ))}
         </tbody>
@@ -120,6 +134,11 @@ export function ReportCard({ result, context }: { result: Result; context: CardC
           <dt className="text-xs">{t('card.outcome')}</dt>
           <dd>
             <OutcomeLabel outcome={result.outcome} printable />
+            {result.final_outcome && (
+              <span className="block text-xs">
+                {t('card.finalOutcome')}: <OutcomeLabel outcome={result.final_outcome} printable />
+              </span>
+            )}
           </dd>
         </div>
       </dl>

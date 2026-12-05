@@ -101,7 +101,7 @@ Rules:
 | 403 | Signed in but not allowed | `forbidden`, `out_of_scope`, `password_change_required`, `edit_window_closed` |
 | 404 | Missing resource | `not_found` |
 | 405 | Wrong HTTP method for the route | `method_not_allowed` |
-| 409 | Business rule conflict | `duplicate`, `section_full`, `year_closed`, `sheet_locked`, `has_dependents`, `timetable_conflict`, `last_admin`, `cannot_deactivate_self`, `date_overlap`, `year_is_current`, `terms_outside_year`, `primary_required`, `too_many`, `still_teaching`, `in_timetable`, `already_enrolled`, `student_not_active`, `gender_mismatch`, `enrollment_not_active`, `enrollment_rejected`, `invalid_transition`, `marks_exist`, `exam_not_open`, `sheet_submitted`, `sheets_not_locked`, `results_finalized`, `no_results` |
+| 409 | Business rule conflict | `duplicate`, `section_full`, `year_closed`, `sheet_locked`, `has_dependents`, `timetable_conflict`, `last_admin`, `cannot_deactivate_self`, `date_overlap`, `year_is_current`, `terms_outside_year`, `primary_required`, `too_many`, `still_teaching`, `in_timetable`, `already_enrolled`, `student_not_active`, `gender_mismatch`, `enrollment_not_active`, `enrollment_rejected`, `invalid_transition`, `marks_exist`, `exam_not_open`, `sheet_submitted`, `sheets_not_locked`, `results_finalized`, `no_results`, `results_not_final` |
 | 422 | Field validation | `validation_error` |
 
 The frontend client adds three codes of its own when there is no envelope to read: `network_error` (status 0, no response), `server_unavailable` (5xx without an envelope, e.g. a proxy with the backend down) and `unexpected_response` (anything else it cannot read). Every code the UI may show has an `errors:<code>` translation; unknown codes fall back to `errors:unknown`.
@@ -319,7 +319,7 @@ Per student:
 
 Computation refuses to run (409 `sheets_not_locked`, listing them) unless every required mark sheet is locked. Results are stored as a snapshot (`annual_results`, `annual_result_subjects`) and can be recomputed until finalised.
 
-Retake: a conditional student's retake mark (out of midterm_max + final_max) replaces the subject total for each failed subject. All passed → `final_outcome = pass`; otherwise `fail`. Ranks do not change.
+Retake: a conditional student's retake mark (out of midterm_max + final_max) replaces the subject total for each failed subject. All passed → `final_outcome = pass`; otherwise `fail`. Ranks do not change. A retake sheet lists only the conditional students who failed its subject and is offered only for such subjects, once the section's results are final; `POST /sections/{id}/results/apply-retake` stores `retake_marks` and `final_outcome` (an absence or a missing mark is a fail) and leaves other students' results untouched (`engine.retake_outcome`).
 
 The engine is a pure module (`modules/results/engine.py`) taking plain data classes and returning plain data classes, with no database access, so every rule is unit-tested directly.
 

@@ -23,7 +23,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 3 Students | 6 / 6 |
 | 4 Staff and timetable | 5 / 5 |
 | 5 Attendance | 5 / 5 |
-| 6 Exams and results | 5 / 7 |
+| 6 Exams and results | 6 / 7 |
 | 7 Fees and finance | 0 / 10 |
 | 8 Dashboard and reports | 0 / 3 |
 | 9 Hardening and production | 0 / 6 |
@@ -633,7 +633,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - Batch print of 45 cards renders without freezing the page.
 
 ### P6-06 · Retake exam and final outcome · M
-- [ ] Not started
+- [x] Done 2026-12-05
 - **Depends on:** P6-05
 - **Refs:** FR-RES-6; ARCH §10
 - **Scope**

@@ -1022,6 +1022,27 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/sections/{section_id}/results/apply-retake': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Apply Retake
+     * @description Store the conditional students' retake marks and final outcome. Needs final results and
+     *     every retake sheet locked.
+     */
+    post: operations['apply_retake_api_v1_sections__section_id__results_apply_retake_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/sections/{section_id}/results/compute': {
     parameters: {
       query?: never
@@ -2543,7 +2564,7 @@ export interface components {
     }
     /**
      * FinalOutcome
-     * @description After retakes (P6-06).
+     * @description After the retake (FR-RES-6).
      * @enum {string}
      */
     FinalOutcome: 'pass' | 'fail' | 'deprived'
@@ -7142,6 +7163,37 @@ export interface operations {
     }
   }
   section_results_api_v1_sections__section_id__results_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        section_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SectionResults']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  apply_retake_api_v1_sections__section_id__results_apply_retake_post: {
     parameters: {
       query?: never
       header?: never

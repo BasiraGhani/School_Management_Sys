@@ -3,6 +3,7 @@
 import pytest
 
 from app.modules.results.engine import (
+    FinalOutcome,
     Outcome,
     Rules,
     StudentInput,
@@ -10,6 +11,7 @@ from app.modules.results.engine import (
     competition_ranks,
     compute,
     percentage_x100,
+    retake_outcome,
 )
 
 RULES = Rules(
@@ -199,3 +201,25 @@ def test_a_student_without_subjects() -> None:
 def test_competition_ranks() -> None:
     assert competition_ranks({1: 90, 2: 95, 3: 90, 4: 80}) == {1: 2, 2: 1, 3: 2, 4: 4}
     assert competition_ranks({}) == {}
+
+
+# --- retake (P6-06) ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("retakes", "expected"),
+    [
+        ({1: 70}, FinalOutcome.PASS),
+        ({1: 40, 2: 55}, FinalOutcome.PASS),  # exactly the pass mark
+        ({1: 70, 2: 39}, FinalOutcome.FAIL),  # any failure
+        ({1: 70, 2: None}, FinalOutcome.FAIL),  # absent or not marked
+        ({1: None}, FinalOutcome.FAIL),
+    ],
+)
+def test_the_retake_rule(retakes: dict[int, int | None], expected: FinalOutcome) -> None:
+    assert retake_outcome(retakes, RULES) == expected
+
+
+def test_the_retake_rule_gives_the_same_answer_twice() -> None:
+    marks: dict[int, int | None] = {1: 45, 3: 80}
+    assert retake_outcome(marks, RULES) == retake_outcome(dict(marks), RULES) == FinalOutcome.PASS

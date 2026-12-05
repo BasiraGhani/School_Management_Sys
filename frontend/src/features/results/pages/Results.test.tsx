@@ -329,3 +329,121 @@ describe('student profile', () => {
     expect(screen.getByText('Not final yet: the result may still change.')).toBeInTheDocument()
   })
 })
+
+describe('retake', () => {
+  const FINAL = '2026-12-05T07:00:00Z'
+  const RETAKEN: Result = {
+    ...ZAHRA,
+    final_outcome: 'pass',
+    finalized_at: FINAL,
+    subjects: [
+      { ...subject(1, 'MATH', 'Mathematics', 20, null, false), retake_marks: 55 },
+      subject(2, 'DARI', 'Dari', 30, 40),
+    ],
+  }
+
+  it('applies the retake once the results are final', async () => {
+    const sent: string[] = []
+    resultsApi(PRINCIPAL, {
+      'GET /api/v1/sections/10/results': () => jsonResponse(section({ finalized_at: FINAL })),
+      'POST /api/v1/sections/10/results/apply-retake': (request: ApiRequest) => {
+        sent.push(request.url.pathname)
+        return jsonResponse(section({ finalized_at: FINAL, results: [ALI, RETAKEN] }))
+      },
+    })
+    const { user } = await renderAppReady('/sections/10/results')
+
+    await user.click(await screen.findByRole('button', { name: 'Apply the retake' }))
+
+    expect(await screen.findByText('The retake was applied.')).toBeInTheDocument()
+    expect(sent).toEqual(['/api/v1/sections/10/results/apply-retake'])
+  })
+
+  it('shows the outcome after the retake on the sheet and the report card', async () => {
+    resultsApi(PRINCIPAL, {
+      ...cardRoutes(),
+      'GET /api/v1/sections/10/results': () =>
+        jsonResponse(section({ finalized_at: FINAL, results: [ALI, RETAKEN] })),
+    })
+    await renderAppReady('/print/report-card/10/2')
+
+    const card = await screen.findByRole('article', { name: 'Report card of Zahra' })
+    expect(within(card).getByRole('columnheader', { name: 'Retake' })).toBeInTheDocument()
+    expect(within(card).getByText('Mathematics').closest('tr')).toHaveTextContent('55')
+    expect(card).toHaveTextContent('Outcome after the retake: Pass')
+  })
+
+  it('lists locked-sheet problems for the retake too', async () => {
+    resultsApi(PRINCIPAL, {
+      'GET /api/v1/sections/10/results': () => jsonResponse(section({ finalized_at: FINAL })),
+      'POST /api/v1/sections/10/results/apply-retake': () =>
+        jsonResponse(
+          envelope('sheets_not_locked', 'Not locked.', {
+            sheets: [
+              {
+                exam_kind: 'retake',
+                subject_id: 1,
+                subject_code: 'MATH',
+                mark_sheet_id: 9,
+                status: 'draft',
+              },
+            ],
+          }),
+          409,
+        ),
+    })
+    const { user } = await renderAppReady('/sections/10/results')
+
+    await user.click(await screen.findByRole('button', { name: 'Apply the retake' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Retake · MATH: draft')
+  })
+
+  it('has a final-outcome column once a retake was applied', async () => {
+    resultsApi(PRINCIPAL, {
+      'GET /api/v1/sections/10/results': () =>
+        jsonResponse(section({ finalized_at: FINAL, results: [ALI, RETAKEN] })),
+    })
+    await renderAppReady('/sections/10/results')
+
+    const table = await screen.findByRole('table', { name: 'Results · Grade 7 A' })
+    expect(within(table).getByRole('columnheader', { name: 'After retake' })).toBeInTheDocument()
+    const zahra = within(table)
+      .getByRole('rowheader', { name: 'Zahra' })
+      .closest('tr') as HTMLElement
+    expect(zahra).toHaveTextContent(/Conditional.*Pass/)
+  })
+
+  it('explains that retake sheets wait for final results', async () => {
+    resultsApi(
+      { ...PRINCIPAL, permissions: [...PRINCIPAL.permissions, 'marks:enter', 'marks:lock'] },
+      {
+        'GET /api/v1/exams/3': () =>
+          jsonResponse({
+            id: 3,
+            academic_year_id: 1,
+            academic_year_name: '1405',
+            term_id: null,
+            term_name: null,
+            name: 'Retake',
+            kind: 'retake',
+            max_marks: 100,
+            start_date: null,
+            end_date: null,
+            status: 'open',
+            created_at: FINAL,
+            updated_at: FINAL,
+          }),
+        'GET /api/v1/sections': () =>
+          jsonResponse({ items: [], total: 0, page: 1, page_size: 100 }),
+        'GET /api/v1/exams/3/mark-sheets': () =>
+          jsonResponse(envelope('results_not_final', 'Not final.'), 409),
+      },
+    )
+    await renderAppReady('/exams/3/mark-sheets?section=10')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Finalise the results of this class first.',
+    )
+  })
+})

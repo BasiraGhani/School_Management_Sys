@@ -16,6 +16,14 @@ class Outcome(StrEnum):
     DEPRIVED = "deprived"
 
 
+class FinalOutcome(StrEnum):
+    """After the retake (FR-RES-6)."""
+
+    PASS = "pass"
+    FAIL = "fail"
+    DEPRIVED = "deprived"
+
+
 @dataclass(frozen=True)
 class Rules:
     """The assessment settings, with the maximums of the year's midterm and final exams."""
@@ -151,3 +159,11 @@ def compute(students: list[StudentInput], rules: Rules) -> list[StudentResult]:
         )
         for student, subjects, total, max_total, failed, outcome in partial
     ]
+
+
+def retake_outcome(retakes: dict[int, int | None], rules: Rules) -> FinalOutcome:
+    """A conditional student's final outcome: each failed subject's retake mark (out of
+    `midterm_max + final_max`, None when absent or not marked) replaces its total; passing every
+    one is a pass, anything else a fail. Ranks do not change."""
+    passed = all(mark is not None and mark >= rules.subject_pass_mark for mark in retakes.values())
+    return FinalOutcome.PASS if passed else FinalOutcome.FAIL

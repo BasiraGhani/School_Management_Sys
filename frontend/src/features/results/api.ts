@@ -10,7 +10,7 @@ export type Outcome = components['schemas']['Outcome']
 
 /** A sheet that keeps compute from running (409 `sheets_not_locked`, `details.sheets`). */
 export interface NotLockedSheet {
-  exam_kind: 'midterm' | 'final'
+  exam_kind: 'midterm' | 'final' | 'retake'
   subject_id: number
   subject_code: string
   mark_sheet_id: number | null
@@ -74,7 +74,7 @@ export function useSectionResultsAction() {
       reason,
     }: {
       sectionId: number
-      action: 'compute' | 'finalize' | 'reopen'
+      action: 'compute' | 'finalize' | 'reopen' | 'apply-retake'
       reason?: string
     }) => {
       const path = { section_id: sectionId }
@@ -82,6 +82,9 @@ export function useSectionResultsAction() {
         return api.post('/api/v1/sections/{section_id}/results/compute', { path })
       if (action === 'finalize') {
         return api.post('/api/v1/sections/{section_id}/results/finalize', { path })
+      }
+      if (action === 'apply-retake') {
+        return api.post('/api/v1/sections/{section_id}/results/apply-retake', { path })
       }
       return api.post('/api/v1/sections/{section_id}/results/reopen', {
         path,

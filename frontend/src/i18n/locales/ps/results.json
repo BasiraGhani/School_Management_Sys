@@ -16,7 +16,8 @@
   "blockingSheet": "{{exam}} · {{subject}}: {{status}}",
   "examKind": {
     "midterm": "نیم کلنۍ",
-    "final": "کلنۍ"
+    "final": "کلنۍ",
+    "retake": "مشروطي"
   },
   "sheetState": {
     "draft": "مسوده",
@@ -80,7 +81,9 @@
       "classTeacher": "سرښوونکی",
       "principal": "د ښوونځي مدیر",
       "parent": "پلار یا سرپرست"
-    }
+    },
+    "retake": "مشروطي",
+    "finalOutcome": "له مشروطي وروسته پایله"
   },
   "tab": {
     "title": "پایله د مضامینو له مخې",
@@ -90,5 +93,8 @@
     "print": "اطلاعیه چاپ کړئ",
     "notFinal": "لا وروستۍ نه ده: پایله بدلېدای شي."
   },
-  "overrideOf": "د {{name}} پایله بدلول"
+  "overrideOf": "د {{name}} پایله بدلول",
+  "applyRetake": "د مشروطي پایله پلي کړئ",
+  "retakeApplied": "د مشروطي پایله پلي شوه.",
+  "finalOutcome": "له مشروطي وروسته"
 }
