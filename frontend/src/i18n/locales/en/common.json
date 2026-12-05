@@ -20,7 +20,8 @@
     "attendance": "Attendance",
     "attendanceOverview": "Attendance today",
     "staffAttendance": "Staff attendance",
-    "exams": "Exams and marks"
+    "exams": "Exams and marks",
+    "promotion": "Promotion"
   },
   "shell": {
     "openNavigation": "Open menu",

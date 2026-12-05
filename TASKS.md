@@ -23,7 +23,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 3 Students | 6 / 6 |
 | 4 Staff and timetable | 5 / 5 |
 | 5 Attendance | 5 / 5 |
-| 6 Exams and results | 6 / 7 |
+| 6 Exams and results | 7 / 7 |
 | 7 Fees and finance | 0 / 10 |
 | 8 Dashboard and reports | 0 / 3 |
 | 9 Hardening and production | 0 / 6 |
@@ -646,7 +646,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - Applying twice gives the same result.
 
 ### P6-07 · Promotion and year rollover · L
-- [ ] Not started
+- [x] Done 2026-12-05
 - **Depends on:** P6-06
 - **Refs:** FR-PRO-1…4; NFR-REL-2
 - **Scope**

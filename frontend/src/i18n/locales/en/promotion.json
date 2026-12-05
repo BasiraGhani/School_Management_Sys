@@ -1,0 +1,74 @@
+{
+  "title": "Promotion and new year",
+  "description": "Move students to next year's classes at the end of the year.",
+  "noYear": "Choose a working year first.",
+  "next": "Next",
+  "back": "Back",
+  "steps": {
+    "label": "Steps",
+    "years": "Target year",
+    "copy": "Classes",
+    "review": "Review",
+    "done": "Done"
+  },
+  "years": {
+    "from": "From {{year}} (the working year)",
+    "to": "To",
+    "choose": "Choose a year",
+    "none": "Create next year in Academic years first."
+  },
+  "copy": {
+    "intro": "{{year}} needs its classes before students can move into it. Copy the classes that it does not have yet.",
+    "includeAssignments": "Also copy class teachers and who teaches each subject",
+    "button": "Copy classes",
+    "done": "{{created}} class(es) created, {{skipped}} already there; {{teachers}} class teacher(s) and {{assignments}} teaching assignment(s) copied.",
+    "review": "Review students"
+  },
+  "review": {
+    "empty": "The working year has no classes.",
+    "final": "Results final",
+    "notFinalBadge": "Results not final",
+    "noResults": "No results",
+    "allowUnfinalised": "Move these students although the results are not final (recorded).",
+    "promoteTo": "Promote to",
+    "retainIn": "Repeat in",
+    "noStudents": "No students.",
+    "students": "Students of {{name}}",
+    "student": "Student",
+    "outcome": "Outcome",
+    "action": "Action",
+    "actionFor": "Action for {{name}}",
+    "apply": "Apply to {{n}} class(es)",
+    "applying": "Applying…",
+    "blocked": "Some classes have results that are not final.",
+    "notFinal": "These classes' results are not final: {{sections}}",
+    "problems": "Nothing was moved: {{list}}"
+  },
+  "action": {
+    "promote": "Promote",
+    "retain": "Repeat the grade",
+    "graduate": "Graduate",
+    "none": "Do not move"
+  },
+  "reason": {
+    "unresolved": "Conditional: apply the retake first",
+    "no_result": "No result",
+    "already_enrolled": "Already in the new year",
+    "already_graduated": "Already graduated"
+  },
+  "problem": {
+    "missing_target": "a student has no class to go to",
+    "wrong_grade": "a class of the wrong grade was chosen",
+    "gender_mismatch": "a student does not fit a boys' or girls' class",
+    "other": "a choice is not possible"
+  },
+  "summary": {
+    "title": "Done",
+    "promoted": "Promoted: {{n}}",
+    "retained": "Repeating: {{n}}",
+    "graduated": "Graduated: {{n}}",
+    "notMoved": "Not moved: {{n}}",
+    "unresolved": "Not moved, retake not applied",
+    "skipped": "Skipped"
+  }
+}

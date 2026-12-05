@@ -6,6 +6,7 @@ import {
   ClipboardList,
   ClipboardPen,
   FileSpreadsheet,
+  ChevronsUp,
   Clock,
   CalendarRange,
   GraduationCap,
@@ -56,6 +57,12 @@ export const navItems: readonly NavItem[] = [
     permission: 'staff_attendance:manage',
   },
   { to: '/exams', labelKey: 'nav.exams', icon: FileSpreadsheet, permission: 'marks:enter' },
+  {
+    to: '/promotion',
+    labelKey: 'nav.promotion',
+    icon: ChevronsUp,
+    permission: 'promotion:manage',
+  },
   { to: '/staff', labelKey: 'nav.staff', icon: Briefcase, permission: 'staff:read' },
   {
     to: '/my-timetable',

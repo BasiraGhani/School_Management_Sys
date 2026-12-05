@@ -27,6 +27,7 @@ import enDashboard from '@/i18n/locales/en/dashboard.json'
 import enErrors from '@/i18n/locales/en/errors.json'
 import enExams from '@/i18n/locales/en/exams.json'
 import enImports from '@/i18n/locales/en/imports.json'
+import enPromotion from '@/i18n/locales/en/promotion.json'
 import enResults from '@/i18n/locales/en/results.json'
 import enSettings from '@/i18n/locales/en/settings.json'
 import enStaff from '@/i18n/locales/en/staff.json'
@@ -44,6 +45,7 @@ import faDashboard from '@/i18n/locales/fa/dashboard.json'
 import faErrors from '@/i18n/locales/fa/errors.json'
 import faExams from '@/i18n/locales/fa/exams.json'
 import faImports from '@/i18n/locales/fa/imports.json'
+import faPromotion from '@/i18n/locales/fa/promotion.json'
 import faResults from '@/i18n/locales/fa/results.json'
 import faSettings from '@/i18n/locales/fa/settings.json'
 import faStaff from '@/i18n/locales/fa/staff.json'
@@ -61,6 +63,7 @@ import psDashboard from '@/i18n/locales/ps/dashboard.json'
 import psErrors from '@/i18n/locales/ps/errors.json'
 import psExams from '@/i18n/locales/ps/exams.json'
 import psImports from '@/i18n/locales/ps/imports.json'
+import psPromotion from '@/i18n/locales/ps/promotion.json'
 import psResults from '@/i18n/locales/ps/results.json'
 import psSettings from '@/i18n/locales/ps/settings.json'
 import psStaff from '@/i18n/locales/ps/staff.json'
@@ -88,6 +91,7 @@ export const NAMESPACES = [
   'attendance',
   'exams',
   'results',
+  'promotion',
 ] as const
 
 export const resources = {
@@ -109,6 +113,7 @@ export const resources = {
     attendance: enAttendance,
     exams: enExams,
     results: enResults,
+    promotion: enPromotion,
   },
   fa: {
     common: faCommon,
@@ -128,6 +133,7 @@ export const resources = {
     attendance: faAttendance,
     exams: faExams,
     results: faResults,
+    promotion: faPromotion,
   },
   ps: {
     common: psCommon,
@@ -147,6 +153,7 @@ export const resources = {
     attendance: psAttendance,
     exams: psExams,
     results: psResults,
+    promotion: psPromotion,
   },
 } as const
 

@@ -20,7 +20,8 @@
     "attendance": "حاضری",
     "attendanceOverview": "حاضری امروز",
     "staffAttendance": "حاضری کارمندان",
-    "exams": "امتحانات و نمره‌ها"
+    "exams": "امتحانات و نمره‌ها",
+    "promotion": "ارتقا"
   },
   "shell": {
     "openNavigation": "باز کردن مینو",
