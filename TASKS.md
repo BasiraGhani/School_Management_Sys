@@ -23,7 +23,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 3 Students | 6 / 6 |
 | 4 Staff and timetable | 5 / 5 |
 | 5 Attendance | 5 / 5 |
-| 6 Exams and results | 4 / 7 |
+| 6 Exams and results | 5 / 7 |
 | 7 Fees and finance | 0 / 10 |
 | 8 Dashboard and reports | 0 / 3 |
 | 9 Hardening and production | 0 / 6 |
@@ -620,7 +620,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - The grid is usable at 360 px width.
 
 ### P6-05 · Frontend: results sheet and report cards · L
-- [ ] Not started
+- [x] Done 2026-12-05
 - **Depends on:** P6-03, P6-04, P3-05
 - **Refs:** FR-RES-3…5, FR-RES-7; NFR-UX-2; ARCH §8
 - **Scope**

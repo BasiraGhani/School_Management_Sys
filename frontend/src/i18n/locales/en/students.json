@@ -176,7 +176,8 @@
       "guardians": "Guardians and siblings",
       "enrollments": "Enrollment history",
       "documents": "Documents",
-      "attendance": "Attendance"
+      "attendance": "Attendance",
+      "results": "Results"
     },
     "sonOf": "Son of {{father}}",
     "daughterOf": "Daughter of {{father}}",

@@ -108,6 +108,7 @@
     "roster": "فهرست صنف {{name}}",
     "teaching": "استادان و تقسیم اوقات",
     "teachersOf": "استادان {{name}}",
-    "timetableOf": "تقسیم اوقات {{name}}"
+    "timetableOf": "تقسیم اوقات {{name}}",
+    "resultsOf": "نتایج {{name}}"
   }
 }

@@ -23,6 +23,12 @@ import { MarkSheetsPage } from '@/features/exams/pages/MarkSheetsPage'
 import { ImportStudentsPage } from '@/features/imports/pages/ImportStudentsPage'
 import { SectionsPage } from '@/features/classes/pages/SectionsPage'
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
+import {
+  PrintReportCardPage,
+  PrintReportCardsPage,
+  PrintResultsSheetPage,
+} from '@/features/results/pages/PrintResultsPages'
+import { ResultsPage } from '@/features/results/pages/ResultsPage'
 import { SettingsPage } from '@/features/settings/pages/SettingsPage'
 import { StaffFormPage } from '@/features/staff/pages/StaffFormPage'
 import { StaffPage } from '@/features/staff/pages/StaffPage'
@@ -109,6 +115,36 @@ export const routes: RouteObject[] = [
       <RequireAuth>
         <RequirePermission permission="staff_attendance:manage">
           <PrintStaffRegisterPage />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/print/results/:sectionId',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="results:read">
+          <PrintResultsSheetPage />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/print/report-cards/:sectionId',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="results:read">
+          <PrintReportCardsPage />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/print/report-card/:sectionId/:enrollmentId',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="results:read">
+          <PrintReportCardPage />
         </RequirePermission>
       </RequireAuth>
     ),
@@ -322,6 +358,14 @@ export const routes: RouteObject[] = [
         element: (
           <RequirePermission permission="marks:enter">
             <MarkSheetPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'sections/:sectionId/results',
+        element: (
+          <RequirePermission permission="results:read">
+            <ResultsPage />
           </RequirePermission>
         ),
       },

@@ -176,7 +176,8 @@
       "guardians": "سرپرستان او خویندې وروڼه",
       "enrollments": "د شمولیت تاریخچه",
       "documents": "اسناد",
-      "attendance": "حاضري"
+      "attendance": "حاضري",
+      "results": "پایلې"
     },
     "sonOf": "د {{father}} زوی",
     "daughterOf": "د {{father}} لور",

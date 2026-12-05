@@ -27,6 +27,7 @@ import enDashboard from '@/i18n/locales/en/dashboard.json'
 import enErrors from '@/i18n/locales/en/errors.json'
 import enExams from '@/i18n/locales/en/exams.json'
 import enImports from '@/i18n/locales/en/imports.json'
+import enResults from '@/i18n/locales/en/results.json'
 import enSettings from '@/i18n/locales/en/settings.json'
 import enStaff from '@/i18n/locales/en/staff.json'
 import enStudents from '@/i18n/locales/en/students.json'
@@ -43,6 +44,7 @@ import faDashboard from '@/i18n/locales/fa/dashboard.json'
 import faErrors from '@/i18n/locales/fa/errors.json'
 import faExams from '@/i18n/locales/fa/exams.json'
 import faImports from '@/i18n/locales/fa/imports.json'
+import faResults from '@/i18n/locales/fa/results.json'
 import faSettings from '@/i18n/locales/fa/settings.json'
 import faStaff from '@/i18n/locales/fa/staff.json'
 import faStudents from '@/i18n/locales/fa/students.json'
@@ -59,6 +61,7 @@ import psDashboard from '@/i18n/locales/ps/dashboard.json'
 import psErrors from '@/i18n/locales/ps/errors.json'
 import psExams from '@/i18n/locales/ps/exams.json'
 import psImports from '@/i18n/locales/ps/imports.json'
+import psResults from '@/i18n/locales/ps/results.json'
 import psSettings from '@/i18n/locales/ps/settings.json'
 import psStaff from '@/i18n/locales/ps/staff.json'
 import psStudents from '@/i18n/locales/ps/students.json'
@@ -84,6 +87,7 @@ export const NAMESPACES = [
   'timetable',
   'attendance',
   'exams',
+  'results',
 ] as const
 
 export const resources = {
@@ -104,6 +108,7 @@ export const resources = {
     timetable: enTimetable,
     attendance: enAttendance,
     exams: enExams,
+    results: enResults,
   },
   fa: {
     common: faCommon,
@@ -122,6 +127,7 @@ export const resources = {
     timetable: faTimetable,
     attendance: faAttendance,
     exams: faExams,
+    results: faResults,
   },
   ps: {
     common: psCommon,
@@ -140,6 +146,7 @@ export const resources = {
     timetable: psTimetable,
     attendance: psAttendance,
     exams: psExams,
+    results: psResults,
   },
 } as const
 

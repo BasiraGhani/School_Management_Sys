@@ -286,7 +286,7 @@ Printouts are HTML pages rendered by the frontend under `/print/...` routes insi
 - The header (school name, logo, address) comes from settings.
 - Print pages follow the UI language and direction, hide all navigation, and avoid page breaks inside table rows and cards.
 - `<PrintLayout title subtitle>` (`src/components/PrintLayout.tsx`) gives the A4 sheet, the school header from settings (logo, name, document header, address, phone), a "printed on" line, and a screen-only toolbar (Back, Print). Print routes live under `/print/...` outside the app shell, inside `RequireAuth` and the same permission guard as the screen they print. `@page` (A4 portrait, 12 mm margins) is in `src/index.css`. First use: the class list, `/print/roster/:sectionId`.
-- Batch prints (report cards, ID cards) put each item on its own page.
+- Batch prints (report cards, ID cards) put each item on its own page (`break-after-page`). A page that is a stack of items, rather than one sheet, uses `PrintToolbar` and `SchoolHeader` (exported from `PrintLayout.tsx`) instead of `PrintLayout`, so each item carries its own school header; first use: report cards, `/print/report-cards/:sectionId`.
 
 ## 9. Files
 

@@ -28,22 +28,11 @@ export function PrintLayout({
   children,
 }: PrintLayoutProps) {
   const { t } = useTranslation()
-  const navigate = useNavigate()
   const format = useFormat()
-  const { schoolName, logoUrl, address, phone, documentHeader } = useSchoolSettings()
 
   return (
     <div className="min-h-svh bg-muted/40 print:bg-white">
-      <div className="flex items-center gap-2 border-b bg-background p-3 print:hidden">
-        <Button variant="outline" onClick={() => void navigate(-1)}>
-          <ArrowLeft className="rtl:-scale-x-100" aria-hidden="true" />
-          {t('print.back')}
-        </Button>
-        <Button onClick={() => window.print()}>
-          <Printer aria-hidden="true" />
-          {t('print.print')}
-        </Button>
-      </div>
+      <PrintToolbar />
 
       <article
         className={cn(
@@ -53,20 +42,7 @@ export function PrintLayout({
           orientation === 'landscape' ? 'print-landscape max-w-[297mm]' : 'max-w-[210mm]',
         )}
       >
-        <header className="mb-4 flex items-center gap-4 border-b-2 border-black pb-3">
-          {logoUrl && <img src={logoUrl} alt="" className="size-16 shrink-0 object-contain" />}
-          <div className="flex min-w-0 flex-1 flex-col">
-            <p className="text-lg font-bold">{schoolName || t('app.title')}</p>
-            {documentHeader && <p className="text-sm whitespace-pre-line">{documentHeader}</p>}
-            {(address || phone) && (
-              <p className="text-xs">
-                {address}
-                {address && phone ? ' · ' : ''}
-                {phone && <span dir="ltr">{phone}</span>}
-              </p>
-            )}
-          </div>
-        </header>
+        <SchoolHeader />
         <h1 className="text-xl font-semibold">{title}</h1>
         {subtitle && <p className="mb-3 text-sm">{subtitle}</p>}
         <div className="mt-3">{children}</div>
@@ -75,5 +51,47 @@ export function PrintLayout({
         </footer>
       </article>
     </div>
+  )
+}
+
+/** The screen-only bar above a printout: Back and Print. */
+export function PrintToolbar() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  return (
+    <div className="flex items-center gap-2 border-b bg-background p-3 print:hidden">
+      <Button variant="outline" onClick={() => void navigate(-1)}>
+        <ArrowLeft className="rtl:-scale-x-100" aria-hidden="true" />
+        {t('print.back')}
+      </Button>
+      <Button onClick={() => window.print()}>
+        <Printer aria-hidden="true" />
+        {t('print.print')}
+      </Button>
+    </div>
+  )
+}
+
+/** The school's header on printed pages: logo, name, document header, address and phone,
+ * all from settings. `aside` sits at the far end (e.g. a report card's title). */
+export function SchoolHeader({ aside }: { aside?: ReactNode }) {
+  const { t } = useTranslation()
+  const { schoolName, logoUrl, address, phone, documentHeader } = useSchoolSettings()
+  return (
+    <header className="mb-4 flex items-center gap-4 border-b-2 border-black pb-3">
+      {logoUrl && <img src={logoUrl} alt="" className="size-16 shrink-0 object-contain" />}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <p className="text-lg font-bold">{schoolName || t('app.title')}</p>
+        {documentHeader && <p className="text-sm whitespace-pre-line">{documentHeader}</p>}
+        {(address || phone) && (
+          <p className="text-xs">
+            {address}
+            {address && phone ? ' · ' : ''}
+            {phone && <span dir="ltr">{phone}</span>}
+          </p>
+        )}
+      </div>
+      {aside}
+    </header>
   )
 }

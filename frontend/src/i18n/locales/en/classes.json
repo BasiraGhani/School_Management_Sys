@@ -108,6 +108,7 @@
     "roster": "Class list of {{name}}",
     "teaching": "Teachers and timetable",
     "teachersOf": "Teachers of {{name}}",
-    "timetableOf": "Timetable of {{name}}"
+    "timetableOf": "Timetable of {{name}}",
+    "resultsOf": "Results of {{name}}"
   }
 }

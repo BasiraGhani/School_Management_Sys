@@ -1,4 +1,4 @@
-import { CalendarDays, Lock, Pencil, Plus, Trash2, Users } from 'lucide-react'
+import { Award, CalendarDays, Lock, Pencil, Plus, Trash2, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -63,6 +63,7 @@ export function SectionsPage() {
   const canManage = permissions.includes('academics:manage')
   const canReadStudents = permissions.includes('students:read')
   const canReadTimetable = permissions.includes('timetable:read')
+  const canReadResults = permissions.includes('results:read')
   const { year, isLoading: yearLoading } = useWorkingYear()
   const shifts = useShifts()
   const [shiftId, setShiftId] = useState('')
@@ -188,6 +189,16 @@ export function SectionsPage() {
                           aria-label={t('sections.timetableOf', { name: fullName(section) })}
                         >
                           <CalendarDays aria-hidden="true" />
+                        </Link>
+                      </Button>
+                    )}
+                    {canReadResults && (
+                      <Button asChild variant="ghost" size="icon">
+                        <Link
+                          to={`/sections/${section.id}/results`}
+                          aria-label={t('sections.resultsOf', { name: fullName(section) })}
+                        >
+                          <Award aria-hidden="true" />
                         </Link>
                       </Button>
                     )}

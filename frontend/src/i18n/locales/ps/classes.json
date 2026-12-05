@@ -108,6 +108,7 @@
     "roster": "د {{name}} د ټولګي لړلیک",
     "teaching": "ښوونکي او مهالوېش",
     "teachersOf": "د {{name}} ښوونکي",
-    "timetableOf": "د {{name}} مهالوېش"
+    "timetableOf": "د {{name}} مهالوېش",
+    "resultsOf": "د {{name}} پایلې"
   }
 }

@@ -176,7 +176,8 @@
       "guardians": "سرپرستان و خواهر و برادران",
       "enrollments": "سابقهٔ شمولیت",
       "documents": "اسناد",
-      "attendance": "حاضری"
+      "attendance": "حاضری",
+      "results": "نتایج"
     },
     "sonOf": "فرزند {{father}}",
     "daughterOf": "دختر {{father}}",
