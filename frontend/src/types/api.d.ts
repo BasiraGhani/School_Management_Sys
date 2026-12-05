@@ -786,6 +786,108 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/invoices': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Invoices
+     * @description Newest first. `overdue`: unpaid or part-paid and past the due date.
+     */
+    get: operations['list_invoices_api_v1_invoices_get']
+    put?: never
+    /**
+     * Create Invoice
+     * @description A manual invoice; each line's amount defaults to the fee plan's.
+     */
+    post: operations['create_invoice_api_v1_invoices_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/invoices/generate': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Generate
+     * @description One invoice per enrollment in scope for a month of the school calendar; running it again
+     *     skips those already invoiced. `dry_run` writes nothing.
+     */
+    post: operations['generate_api_v1_invoices_generate_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/invoices/generate-ahead': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Generate Ahead
+     * @description Coming months' invoices for one student, to pay in advance.
+     */
+    post: operations['generate_ahead_api_v1_invoices_generate_ahead_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/invoices/{invoice_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Invoice */
+    get: operations['read_invoice_api_v1_invoices__invoice_id__get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/invoices/{invoice_id}/void': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Void Invoice
+     * @description Only when nothing has been paid towards it; frees its month for a new invoice.
+     */
+    post: operations['void_invoice_api_v1_invoices__invoice_id__void_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/mark-sheets/{sheet_id}': {
     parameters: {
       query?: never
@@ -2851,6 +2953,74 @@ export interface components {
      * @enum {string}
      */
     FinalOutcome: 'pass' | 'fail' | 'deprived'
+    /**
+     * Generate
+     * @description One invoice per enrollment in scope for a month (ARCHITECTURE.md §11).
+     */
+    Generate: {
+      /**
+       * Dry Run
+       * @default false
+       */
+      dry_run: boolean
+      /**
+       * Due Date
+       * Format: date
+       */
+      due_date: string
+      /** Period Month */
+      period_month: number
+      /**
+       * Period Year
+       * @description In the school's calendar.
+       */
+      period_year: number
+      /**
+       * Scope
+       * @default all
+       * @enum {string}
+       */
+      scope: 'all' | 'grade' | 'section' | 'enrollment'
+      /**
+       * Scope Id
+       * @description The grade level, section or enrollment; none for all.
+       */
+      scope_id?: number | null
+    }
+    /**
+     * GenerateAhead
+     * @description Invoices for future months of one student, to pay in advance.
+     */
+    GenerateAhead: {
+      /**
+       * Due Dates
+       * @description One per period.
+       */
+      due_dates: string[]
+      /** Enrollment Id */
+      enrollment_id: number
+      /** Periods */
+      periods: components['schemas']['Period'][]
+    }
+    /** GenerateResult */
+    GenerateResult: {
+      /** Created */
+      created: number
+      /** Dry Run */
+      dry_run: boolean
+      /** Problems */
+      problems: components['schemas']['Problem'][]
+      /**
+       * Skipped
+       * @description Already invoiced for the period.
+       */
+      skipped: number
+      /**
+       * Total
+       * @description Sum of the invoices created (or that would be, in a dry run).
+       */
+      total: number
+    }
     /** GradeLevelCreate */
     GradeLevelCreate: {
       /** Level Number */
@@ -3010,6 +3180,125 @@ export interface components {
       /** Warnings */
       warnings: components['schemas']['RowIssue'][]
     }
+    /** InvoiceLineRead */
+    InvoiceLineRead: {
+      /** Amount */
+      amount: number
+      /** Description */
+      description: string
+      /** Discount Amount */
+      discount_amount: number
+      /** Fee Type Id */
+      fee_type_id: number
+      /** Id */
+      id: number
+      /** Net Amount */
+      net_amount: number
+    }
+    /** InvoiceRead */
+    InvoiceRead: {
+      /** Admission No */
+      admission_no: string
+      /** Balance */
+      balance: number
+      /** Created By */
+      created_by: string
+      /** Discount Total */
+      discount_total: number
+      /**
+       * Due Date
+       * Format: date
+       */
+      due_date: string
+      /** Enrollment Id */
+      enrollment_id: number
+      /** Id */
+      id: number
+      /** Invoice No */
+      invoice_no: string
+      /**
+       * Issue Date
+       * Format: date
+       */
+      issue_date: string
+      /** Lines */
+      lines: components['schemas']['InvoiceLineRead'][]
+      /** Overdue */
+      overdue: boolean
+      /** Paid Total */
+      paid_total: number
+      /** Period Month */
+      period_month: number | null
+      /** Period Year */
+      period_year: number | null
+      /** Section Name */
+      section_name: string
+      status: components['schemas']['InvoiceStatus']
+      /** Student Id */
+      student_id: number
+      /** Student Name */
+      student_name: string
+      /** Subtotal */
+      subtotal: number
+      /** Total */
+      total: number
+      /** Void Reason */
+      void_reason: string | null
+      /** Voided At */
+      voided_at: string | null
+      /** Voided By */
+      voided_by: string | null
+    }
+    /**
+     * InvoiceStatus
+     * @enum {string}
+     */
+    InvoiceStatus: 'unpaid' | 'partial' | 'paid' | 'void'
+    /** InvoiceSummary */
+    InvoiceSummary: {
+      /** Admission No */
+      admission_no: string
+      /** Balance */
+      balance: number
+      /**
+       * Due Date
+       * Format: date
+       */
+      due_date: string
+      /** Enrollment Id */
+      enrollment_id: number
+      /** Id */
+      id: number
+      /** Invoice No */
+      invoice_no: string
+      /**
+       * Issue Date
+       * Format: date
+       */
+      issue_date: string
+      /** Overdue */
+      overdue: boolean
+      /** Paid Total */
+      paid_total: number
+      /** Period Month */
+      period_month: number | null
+      /** Period Year */
+      period_year: number | null
+      /** Section Name */
+      section_name: string
+      status: components['schemas']['InvoiceStatus']
+      /** Student Id */
+      student_id: number
+      /** Student Name */
+      student_name: string
+      /** Total */
+      total: number
+    }
+    /** InvoiceVoid */
+    InvoiceVoid: {
+      /** Reason */
+      reason: string
+    }
     /**
      * Language
      * @enum {string}
@@ -3035,6 +3324,30 @@ export interface components {
     LogoRead: {
       /** Logo Url */
       logo_url: string
+    }
+    /** ManualInvoice */
+    ManualInvoice: {
+      /**
+       * Due Date
+       * Format: date
+       */
+      due_date: string
+      /** Enrollment Id */
+      enrollment_id: number
+      /** Lines */
+      lines: components['schemas']['ManualLine'][]
+    }
+    /** ManualLine */
+    ManualLine: {
+      /**
+       * Amount
+       * @description Default: the fee plan's amount.
+       */
+      amount?: number | null
+      /** Description */
+      description?: string | null
+      /** Fee Type Id */
+      fee_type_id: number
     }
     /** MarkIn */
     MarkIn: {
@@ -3312,6 +3625,17 @@ export interface components {
       /** Total */
       total: number
     }
+    /** Page[InvoiceSummary] */
+    Page_InvoiceSummary_: {
+      /** Items */
+      items: components['schemas']['InvoiceSummary'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
     /** Page[PeriodRead] */
     Page_PeriodRead_: {
       /** Items */
@@ -3466,6 +3790,16 @@ export interface components {
       /** Total */
       total: number
     }
+    /** Period */
+    Period: {
+      /** Month */
+      month: number
+      /**
+       * Year
+       * @description In the school's calendar.
+       */
+      year: number
+    }
     /** PeriodCreate */
     PeriodCreate: {
       /**
@@ -3612,6 +3946,20 @@ export interface components {
       level_number: number
       /** Name */
       name: string
+    }
+    /** Problem */
+    Problem: {
+      /**
+       * Code
+       * @description no_fee_plan
+       */
+      code: string
+      /** Enrollment Id */
+      enrollment_id: number
+      /** Name */
+      name: string
+      /** Student Id */
+      student_id: number
     }
     /**
      * PublicSettings
@@ -7081,6 +7429,209 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['HealthRead']
+        }
+      }
+    }
+  }
+  list_invoices_api_v1_invoices_get: {
+    parameters: {
+      query?: {
+        student_id?: number | null
+        section_id?: number | null
+        status?: components['schemas']['InvoiceStatus'] | null
+        period_year?: number | null
+        period_month?: number | null
+        overdue?: boolean | null
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_InvoiceSummary_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_invoice_api_v1_invoices_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ManualInvoice']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['InvoiceRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  generate_api_v1_invoices_generate_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Generate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GenerateResult']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  generate_ahead_api_v1_invoices_generate_ahead_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GenerateAhead']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GenerateResult']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_invoice_api_v1_invoices__invoice_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        invoice_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['InvoiceRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  void_invoice_api_v1_invoices__invoice_id__void_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        invoice_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['InvoiceVoid']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['InvoiceRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
         }
       }
     }

@@ -303,10 +303,32 @@ def test_changing_a_discount_makes_the_editor_its_approver(
     )
 
 
-@pytest.mark.skip(reason="Needs invoices; P7-02 enables this test.")
-def test_changing_a_plan_or_discount_never_alters_issued_invoices() -> None:
-    """P7-02: issue an invoice, then change the fee plan and the student's discount; the
-    invoice's lines and total must stay as issued."""
+def test_changing_a_plan_or_discount_never_alters_issued_invoices(
+    client: TestClient, fees: Fees
+) -> None:
+    fees.save(fees.year, (fees.g7, fees.tuition, 1000))
+    discount = client.post(
+        fees.discounts(),
+        headers=fees.admin,
+        json={"fee_type_id": fees.tuition["id"], "kind": "percent", "value": 10, "reason": "Need"},
+    ).json()
+    issued = client.post(
+        "/api/v1/invoices",
+        headers=fees.admin,
+        json={
+            "enrollment_id": fees.ali["id"],
+            "due_date": "2027-01-10",
+            "lines": [{"fee_type_id": fees.tuition["id"]}],
+        },
+    ).json()
+
+    fees.save(fees.year, (fees.g7, fees.tuition, 5000))
+    client.patch(f"/api/v1/discounts/{discount['id']}", headers=fees.admin, json={"value": 50})
+    after = client.get(f"/api/v1/invoices/{issued['id']}", headers=fees.admin).json()
+
+    assert (issued["total"], issued["lines"][0]["discount_amount"]) == (900, 100)
+    assert after["lines"] == issued["lines"]
+    assert (after["subtotal"], after["discount_total"], after["total"]) == (1000, 100, 900)
 
 
 # --- rule 28 ----------------------------------------------------------------------------------
