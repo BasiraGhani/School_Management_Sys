@@ -17,6 +17,7 @@ from app.modules.exams.models import Exam
 from app.modules.fees.models import FeePlan, FeeType, StudentDiscount
 from app.modules.invoices.models import Invoice, InvoiceLine
 from app.modules.marks.models import Mark, MarkSheet
+from app.modules.payments.models import Payment, PaymentAllocation
 from app.modules.results.models import AnnualResult, AnnualResultSubject
 from app.modules.settings.models import Setting
 from app.modules.staff.models import Staff
@@ -44,6 +45,8 @@ __all__ = [
     "InvoiceLine",
     "Mark",
     "MarkSheet",
+    "Payment",
+    "PaymentAllocation",
     "Period",
     "RefreshToken",
     "Section",

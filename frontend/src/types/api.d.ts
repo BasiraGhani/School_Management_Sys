@@ -1028,6 +1028,71 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/payments': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Payments
+     * @description Newest first (by payment date, then receipt).
+     */
+    get: operations['list_payments_api_v1_payments_get']
+    put?: never
+    /**
+     * Create Payment
+     * @description Takes a payment and returns its receipt. Allocated oldest due date first unless
+     *     `allocations` says otherwise; never more than the student owes.
+     */
+    post: operations['create_payment_api_v1_payments_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/payments/{payment_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Read Payment
+     * @description Receipt data.
+     */
+    get: operations['read_payment_api_v1_payments__payment_id__get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/payments/{payment_id}/void': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Void Payment
+     * @description Gives the invoices back what the payment took; the receipt number is never reused.
+     */
+    post: operations['void_payment_api_v1_payments__payment_id__void_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/periods': {
     parameters: {
       query?: never
@@ -2185,6 +2250,31 @@ export interface paths {
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    /** AllocationIn */
+    AllocationIn: {
+      /** Amount */
+      amount: number
+      /** Invoice Id */
+      invoice_id: number
+    }
+    /** AllocationRead */
+    AllocationRead: {
+      /** Amount */
+      amount: number
+      /**
+       * Description
+       * @description The invoice's line descriptions, comma-separated.
+       */
+      description: string
+      /** Invoice Id */
+      invoice_id: number
+      /** Invoice No */
+      invoice_no: string
+      /** Period Month */
+      period_month: number | null
+      /** Period Year */
+      period_year: number | null
+    }
     /**
      * AssessmentSettings
      * @description Assessment rules (FR-SET-3). Defaults are D-010 placeholders, to be confirmed.
@@ -3636,6 +3726,17 @@ export interface components {
       /** Total */
       total: number
     }
+    /** Page[PaymentSummary] */
+    Page_PaymentSummary_: {
+      /** Items */
+      items: components['schemas']['PaymentSummary'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
     /** Page[PeriodRead] */
     Page_PeriodRead_: {
       /** Items */
@@ -3789,6 +3890,126 @@ export interface components {
       page_size: number
       /** Total */
       total: number
+    }
+    /** PaymentCreate */
+    PaymentCreate: {
+      /**
+       * Allocations
+       * @description How much goes to each invoice. Default: oldest due date first.
+       */
+      allocations?: components['schemas']['AllocationIn'][] | null
+      /** Amount */
+      amount: number
+      method: components['schemas']['PaymentMethod']
+      /** Note */
+      note?: string | null
+      /**
+       * Paid On
+       * Format: date
+       */
+      paid_on: string
+      /** Reference */
+      reference?: string | null
+      /** Student Id */
+      student_id: number
+    }
+    /**
+     * PaymentMethod
+     * @enum {string}
+     */
+    PaymentMethod: 'cash' | 'bank' | 'hawala' | 'mobile_money'
+    /**
+     * PaymentRead
+     * @description Everything a receipt shows.
+     */
+    PaymentRead: {
+      /** Admission No */
+      admission_no: string
+      /** Allocations */
+      allocations: components['schemas']['AllocationRead'][]
+      /** Amount */
+      amount: number
+      /**
+       * Balance After
+       * @description What the student still owed once this payment was taken: invoices issued by then, less valid payments up to this one.
+       */
+      balance_after: number
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Father Name */
+      father_name: string | null
+      /** Id */
+      id: number
+      method: components['schemas']['PaymentMethod']
+      /** Note */
+      note: string | null
+      /**
+       * Paid On
+       * Format: date
+       */
+      paid_on: string
+      /** Receipt No */
+      receipt_no: string
+      /** Received By */
+      received_by: string
+      /** Reference */
+      reference: string | null
+      school: components['schemas']['SchoolHeader']
+      /**
+       * Section Name
+       * @description The class paid for, as "Grade 7 A".
+       */
+      section_name: string | null
+      status: components['schemas']['PaymentStatus']
+      /** Student Id */
+      student_id: number
+      /** Student Name */
+      student_name: string
+      /** Void Reason */
+      void_reason: string | null
+      /** Voided At */
+      voided_at: string | null
+      /** Voided By */
+      voided_by: string | null
+    }
+    /**
+     * PaymentStatus
+     * @enum {string}
+     */
+    PaymentStatus: 'valid' | 'void'
+    /** PaymentSummary */
+    PaymentSummary: {
+      /** Admission No */
+      admission_no: string
+      /** Amount */
+      amount: number
+      /** Id */
+      id: number
+      method: components['schemas']['PaymentMethod']
+      /**
+       * Paid On
+       * Format: date
+       */
+      paid_on: string
+      /** Receipt No */
+      receipt_no: string
+      /** Received By */
+      received_by: string
+      /** Reference */
+      reference: string | null
+      status: components['schemas']['PaymentStatus']
+      /** Student Id */
+      student_id: number
+      /** Student Name */
+      student_name: string
+    }
+    /** PaymentVoid */
+    PaymentVoid: {
+      /** Reason */
+      reason: string
     }
     /** Period */
     Period: {
@@ -4150,6 +4371,23 @@ export interface components {
       field: string | null
       /** Row */
       row: number
+    }
+    /** SchoolHeader */
+    SchoolHeader: {
+      /** Address */
+      address: string
+      /** Currency Code */
+      currency_code: string
+      /** Currency Symbol */
+      currency_symbol: string
+      /** Document Header */
+      document_header: string
+      /** Phone */
+      phone: string
+      /** Receipt Footer */
+      receipt_footer: string
+      /** School Name */
+      school_name: string
     }
     /**
      * SchoolSettings
@@ -7856,6 +8094,144 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['Page_EntryRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_payments_api_v1_payments_get: {
+    parameters: {
+      query?: {
+        student_id?: number | null
+        date_from?: string | null
+        date_to?: string | null
+        method?: components['schemas']['PaymentMethod'] | null
+        /** @description The cashier's user id. */
+        received_by?: number | null
+        status?: components['schemas']['PaymentStatus'] | null
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_PaymentSummary_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_payment_api_v1_payments_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PaymentCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PaymentRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_payment_api_v1_payments__payment_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        payment_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PaymentRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  void_payment_api_v1_payments__payment_id__void_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        payment_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PaymentVoid']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PaymentRead']
         }
       }
       /** @description Validation Error */

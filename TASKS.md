@@ -24,7 +24,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 4 Staff and timetable | 5 / 5 |
 | 5 Attendance | 5 / 5 |
 | 6 Exams and results | 6 / 7 |
-| 7 Fees and finance | 2 / 10 |
+| 7 Fees and finance | 3 / 10 |
 | 8 Dashboard and reports | 0 / 3 |
 | 9 Hardening and production | 0 / 6 |
 
@@ -697,7 +697,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - `dry_run` writes nothing, including sequence numbers.
 
 ### P7-03 · Payments, allocation, receipts API · L
-- [ ] Not started
+- [x] Done 2026-12-06
 - **Depends on:** P7-02
 - **Refs:** FR-PAY-1…3; NFR-REL-2, NFR-DATA-1; ARCH §11; DATA_MODEL payments, payment_allocations
 - **Scope**
