@@ -24,7 +24,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 4 Staff and timetable | 5 / 5 |
 | 5 Attendance | 5 / 5 |
 | 6 Exams and results | 6 / 7 |
-| 7 Fees and finance | 3 / 10 |
+| 7 Fees and finance | 4 / 10 |
 | 8 Dashboard and reports | 0 / 3 |
 | 9 Hardening and production | 0 / 6 |
 
@@ -711,7 +711,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - Allocation unit tests: exact, partial, across several invoices, equal due dates ordered by invoice id.
 
 ### P7-04 · Student ledger and outstanding reports API · M
-- [ ] Not started
+- [x] Done 2026-12-06
 - **Depends on:** P7-03
 - **Refs:** FR-PAY-4, FR-PAY-5
 - **Scope**

@@ -23,6 +23,7 @@ from app.modules.documents.router import router as documents_router
 from app.modules.enrollments.router import router as enrollments_router
 from app.modules.exams.router import router as exams_router
 from app.modules.fees.router import router as fees_router
+from app.modules.finance.router import router as finance_router
 from app.modules.invoices.router import router as invoices_router
 from app.modules.marks.router import router as marks_router
 from app.modules.payments.router import router as payments_router
@@ -111,6 +112,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(fees_router)
     api.include_router(invoices_router)
     api.include_router(payments_router)
+    api.include_router(finance_router)
     app.include_router(api)
 
     return app
