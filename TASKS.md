@@ -25,7 +25,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 5 Attendance | 5 / 5 |
 | 6 Exams and results | 6 / 7 |
 | 7 Fees and finance | 10 / 10 |
-| 8 Dashboard and reports | 2 / 3 |
+| 8 Dashboard and reports | 3 / 3 |
 | 9 Hardening and production | 0 / 6 |
 
 Update the count for your phase when you tick a task.
@@ -830,7 +830,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - A missing photo shows a neutral placeholder, not a broken image.
 
 ### P8-03 · Announcements · S
-- [ ] Not started
+- [x] Done 2026-12-08
 - **Depends on:** P8-01
 - **Refs:** FR-ANN-1; DATA_MODEL announcements
 - **Scope**

@@ -7,6 +7,7 @@ import { ChangePasswordPage } from '@/features/auth/pages/ChangePasswordPage'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { ProfilePage } from '@/features/auth/pages/ProfilePage'
 import { AcademicYearsPage } from '@/features/academics/pages/AcademicYearsPage'
+import { AnnouncementsPage } from '@/features/announcements/pages/AnnouncementsPage'
 import { AttendanceOverviewPage } from '@/features/attendance/pages/AttendanceOverviewPage'
 import { PrintRegisterPage, RegisterPage } from '@/features/attendance/pages/RegisterPage'
 import { StaffAttendancePage } from '@/features/attendance/pages/StaffAttendancePage'
@@ -476,6 +477,14 @@ export const routes: RouteObject[] = [
         element: (
           <RequirePermission permission="settings:manage">
             <CertificateTemplatesPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'announcements',
+        element: (
+          <RequirePermission permission="announcements:manage">
+            <AnnouncementsPage />
           </RequirePermission>
         ),
       },

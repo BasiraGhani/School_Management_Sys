@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { AnnouncementsCard } from '@/features/announcements/components/AnnouncementsCard'
 import { useDashboard, type Dashboard } from '@/features/dashboard/api'
 import { usePeriodLabel } from '@/features/fees/period'
 import { MyClassesCard } from '@/features/teaching/components/MyClassesCard'
@@ -379,6 +380,7 @@ export function DashboardPage() {
           {d && (d.academic_year ? t('year', { year: d.academic_year.name }) : t('noYear'))}
         </p>
       </div>
+      <AnnouncementsCard />
       <MyClassesCard />
       {body}
     </section>

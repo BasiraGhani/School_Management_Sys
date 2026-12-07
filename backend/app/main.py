@@ -15,6 +15,7 @@ from app.core.logging import configure_logging
 from app.core.middleware import REQUEST_ID_HEADER, RequestContextMiddleware
 from app.core.storage import LocalStorage
 from app.modules.academics.router import router as academics_router
+from app.modules.announcements.router import router as announcements_router
 from app.modules.attendance.router import router as attendance_router
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
@@ -121,6 +122,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(finance_router)
     api.include_router(dashboard_router)
     api.include_router(certificates_router)
+    api.include_router(announcements_router)
     app.include_router(api)
 
     return app

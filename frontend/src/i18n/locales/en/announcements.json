@@ -1,0 +1,53 @@
+{
+  "retry": "Try again",
+  "title": "Announcements",
+  "description": "Notices for all staff or for teachers, shown on the dashboard from the publish date until the end date.",
+  "add": "New announcement",
+  "addTitle": "New announcement",
+  "editTitle": "Edit announcement",
+  "empty": "No announcements yet.",
+  "columns": {
+    "title": "Title",
+    "audience": "For",
+    "state": "Status",
+    "published": "Shown from",
+    "expires": "Shown until",
+    "createdBy": "By"
+  },
+  "audience": {
+    "all_staff": "All staff",
+    "teachers": "Teachers"
+  },
+  "state": {
+    "draft": "Draft",
+    "scheduled": "Scheduled",
+    "live": "Shown",
+    "expired": "Ended"
+  },
+  "fields": {
+    "title": "Title",
+    "body": "Text",
+    "bodyHint": "Plain text; line breaks are kept.",
+    "audience": "For",
+    "publish": "Publish",
+    "draft": "Keep as a draft",
+    "publishOn": "Show from",
+    "until": "Show until (optional)",
+    "untilHint": "The last day it is shown; leave empty to keep it up."
+  },
+  "save": "Save",
+  "saved": "Announcement saved.",
+  "edit": "Edit",
+  "delete": "Delete",
+  "deleteTitle": "Delete “{{title}}”?",
+  "deleteBody": "It is removed for everyone; the audit log keeps a record.",
+  "deleted": "Announcement deleted.",
+  "always": "—",
+  "errors": {
+    "endBeforeStart": "The last day is before the first."
+  },
+  "card": {
+    "title": "Announcements",
+    "posted": "Posted {{date}}"
+  }
+}

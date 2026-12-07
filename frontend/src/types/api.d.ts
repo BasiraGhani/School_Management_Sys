@@ -147,6 +147,66 @@ export interface paths {
     patch: operations['update_term_api_v1_academic_years__year_id__terms__term_id__patch']
     trace?: never
   }
+  '/api/v1/announcements': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Announcements
+     * @description Every announcement, drafts and expired ones included, newest first.
+     */
+    get: operations['list_announcements_api_v1_announcements_get']
+    put?: never
+    /** Create */
+    post: operations['create_api_v1_announcements_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/announcements/active': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Active
+     * @description Published and not expired, for all staff or (for teachers) for teachers; newest first.
+     */
+    get: operations['active_api_v1_announcements_active_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/announcements/{announcement_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read */
+    get: operations['read_api_v1_announcements__announcement_id__get']
+    put?: never
+    post?: never
+    /** Delete */
+    delete: operations['delete_api_v1_announcements__announcement_id__delete']
+    options?: never
+    head?: never
+    /** Update */
+    patch: operations['update_api_v1_announcements__announcement_id__patch']
+    trace?: never
+  }
   '/api/v1/attendance/daily-summary': {
     parameters: {
       query?: never
@@ -2861,6 +2921,70 @@ export interface components {
       /** Period Year */
       period_year: number | null
     }
+    /** AnnouncementCreate */
+    AnnouncementCreate: {
+      audience: components['schemas']['Audience']
+      /** Body */
+      body: string
+      /**
+       * Expires At
+       * @description No longer shown from then on.
+       */
+      expires_at?: string | null
+      /**
+       * Published At
+       * @description Shown from then on; null keeps it a draft.
+       */
+      published_at?: string | null
+      /** Title */
+      title: string
+    }
+    /** AnnouncementRead */
+    AnnouncementRead: {
+      audience: components['schemas']['Audience']
+      /** Body */
+      body: string
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Created By */
+      created_by: string
+      /** Expires At */
+      expires_at: string | null
+      /** Id */
+      id: number
+      /** Published At */
+      published_at: string | null
+      /**
+       * State
+       * @enum {string}
+       */
+      state: 'draft' | 'scheduled' | 'live' | 'expired'
+      /** Title */
+      title: string
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string
+    }
+    /**
+     * AnnouncementUpdate
+     * @description PATCH: omitted fields are unchanged; null clears the publish or expiry time.
+     */
+    AnnouncementUpdate: {
+      audience?: components['schemas']['Audience'] | null
+      /** Body */
+      body?: string | null
+      /** Expires At */
+      expires_at?: string | null
+      /** Published At */
+      published_at?: string | null
+      /** Title */
+      title?: string | null
+    }
     /**
      * AssessmentSettings
      * @description Assessment rules (FR-SET-3). Defaults are D-010 placeholders, to be confirmed.
@@ -3064,6 +3188,11 @@ export interface components {
      * @enum {string}
      */
     AttendanceStatus: 'present' | 'absent' | 'late' | 'sick' | 'leave'
+    /**
+     * Audience
+     * @enum {string}
+     */
+    Audience: 'all_staff' | 'teachers'
     /**
      * AuditAction
      * @description Verbs from ARCHITECTURE.md §12.
@@ -4817,6 +4946,17 @@ export interface components {
     Page_AdvanceRead_: {
       /** Items */
       items: components['schemas']['AdvanceRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[AnnouncementRead] */
+    Page_AnnouncementRead_: {
+      /** Items */
+      items: components['schemas']['AnnouncementRead'][]
       /** Page */
       page: number
       /** Page Size */
@@ -7701,6 +7841,198 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['TermRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_announcements_api_v1_announcements_get: {
+    parameters: {
+      query?: {
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_AnnouncementRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_api_v1_announcements_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AnnouncementCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AnnouncementRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  active_api_v1_announcements_active_get: {
+    parameters: {
+      query?: {
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_AnnouncementRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_api_v1_announcements__announcement_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        announcement_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AnnouncementRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  delete_api_v1_announcements__announcement_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        announcement_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_api_v1_announcements__announcement_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        announcement_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AnnouncementUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AnnouncementRead']
         }
       }
       /** @description Validation Error */

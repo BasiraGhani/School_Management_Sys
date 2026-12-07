@@ -117,6 +117,7 @@ function dashboardApi(user: Me, data: Dashboard | null) {
     'GET /api/v1/academic-years': () => jsonResponse(page([year()])),
     'GET /api/v1/me/teaching': () =>
       jsonResponse({ academic_year_id: 1, staff_id: null, sections: [] }),
+    'GET /api/v1/announcements/active': () => jsonResponse(page([])),
     'GET /api/v1/dashboard': () =>
       data ? jsonResponse(data) : jsonResponse(envelope('internal_error', 'Boom.'), 500),
   })
