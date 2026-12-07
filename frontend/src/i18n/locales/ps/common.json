@@ -23,7 +23,11 @@
     "exams": "ازموینې او نمرې",
     "invoices": "بلونه",
     "feePlan": "د فیس پلان",
-    "feeTypes": "د فیس ډولونه"
+    "feeTypes": "د فیس ډولونه",
+    "collect": "د پیسو اخیستل",
+    "payments": "تادیې",
+    "outstanding": "پاتې فیسونه",
+    "defaulters": "پوروړي"
   },
   "shell": {
     "openNavigation": "مینو پرانیستل",

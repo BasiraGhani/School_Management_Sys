@@ -3,12 +3,14 @@
 Today is 20 Nov 2026. Tuition is 1000 a month; months 7, 8 and 9 of 1405 are due on 10 Oct,
 10 Nov and 10 Dec, so the first two are overdue."""
 
+import io
 from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from openpyxl import load_workbook
 from sqlalchemy import event, select
 from sqlalchemy.orm import Session
 
@@ -383,6 +385,71 @@ def test_defaulters_filter_by_days_section_and_grade(client: TestClient, school:
     assert names(section_id=school.sections["7B"]["id"]) == ["Omid"]
     assert names(grade_level_id=school.grades[8]["id"]) == ["Bahar"]
     assert school.get("/finance/defaulters", days_overdue=10)["rows"][0]["invoices"] == 1
+
+
+# --- exports (P7-08) --------------------------------------------------------------------------
+
+
+def sheet_rows(response: Any) -> tuple[Any, list[tuple[Any, ...]]]:
+    assert response.status_code == 200, response.text
+    assert response.headers["content-type"].startswith(
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    assert "attachment" in response.headers["content-disposition"]
+    sheet = load_workbook(io.BytesIO(response.content)).active
+    return sheet, [tuple(row) for row in sheet.iter_rows(values_only=True)]
+
+
+def test_the_outstanding_report_exports_with_a_total_row(
+    client: TestClient, school: School
+) -> None:
+    school.pay(school.ali, 1500)
+
+    sheet, rows = sheet_rows(
+        client.get(
+            "/api/v1/finance/outstanding/export",
+            headers=school.admin,
+            params={"group_by": "grade", "lang": "en"},
+        )
+    )
+
+    assert rows == [
+        ("Grade", "Billed", "Paid", "Outstanding"),
+        ("Grade 7", 9000, 1500, 7500),
+        ("Grade 8", 3000, 0, 3000),
+        ("Total", 12000, 1500, 10500),
+    ]
+    assert sheet.sheet_view.rightToLeft is not True
+
+
+def test_the_defaulters_report_exports_right_to_left_in_dari(
+    client: TestClient, school: School
+) -> None:
+    sheet, rows = sheet_rows(
+        client.get(
+            "/api/v1/finance/defaulters/export",
+            headers=school.admin,
+            params={"section_id": school.sections["7B"]["id"], "lang": "fa"},
+        )
+    )
+
+    assert sheet.sheet_view.rightToLeft is True
+    assert rows[0][:2] == ("نمبر شمولیت", "شاگرد")
+    assert rows[1][1:7] == ("Omid", "Grade 7 B", 2000, 2, "1405/07/18", 41)
+
+
+def test_teachers_cannot_export_finance(client: TestClient, headers: H, school: School) -> None:
+    for path in ("/finance/outstanding/export", "/finance/defaulters/export"):
+        response = client.get(f"/api/v1{path}", headers=headers[Role.TEACHER])
+        assert (response.status_code, error_code(response)) == (403, "forbidden")
+
+
+def test_a_bad_export_parameter_is_422(client: TestClient, school: School) -> None:
+    response = client.get(
+        "/api/v1/finance/defaulters/export", headers=school.admin, params={"lang": "xx"}
+    )
+
+    assert response.status_code == 422
 
 
 # --- family -----------------------------------------------------------------------------------

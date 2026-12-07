@@ -24,6 +24,15 @@ import { GenerateInvoicesPage } from '@/features/fees/pages/GenerateInvoicesPage
 import { InvoicePage } from '@/features/fees/pages/InvoicePage'
 import { InvoicesPage } from '@/features/fees/pages/InvoicesPage'
 import { NewInvoicePage } from '@/features/fees/pages/NewInvoicePage'
+import { CollectPaymentPage } from '@/features/payments/pages/CollectPaymentPage'
+import { PaymentsPage } from '@/features/payments/pages/PaymentsPage'
+import { ReceiptPrintPage } from '@/features/payments/pages/ReceiptPrintPage'
+import {
+  DefaultersPage,
+  OutstandingPage,
+  PrintDefaultersPage,
+  PrintOutstandingPage,
+} from '@/features/payments/pages/ReportPages'
 import { MarkSheetPage } from '@/features/exams/pages/MarkSheetPage'
 import { MarkSheetsPage } from '@/features/exams/pages/MarkSheetsPage'
 import { ImportStudentsPage } from '@/features/imports/pages/ImportStudentsPage'
@@ -121,6 +130,36 @@ export const routes: RouteObject[] = [
       <RequireAuth>
         <RequirePermission permission="staff_attendance:manage">
           <PrintStaffRegisterPage />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/print/receipt/:paymentId',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="invoices:read">
+          <ReceiptPrintPage />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/print/finance/outstanding',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="invoices:read">
+          <PrintOutstandingPage />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/print/finance/defaulters',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="invoices:read">
+          <PrintDefaultersPage />
         </RequirePermission>
       </RequireAuth>
     ),
@@ -241,6 +280,38 @@ export const routes: RouteObject[] = [
         element: (
           <RequirePermission permission="staff:read">
             <StaffPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'payments',
+        element: (
+          <RequirePermission permission="invoices:read">
+            <PaymentsPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'payments/collect',
+        element: (
+          <RequirePermission permission="payments:collect">
+            <CollectPaymentPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'finance/outstanding',
+        element: (
+          <RequirePermission permission="invoices:read">
+            <OutstandingPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'finance/defaulters',
+        element: (
+          <RequirePermission permission="invoices:read">
+            <DefaultersPage />
           </RequirePermission>
         ),
       },
