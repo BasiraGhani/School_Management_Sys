@@ -1196,6 +1196,144 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/payroll-runs': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Runs
+     * @description Newest month first.
+     */
+    get: operations['list_runs_api_v1_payroll_runs_get']
+    put?: never
+    /**
+     * Create Run
+     * @description A draft run with an item for everyone on the staff during the month.
+     */
+    post: operations['create_run_api_v1_payroll_runs_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/payroll-runs/{run_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Run */
+    get: operations['read_run_api_v1_payroll_runs__run_id__get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/payroll-runs/{run_id}/finalize': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Finalize
+     * @description Locks the run and settles the advance deductions.
+     */
+    post: operations['finalize_api_v1_payroll_runs__run_id__finalize_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/payroll-runs/{run_id}/items/{item_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    /**
+     * Update Item
+     * @description Draft runs only (409 `payroll_locked`).
+     */
+    patch: operations['update_item_api_v1_payroll_runs__run_id__items__item_id__patch']
+    trace?: never
+  }
+  '/api/v1/payroll-runs/{run_id}/pay': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Pay */
+    post: operations['pay_api_v1_payroll_runs__run_id__pay_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/payroll-runs/{run_id}/refresh': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Refresh
+     * @description Draft runs only: add staff now on the staff for the month, drop those who are not.
+     */
+    post: operations['refresh_api_v1_payroll_runs__run_id__refresh_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/payroll-runs/{run_id}/reopen': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Reopen
+     * @description Admins only, before the run is paid; the settled advances are given back.
+     */
+    post: operations['reopen_api_v1_payroll_runs__run_id__reopen_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/periods': {
     parameters: {
       query?: never
@@ -1673,6 +1811,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/staff-advances': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Advances
+     * @description Newest first. `outstanding=true`: only advances not yet fully settled.
+     */
+    get: operations['list_advances_api_v1_staff_advances_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/staff-attendance': {
     parameters: {
       query?: never
@@ -1734,6 +1892,27 @@ export interface paths {
     head?: never
     /** Update Staff */
     patch: operations['update_staff_api_v1_staff__staff_id__patch']
+    trace?: never
+  }
+  '/api/v1/staff/{staff_id}/advances': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Staff Advances
+     * @description Newest first.
+     */
+    get: operations['list_staff_advances_api_v1_staff__staff_id__advances_get']
+    put?: never
+    /** Create Advance */
+    post: operations['create_advance_api_v1_staff__staff_id__advances_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
     trace?: never
   }
   '/api/v1/staff/{staff_id}/attendance/summary': {
@@ -2353,6 +2532,44 @@ export interface paths {
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    /** AdvanceCreate */
+    AdvanceCreate: {
+      /**
+       * Advance Date
+       * Format: date
+       */
+      advance_date: string
+      /** Amount */
+      amount: number
+      /** Note */
+      note?: string | null
+    }
+    /** AdvanceRead */
+    AdvanceRead: {
+      /**
+       * Advance Date
+       * Format: date
+       */
+      advance_date: string
+      /** Amount */
+      amount: number
+      /** Created By */
+      created_by: string
+      /** Id */
+      id: number
+      /** Note */
+      note: string | null
+      /** Outstanding */
+      outstanding: number
+      /** Settled Amount */
+      settled_amount: number
+      /** Staff Id */
+      staff_id: number
+      /** Staff Name */
+      staff_name: string
+      /** Staff No */
+      staff_no: string
+    }
     /** AllocationIn */
     AllocationIn: {
       /** Amount */
@@ -3608,6 +3825,50 @@ export interface components {
       /** Reason */
       reason: string
     }
+    /** ItemRead */
+    ItemRead: {
+      /** Advance Deduction */
+      advance_deduction: number
+      /**
+       * Advances Outstanding
+       * @description The staff member's advances not yet settled (before this run, if final).
+       */
+      advances_outstanding: number
+      /** Allowances */
+      allowances: number
+      /** Base Salary */
+      base_salary: number
+      /** Deductions */
+      deductions: number
+      /** Id */
+      id: number
+      /** Net Amount */
+      net_amount: number
+      /** Note */
+      note: string | null
+      /** Staff Id */
+      staff_id: number
+      /** Staff Name */
+      staff_name: string
+      /** Staff No */
+      staff_no: string
+      /** Staff Type */
+      staff_type: string
+    }
+    /**
+     * ItemUpdate
+     * @description PATCH a draft run's item: omitted fields are unchanged.
+     */
+    ItemUpdate: {
+      /** Advance Deduction */
+      advance_deduction?: number | null
+      /** Allowances */
+      allowances?: number | null
+      /** Deductions */
+      deductions?: number | null
+      /** Note */
+      note?: string | null
+    }
     /**
      * Language
      * @enum {string}
@@ -3813,6 +4074,17 @@ export interface components {
      * @enum {string}
      */
     Outcome: 'pass' | 'conditional' | 'fail' | 'deprived'
+    /** Page[AdvanceRead] */
+    Page_AdvanceRead_: {
+      /** Items */
+      items: components['schemas']['AdvanceRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
     /** Page[AssignmentRead] */
     Page_AssignmentRead_: {
       /** Items */
@@ -3993,6 +4265,17 @@ export interface components {
     Page_RosterEntry_: {
       /** Items */
       items: components['schemas']['RosterEntry'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[RunSummary] */
+    Page_RunSummary_: {
+      /** Items */
+      items: components['schemas']['RunSummary'][]
       /** Page */
       page: number
       /** Page Size */
@@ -4252,6 +4535,11 @@ export interface components {
       /** Reason */
       reason: string
     }
+    /**
+     * PayrollStatus
+     * @enum {string}
+     */
+    PayrollStatus: 'draft' | 'finalized' | 'paid'
     /** Period */
     Period: {
       /** Month */
@@ -4435,6 +4723,14 @@ export interface components {
       /** School Name */
       school_name: string
     }
+    /** RefreshResult */
+    RefreshResult: {
+      /** Added */
+      added: number
+      /** Removed */
+      removed: number
+      run: components['schemas']['RunRead']
+    }
     /** RegisterDay */
     RegisterDay: {
       /**
@@ -4612,6 +4908,78 @@ export interface components {
       field: string | null
       /** Row */
       row: number
+    }
+    /** RunCreate */
+    RunCreate: {
+      /** Period Month */
+      period_month: number
+      /**
+       * Period Year
+       * @description In the school's calendar.
+       */
+      period_year: number
+    }
+    /** RunPay */
+    RunPay: {
+      /**
+       * Paid On
+       * Format: date
+       */
+      paid_on: string
+      payment_method: components['schemas']['PaymentMethod']
+    }
+    /** RunRead */
+    RunRead: {
+      /** Finalized At */
+      finalized_at: string | null
+      /** Finalized By */
+      finalized_by: string | null
+      /** Id */
+      id: number
+      /** Items */
+      items: components['schemas']['ItemRead'][]
+      /** Paid On */
+      paid_on: string | null
+      payment_method: components['schemas']['PaymentMethod'] | null
+      /** Period Month */
+      period_month: number
+      /** Period Year */
+      period_year: number
+      status: components['schemas']['PayrollStatus']
+      totals: components['schemas']['RunTotals']
+    }
+    /** RunSummary */
+    RunSummary: {
+      /** Finalized At */
+      finalized_at: string | null
+      /** Finalized By */
+      finalized_by: string | null
+      /** Id */
+      id: number
+      /** Paid On */
+      paid_on: string | null
+      payment_method: components['schemas']['PaymentMethod'] | null
+      /** Period Month */
+      period_month: number
+      /** Period Year */
+      period_year: number
+      status: components['schemas']['PayrollStatus']
+      totals: components['schemas']['RunTotals']
+    }
+    /** RunTotals */
+    RunTotals: {
+      /** Advance Deduction */
+      advance_deduction: number
+      /** Allowances */
+      allowances: number
+      /** Base Salary */
+      base_salary: number
+      /** Deductions */
+      deductions: number
+      /** Net Amount */
+      net_amount: number
+      /** Staff */
+      staff: number
     }
     /** SchoolHeader */
     SchoolHeader: {
@@ -8817,6 +9185,266 @@ export interface operations {
       }
     }
   }
+  list_runs_api_v1_payroll_runs_get: {
+    parameters: {
+      query?: {
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_RunSummary_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_run_api_v1_payroll_runs_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RunCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RunRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_run_api_v1_payroll_runs__run_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        run_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RunRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  finalize_api_v1_payroll_runs__run_id__finalize_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        run_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RunRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_item_api_v1_payroll_runs__run_id__items__item_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        run_id: number
+        item_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ItemUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RunRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  pay_api_v1_payroll_runs__run_id__pay_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        run_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RunPay']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RunRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  refresh_api_v1_payroll_runs__run_id__refresh_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        run_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RefreshResult']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  reopen_api_v1_payroll_runs__run_id__reopen_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        run_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RunRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   list_periods_api_v1_periods_get: {
     parameters: {
       query?: {
@@ -10011,6 +10639,40 @@ export interface operations {
       }
     }
   }
+  list_advances_api_v1_staff_advances_get: {
+    parameters: {
+      query?: {
+        outstanding?: boolean | null
+        staff_id?: number | null
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_AdvanceRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   read_staff_attendance_api_v1_staff_attendance_get: {
     parameters: {
       query: {
@@ -10164,6 +10826,75 @@ export interface operations {
         content: {
           'application/json':
             components['schemas']['StaffReadWithSalary'] | components['schemas']['StaffRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_staff_advances_api_v1_staff__staff_id__advances_get: {
+    parameters: {
+      query?: {
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path: {
+        staff_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_AdvanceRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_advance_api_v1_staff__staff_id__advances_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        staff_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdvanceCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AdvanceRead']
         }
       }
       /** @description Validation Error */
