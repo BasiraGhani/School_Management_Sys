@@ -31,6 +31,7 @@ import enPayments from '@/i18n/locales/en/payments.json'
 import enExpenses from '@/i18n/locales/en/expenses.json'
 import enPayroll from '@/i18n/locales/en/payroll.json'
 import enFinance from '@/i18n/locales/en/finance.json'
+import enReports from '@/i18n/locales/en/reports.json'
 import enImports from '@/i18n/locales/en/imports.json'
 import enResults from '@/i18n/locales/en/results.json'
 import enSettings from '@/i18n/locales/en/settings.json'
@@ -53,6 +54,7 @@ import faPayments from '@/i18n/locales/fa/payments.json'
 import faExpenses from '@/i18n/locales/fa/expenses.json'
 import faPayroll from '@/i18n/locales/fa/payroll.json'
 import faFinance from '@/i18n/locales/fa/finance.json'
+import faReports from '@/i18n/locales/fa/reports.json'
 import faImports from '@/i18n/locales/fa/imports.json'
 import faResults from '@/i18n/locales/fa/results.json'
 import faSettings from '@/i18n/locales/fa/settings.json'
@@ -75,6 +77,7 @@ import psPayments from '@/i18n/locales/ps/payments.json'
 import psExpenses from '@/i18n/locales/ps/expenses.json'
 import psPayroll from '@/i18n/locales/ps/payroll.json'
 import psFinance from '@/i18n/locales/ps/finance.json'
+import psReports from '@/i18n/locales/ps/reports.json'
 import psImports from '@/i18n/locales/ps/imports.json'
 import psResults from '@/i18n/locales/ps/results.json'
 import psSettings from '@/i18n/locales/ps/settings.json'
@@ -108,6 +111,7 @@ export const NAMESPACES = [
   'expenses',
   'payroll',
   'finance',
+  'reports',
 ] as const
 
 export const resources = {
@@ -134,6 +138,7 @@ export const resources = {
     expenses: enExpenses,
     payroll: enPayroll,
     finance: enFinance,
+    reports: enReports,
   },
   fa: {
     common: faCommon,
@@ -158,6 +163,7 @@ export const resources = {
     expenses: faExpenses,
     payroll: faPayroll,
     finance: faFinance,
+    reports: faReports,
   },
   ps: {
     common: psCommon,
@@ -182,6 +188,7 @@ export const resources = {
     expenses: psExpenses,
     payroll: psPayroll,
     finance: psFinance,
+    reports: psReports,
   },
 } as const
 

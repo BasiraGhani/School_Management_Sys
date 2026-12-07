@@ -31,7 +31,8 @@
     "expenses": "مصارف",
     "payroll": "معاشات",
     "collections": "دریافت‌ها",
-    "incomeExpense": "عاید و مصرف"
+    "incomeExpense": "عاید و مصرف",
+    "reports": "گزارش‌ها"
   },
   "shell": {
     "openNavigation": "باز کردن مینو",

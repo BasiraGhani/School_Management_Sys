@@ -150,11 +150,14 @@ export function useDefaulters(query: DefaultersQuery) {
   })
 }
 
-/** GET `path` with `query` and save the XLSX it returns under `filename`. */
+/** GET `path` with `query` (lists as repeated parameters) and save the XLSX it returns under
+ * `filename`. */
 export async function downloadXlsx(path: string, query: Record<string, unknown>, filename: string) {
   const params = new URLSearchParams()
   for (const [key, value] of Object.entries(query)) {
-    if (value !== undefined && value !== null && value !== '') params.set(key, String(value))
+    for (const item of Array.isArray(value) ? value : [value]) {
+      if (item !== undefined && item !== null && item !== '') params.append(key, String(item))
+    }
   }
   saveBlob(await getBlob(`${path}?${params.toString()}`), filename)
 }

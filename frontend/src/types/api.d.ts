@@ -1873,6 +1873,30 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/settings/certificate-templates': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Read Templates
+     * @description The certificate number format and each certificate's text per language.
+     */
+    get: operations['read_templates_api_v1_settings_certificate_templates_get']
+    /**
+     * Save Templates
+     * @description Replace them. A `{{…}}` that is not a known placeholder is 422 `unknown_placeholder`.
+     */
+    put: operations['save_templates_api_v1_settings_certificate_templates_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/settings/logo': {
     parameters: {
       query?: never
@@ -2218,7 +2242,8 @@ export interface paths {
     }
     /**
      * Export Students
-     * @description The students matching the list's filters, as XLSX (right to left in Dari and Pashto).
+     * @description The students matching the list's filters, as XLSX (right to left in Dari and Pashto);
+     *     `columns` picks and orders the columns (422 `invalid_choice` for an unknown one).
      */
     get: operations['export_students_api_v1_students_export_get']
     put?: never
@@ -2272,6 +2297,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/students/list-report': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Report
+     * @description The same rows and columns as the export, for printing a student list.
+     */
+    get: operations['list_report_api_v1_students_list_report_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/students/{student_id}': {
     parameters: {
       query?: never
@@ -2313,6 +2358,27 @@ export interface paths {
     get: operations['student_attendance_summary_api_v1_students__student_id__attendance_summary_get']
     put?: never
     post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/students/{student_id}/certificates': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Issue Certificate
+     * @description Issue an enrollment certificate or a leaving letter in a language, with the next
+     *     certificate number; audited. The body is plain text.
+     */
+    post: operations['issue_certificate_api_v1_students__student_id__certificates_post']
     delete?: never
     options?: never
     head?: never
@@ -3146,6 +3212,60 @@ export interface components {
       is_active?: boolean | null
       /** Name */
       name?: string | null
+    }
+    /** CertificateIssue */
+    CertificateIssue: {
+      kind: components['schemas']['CertificateKind']
+      language: components['schemas']['Language']
+    }
+    /**
+     * CertificateKind
+     * @enum {string}
+     */
+    CertificateKind: 'enrollment' | 'leaving'
+    /**
+     * CertificateRead
+     * @description An issued certificate, ready to print. `body` is plain text: show it as text.
+     */
+    CertificateRead: {
+      /** Admission No */
+      admission_no: string
+      /** Body */
+      body: string
+      /** Certificate No */
+      certificate_no: string
+      /** Class Name */
+      class_name: string | null
+      /** Father Name */
+      father_name: string
+      /** Issued By */
+      issued_by: string
+      /**
+       * Issued On
+       * Format: date
+       */
+      issued_on: string
+      kind: components['schemas']['CertificateKind']
+      language: components['schemas']['Language']
+      /** Photo Url */
+      photo_url: string | null
+      /** Student Id */
+      student_id: number
+      /** Student Name */
+      student_name: string
+    }
+    /**
+     * CertificateTemplates
+     * @description The certificates' number format and texts (`GET/PUT /settings/certificate-templates`).
+     */
+    CertificateTemplates: {
+      enrollment?: components['schemas']['TemplateSet']
+      leaving?: components['schemas']['TemplateSet']
+      /**
+       * Number Format
+       * @default CRT-{year}-{seq:05d}
+       */
+      number_format: string
     }
     /** ChangePasswordRequest */
     ChangePasswordRequest: {
@@ -4467,6 +4587,13 @@ export interface components {
       is_active: boolean
       /** Username */
       username: string
+    }
+    /** ListColumn */
+    ListColumn: {
+      /** Key */
+      key: string
+      /** Label */
+      label: string
     }
     /** LoginRequest */
     LoginRequest: {
@@ -6525,6 +6652,23 @@ export interface components {
       /** Tazkira No */
       tazkira_no: string | null
     }
+    /**
+     * StudentList
+     * @description The students of a list report, as the spreadsheet has them, for printing (P8-02).
+     */
+    StudentList: {
+      /** Columns */
+      columns: components['schemas']['ListColumn'][]
+      /** Language */
+      language: string
+      /**
+       * Limited
+       * @description True when there were more than 20,000 and the rest were left out.
+       */
+      limited: boolean
+      /** Rows */
+      rows: (string | number)[][]
+    }
     /** StudentListItem */
     StudentListItem: {
       /** Admission No */
@@ -6846,6 +6990,18 @@ export interface components {
        * @description With `timetable:read`.
        */
       today: components['schemas']['TodayLesson'][]
+    }
+    /**
+     * TemplateSet
+     * @description One certificate's text in each language.
+     */
+    TemplateSet: {
+      /** En */
+      en: string
+      /** Fa */
+      fa: string
+      /** Ps */
+      ps: string
     }
     /** TemporaryPassword */
     TemporaryPassword: {
@@ -11317,6 +11473,59 @@ export interface operations {
       }
     }
   }
+  read_templates_api_v1_settings_certificate_templates_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CertificateTemplates']
+        }
+      }
+    }
+  }
+  save_templates_api_v1_settings_certificate_templates_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CertificateTemplates']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CertificateTemplates']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   read_logo_api_v1_settings_logo_get: {
     parameters: {
       query?: never
@@ -12248,6 +12457,8 @@ export interface operations {
         section_id?: number | null
         sort?: string | null
         lang?: components['schemas']['Language'] | null
+        /** @description Columns to include, in order (default: all). */
+        columns?: string[] | null
       }
       header?: never
       path?: never
@@ -12329,6 +12540,46 @@ export interface operations {
         }
         content: {
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': unknown
+        }
+      }
+    }
+  }
+  list_report_api_v1_students_list_report_get: {
+    parameters: {
+      query?: {
+        q?: string | null
+        status?: components['schemas']['StudentStatus'] | null
+        gender?: components['schemas']['StudentGender'] | null
+        academic_year_id?: number | null
+        grade_level_id?: number | null
+        section_id?: number | null
+        sort?: string | null
+        lang?: components['schemas']['Language'] | null
+        /** @description Columns to include, in order (default: all). */
+        columns?: string[] | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StudentList']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
         }
       }
     }
@@ -12450,6 +12701,41 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['StudentAttendanceSummary']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  issue_certificate_api_v1_students__student_id__certificates_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        student_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CertificateIssue']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CertificateRead']
         }
       }
       /** @description Validation Error */

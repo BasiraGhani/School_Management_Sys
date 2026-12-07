@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ChangeStatusDialog } from '@/features/students/components/ChangeStatusDialog'
+import { IssueCertificateButton } from '@/features/reports/components/IssueCertificateButton'
 import { PhotoDialog } from '@/features/students/components/profile/PhotoDialog'
 import { StatusBadge, StudentAvatar } from '@/features/students/components/StudentBits'
 import { useDeletePhoto, useStudent, useUploadPhoto, type Student } from '@/features/students/api'
@@ -111,6 +112,7 @@ function Profile({ student }: { student: Student }) {
             <Button variant="outline" onClick={() => setChangingStatus(true)}>
               {t('actions.changeStatus')}
             </Button>
+            <IssueCertificateButton studentId={student.id} name={fullName(student)} />
           </div>
         )}
       </header>
