@@ -101,7 +101,7 @@ Rules:
 | 403 | Signed in but not allowed | `forbidden`, `out_of_scope`, `password_change_required`, `edit_window_closed` |
 | 404 | Missing resource | `not_found` |
 | 405 | Wrong HTTP method for the route | `method_not_allowed` |
-| 409 | Business rule conflict | `duplicate`, `section_full`, `year_closed`, `sheet_locked`, `has_dependents`, `timetable_conflict`, `last_admin`, `cannot_deactivate_self`, `date_overlap`, `year_is_current`, `terms_outside_year`, `primary_required`, `too_many`, `still_teaching`, `in_timetable`, `already_enrolled`, `student_not_active`, `gender_mismatch`, `enrollment_not_active`, `enrollment_rejected`, `invalid_transition`, `marks_exist`, `exam_not_open`, `sheet_submitted`, `sheets_not_locked`, `results_finalized`, `no_results`, `results_not_final`, `invoice_has_payments`, `exceeds_outstanding` |
+| 409 | Business rule conflict | `duplicate`, `section_full`, `year_closed`, `sheet_locked`, `has_dependents`, `timetable_conflict`, `last_admin`, `cannot_deactivate_self`, `date_overlap`, `year_is_current`, `terms_outside_year`, `primary_required`, `too_many`, `still_teaching`, `in_timetable`, `already_enrolled`, `student_not_active`, `gender_mismatch`, `enrollment_not_active`, `enrollment_rejected`, `invalid_transition`, `marks_exist`, `exam_not_open`, `sheet_submitted`, `sheets_not_locked`, `results_finalized`, `no_results`, `results_not_final`, `invoice_has_payments`, `exceeds_outstanding`, `payroll_locked` |
 | 422 | Field validation | `validation_error` |
 
 The frontend client adds three codes of its own when there is no envelope to read: `network_error` (status 0, no response), `server_unavailable` (5xx without an envelope, e.g. a proxy with the backend down) and `unexpected_response` (anything else it cannot read). Every code the UI may show has an `errors:<code>` translation; unknown codes fall back to `errors:unknown`.
@@ -334,7 +334,7 @@ The engine is a pure module (`modules/results/engine.py`) taking plain data clas
 - **Void invoice**: only when it has no valid allocations.
 - Invoices, lines, payments and allocations are never updated after creation except for status, void fields and `paid_total`.
 - Numbers: `INV-{year}-{seq:06d}`, `RCP-{year}-{seq:06d}`, where `year` is the period year in the school calendar and the prefix comes from settings.
-- **Payroll**: one run per (year, month). `net = base_salary + allowances − deductions − advance_deduction`, never negative. Draft runs are editable; finalised runs are locked; paid runs record date and method. Finalising reduces the outstanding balance of the related salary advances.
+- **Payroll**: one run per (year, month). `net = base_salary + allowances − deductions − advance_deduction`, never negative. Draft runs are editable; finalised runs are locked; paid runs record date and method. Finalising reduces the outstanding balance of the related salary advances. Advances are settled in the order they were recorded, oldest first, and a reopened run gives its deductions back newest first, which restores the balances exactly.
 - **Income/expense report**: income = valid payments by payment date; expense = valid expenses by date plus paid payroll by payment date.
 
 ## 12. Audit
