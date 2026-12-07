@@ -25,7 +25,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 5 Attendance | 5 / 5 |
 | 6 Exams and results | 6 / 7 |
 | 7 Fees and finance | 10 / 10 |
-| 8 Dashboard and reports | 0 / 3 |
+| 8 Dashboard and reports | 1 / 3 |
 | 9 Hardening and production | 0 / 6 |
 
 Update the count for your phase when you tick a task.
@@ -805,7 +805,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
 # Phase 8 — Dashboard and reports
 
 ### P8-01 · Dashboards · M
-- [ ] Not started
+- [x] Done 2026-12-08
 - **Depends on:** P5-02, P6-03, P7-04
 - **Refs:** FR-DSH-1
 - **Scope**

@@ -292,6 +292,27 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/dashboard': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Dashboard
+     * @description What the signed-in user should see first: school-wide blocks for the office, the
+     *     teacher's own classes for a teacher.
+     */
+    get: operations['dashboard_api_v1_dashboard_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/discounts/{discount_id}': {
     parameters: {
       query?: never
@@ -2696,6 +2717,21 @@ export interface paths {
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    /**
+     * AcademicsBlock
+     * @description `exams:manage` or `marks:lock`: open exams and sheets waiting to be locked.
+     */
+    AcademicsBlock: {
+      /**
+       * Awaiting
+       * @description Up to 10, oldest submission first.
+       */
+      awaiting: components['schemas']['SheetBrief'][]
+      /** Awaiting Lock */
+      awaiting_lock: number
+      /** Open Exams */
+      open_exams: components['schemas']['ExamBrief'][]
+    }
     /** AdvanceCreate */
     AdvanceCreate: {
       /**
@@ -2815,6 +2851,38 @@ export interface components {
       subject_id: number
       /** Subject Name */
       subject_name: string
+    }
+    /**
+     * AttendanceBlock
+     * @description `attendance:manage`: today across the school.
+     */
+    AttendanceBlock: {
+      /** Day Off */
+      day_off: boolean
+      /**
+       * Not Taken
+       * @description Up to 10, by grade and name.
+       */
+      not_taken: components['schemas']['SectionBrief'][]
+      /**
+       * Present
+       * @description Present or late.
+       */
+      present: number
+      /**
+       * Present Percent X100
+       * @description Of those recorded; null if none.
+       */
+      present_percent_x100: number | null
+      /**
+       * Recorded
+       * @description Students with a status recorded today.
+       */
+      recorded: number
+      /** Sections */
+      sections: number
+      /** Taken */
+      taken: number
     }
     /** AttendanceDay */
     AttendanceDay: {
@@ -3165,6 +3233,20 @@ export interface components {
       /** Subject Name */
       subject_name: string
     }
+    /** Dashboard */
+    Dashboard: {
+      academic_year: components['schemas']['YearBrief'] | null
+      academics: components['schemas']['AcademicsBlock'] | null
+      attendance: components['schemas']['AttendanceBlock'] | null
+      enrollment: components['schemas']['EnrollmentBlock'] | null
+      finance: components['schemas']['FinanceBlock'] | null
+      teacher: components['schemas']['TeacherBlock'] | null
+      /**
+       * Today
+       * Format: date
+       */
+      today: string
+    }
     /**
      * DateFormat
      * @description How dates in an import file are written (digits in any script).
@@ -3330,6 +3412,21 @@ export interface components {
       /** Uploaded By Name */
       uploaded_by_name: string
     }
+    /**
+     * EnrollmentBlock
+     * @description `students:read`: active enrollments of the current year.
+     */
+    EnrollmentBlock: {
+      /** By Grade */
+      by_grade: components['schemas']['GradeCount'][]
+      /**
+       * Staff Active
+       * @description Active staff, for users with `staff:read`.
+       */
+      staff_active: number | null
+      /** Total */
+      total: number
+    }
     /** EnrollmentCreate */
     EnrollmentCreate: {
       /**
@@ -3481,6 +3578,14 @@ export interface components {
       subject_id: number
       /** Subject Name */
       subject_name: string
+    }
+    /** ExamBrief */
+    ExamBrief: {
+      /** Id */
+      id: number
+      kind: components['schemas']['ExamKind']
+      /** Name */
+      name: string
     }
     /** ExamCreate */
     ExamCreate: {
@@ -3781,6 +3886,42 @@ export interface components {
      */
     FinalOutcome: 'pass' | 'fail' | 'deprived'
     /**
+     * FinanceBlock
+     * @description `invoices:read`: this month of the school calendar, today, and the latest payments.
+     */
+    FinanceBlock: {
+      /**
+       * Billed
+       * @description Invoices for this month, not void.
+       */
+      billed: number
+      /**
+       * Collected
+       * @description Paid towards them so far.
+       */
+      collected: number
+      /** Outstanding */
+      outstanding: number
+      /**
+       * Outstanding All
+       * @description Everything owed on open invoices, any month.
+       */
+      outstanding_all: number
+      /** Period Month */
+      period_month: number
+      /** Period Year */
+      period_year: number
+      /**
+       * Recent Payments
+       * @description The 5 latest valid payments.
+       */
+      recent_payments: components['schemas']['RecentPayment'][]
+      /** Today Collected */
+      today_collected: number
+      /** Today Payments */
+      today_payments: number
+    }
+    /**
      * Generate
      * @description One invoice per enrollment in scope for a month (ARCHITECTURE.md §11).
      */
@@ -3846,6 +3987,19 @@ export interface components {
        * Total
        * @description Sum of the invoices created (or that would be, in a dry run).
        */
+      total: number
+    }
+    /** GradeCount */
+    GradeCount: {
+      /** Female */
+      female: number
+      /** Grade Level Id */
+      grade_level_id: number
+      /** Male */
+      male: number
+      /** Name */
+      name: string
+      /** Total */
       total: number
     }
     /** GradeLevelCreate */
@@ -5181,6 +5335,24 @@ export interface components {
       /** School Name */
       school_name: string
     }
+    /** RecentPayment */
+    RecentPayment: {
+      /** Amount */
+      amount: number
+      /** Id */
+      id: number
+      /**
+       * Paid On
+       * Format: date
+       */
+      paid_on: string
+      /** Receipt No */
+      receipt_no: string
+      /** Student Id */
+      student_id: number
+      /** Student Name */
+      student_name: string
+    }
     /** RefreshResult */
     RefreshResult: {
       /** Added */
@@ -5530,6 +5702,16 @@ export interface components {
        */
       week_days_off?: number[]
     }
+    /** SectionBrief */
+    SectionBrief: {
+      /**
+       * Name
+       * @description As "Grade 7 A".
+       */
+      name: string
+      /** Section Id */
+      section_id: number
+    }
     /** SectionCreate */
     SectionCreate: {
       /** Academic Year Id */
@@ -5735,6 +5917,26 @@ export interface components {
        * @description 0 = Saturday … 6 = Friday (ARCHITECTURE.md §6).
        */
       week_days_off?: number[]
+    }
+    /** SheetBrief */
+    SheetBrief: {
+      /** Exam Id */
+      exam_id: number
+      /** Exam Name */
+      exam_name: string
+      /** Section Id */
+      section_id: number
+      /** Section Name */
+      section_name: string
+      /**
+       * Sheet Id
+       * @description None when the sheet has not been opened yet.
+       */
+      sheet_id: number | null
+      /** Subject Id */
+      subject_id: number
+      /** Subject Name */
+      subject_name: string
     }
     /** SheetLock */
     SheetLock: {
@@ -6583,6 +6785,20 @@ export interface components {
       /** Name */
       name?: string | null
     }
+    /** TaughtBrief */
+    TaughtBrief: {
+      /** Is Class Teacher */
+      is_class_teacher: boolean
+      /** Name */
+      name: string
+      /** Section Id */
+      section_id: number
+      /**
+       * Subjects
+       * @description Subject codes.
+       */
+      subjects: string[]
+    }
     /** TaughtSection */
     TaughtSection: {
       /** Grade Level Id */
@@ -6606,6 +6822,30 @@ export interface components {
       id: number
       /** Name */
       name: string
+    }
+    /**
+     * TeacherBlock
+     * @description For users with `attendance:mark` or `marks:enter` who teach in the current year: their
+     *     own classes only.
+     */
+    TeacherBlock: {
+      /**
+       * Attendance Due
+       * @description With `attendance:mark`.
+       */
+      attendance_due: components['schemas']['SectionBrief'][]
+      /** Sections */
+      sections: components['schemas']['TaughtBrief'][]
+      /**
+       * Sheets To Submit
+       * @description With `marks:enter`.
+       */
+      sheets_to_submit: components['schemas']['SheetBrief'][]
+      /**
+       * Today
+       * @description With `timetable:read`.
+       */
+      today: components['schemas']['TodayLesson'][]
     }
     /** TemporaryPassword */
     TemporaryPassword: {
@@ -6666,6 +6906,27 @@ export interface components {
       sort_order?: number | null
       /** Start Date */
       start_date?: string | null
+    }
+    /** TodayLesson */
+    TodayLesson: {
+      /**
+       * End Time
+       * Format: time
+       */
+      end_time: string
+      /** Period Name */
+      period_name: string
+      /** Section Id */
+      section_id: number
+      /** Section Name */
+      section_name: string
+      /**
+       * Start Time
+       * Format: time
+       */
+      start_time: string
+      /** Subject Name */
+      subject_name: string
     }
     /**
      * TokenRead
@@ -6790,6 +7051,13 @@ export interface components {
       date: string
       /** Reason */
       reason: string
+    }
+    /** YearBrief */
+    YearBrief: {
+      /** Id */
+      id: number
+      /** Name */
+      name: string
     }
     /** YearCreate */
     YearCreate: {
@@ -7539,6 +7807,26 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  dashboard_api_v1_dashboard_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Dashboard']
         }
       }
     }
