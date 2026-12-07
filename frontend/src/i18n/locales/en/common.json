@@ -20,7 +20,10 @@
     "attendance": "Attendance",
     "attendanceOverview": "Attendance today",
     "staffAttendance": "Staff attendance",
-    "exams": "Exams and marks"
+    "exams": "Exams and marks",
+    "invoices": "Invoices",
+    "feePlan": "Fee plan",
+    "feeTypes": "Fee types"
   },
   "shell": {
     "openNavigation": "Open menu",

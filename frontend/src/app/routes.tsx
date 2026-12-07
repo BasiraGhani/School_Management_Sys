@@ -18,6 +18,12 @@ import { TakeAttendancePage } from '@/features/attendance/pages/TakeAttendancePa
 import { AuditLogPage } from '@/features/audit/pages/AuditLogPage'
 import { GradesAndShiftsPage } from '@/features/classes/pages/GradesAndShiftsPage'
 import { ExamsPage } from '@/features/exams/pages/ExamsPage'
+import { FeePlanPage } from '@/features/fees/pages/FeePlanPage'
+import { FeeTypesPage } from '@/features/fees/pages/FeeTypesPage'
+import { GenerateInvoicesPage } from '@/features/fees/pages/GenerateInvoicesPage'
+import { InvoicePage } from '@/features/fees/pages/InvoicePage'
+import { InvoicesPage } from '@/features/fees/pages/InvoicesPage'
+import { NewInvoicePage } from '@/features/fees/pages/NewInvoicePage'
 import { MarkSheetPage } from '@/features/exams/pages/MarkSheetPage'
 import { MarkSheetsPage } from '@/features/exams/pages/MarkSheetsPage'
 import { ImportStudentsPage } from '@/features/imports/pages/ImportStudentsPage'
@@ -235,6 +241,54 @@ export const routes: RouteObject[] = [
         element: (
           <RequirePermission permission="staff:read">
             <StaffPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'fee-types',
+        element: (
+          <RequirePermission permission="invoices:read">
+            <FeeTypesPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'fee-plan',
+        element: (
+          <RequirePermission permission="invoices:read">
+            <FeePlanPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'invoices',
+        element: (
+          <RequirePermission permission="invoices:read">
+            <InvoicesPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'invoices/generate',
+        element: (
+          <RequirePermission permission="invoices:manage">
+            <GenerateInvoicesPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'invoices/new',
+        element: (
+          <RequirePermission permission="invoices:manage">
+            <NewInvoicePage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'invoices/:invoiceId',
+        element: (
+          <RequirePermission permission="invoices:read">
+            <InvoicePage />
           </RequirePermission>
         ),
       },

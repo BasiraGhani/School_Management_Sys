@@ -20,7 +20,10 @@
     "attendance": "حاضري",
     "attendanceOverview": "د نن حاضري",
     "staffAttendance": "د کارکوونکو حاضري",
-    "exams": "ازموینې او نمرې"
+    "exams": "ازموینې او نمرې",
+    "invoices": "بلونه",
+    "feePlan": "د فیس پلان",
+    "feeTypes": "د فیس ډولونه"
   },
   "shell": {
     "openNavigation": "مینو پرانیستل",

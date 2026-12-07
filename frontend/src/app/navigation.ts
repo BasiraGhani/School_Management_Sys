@@ -12,9 +12,12 @@ import {
   Layers,
   LayoutGrid,
   ListOrdered,
+  Receipt,
   LayoutDashboard,
   ScrollText,
+  Sheet,
   Settings,
+  Tags,
   Users,
   type LucideIcon,
 } from 'lucide-react'
@@ -56,6 +59,9 @@ export const navItems: readonly NavItem[] = [
     permission: 'staff_attendance:manage',
   },
   { to: '/exams', labelKey: 'nav.exams', icon: FileSpreadsheet, permission: 'marks:enter' },
+  { to: '/invoices', labelKey: 'nav.invoices', icon: Receipt, permission: 'invoices:read' },
+  { to: '/fee-plan', labelKey: 'nav.feePlan', icon: Sheet, permission: 'invoices:read' },
+  { to: '/fee-types', labelKey: 'nav.feeTypes', icon: Tags, permission: 'invoices:read' },
   { to: '/staff', labelKey: 'nav.staff', icon: Briefcase, permission: 'staff:read' },
   {
     to: '/my-timetable',
