@@ -1,4 +1,5 @@
 import {
+  Banknote,
   BookOpen,
   Briefcase,
   CalendarDays,
@@ -12,6 +13,7 @@ import {
   GraduationCap,
   HandCoins,
   Layers,
+  Landmark,
   LayoutGrid,
   ListOrdered,
   Receipt,
@@ -85,6 +87,8 @@ export const navItems: readonly NavItem[] = [
   },
   { to: '/fee-plan', labelKey: 'nav.feePlan', icon: Sheet, permission: 'invoices:read' },
   { to: '/fee-types', labelKey: 'nav.feeTypes', icon: Tags, permission: 'invoices:read' },
+  { to: '/expenses', labelKey: 'nav.expenses', icon: Banknote, permission: 'expenses:manage' },
+  { to: '/payroll', labelKey: 'nav.payroll', icon: Landmark, permission: 'payroll:manage' },
   { to: '/staff', labelKey: 'nav.staff', icon: Briefcase, permission: 'staff:read' },
   {
     to: '/my-timetable',

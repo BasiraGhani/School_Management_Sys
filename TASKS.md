@@ -24,7 +24,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 4 Staff and timetable | 5 / 5 |
 | 5 Attendance | 5 / 5 |
 | 6 Exams and results | 6 / 7 |
-| 7 Fees and finance | 8 / 10 |
+| 7 Fees and finance | 9 / 10 |
 | 8 Dashboard and reports | 0 / 3 |
 | 9 Hardening and production | 0 / 6 |
 
@@ -776,7 +776,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - Cashier flow works by keyboard from search to print.
 
 ### P7-09 · Frontend: expenses and payroll · M
-- [ ] Not started
+- [x] Done 2026-12-08
 - **Depends on:** P7-06, P4-04
 - **Refs:** FR-EXP-1…3, FR-PRL-1…4
 - **Scope**

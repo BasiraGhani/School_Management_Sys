@@ -1,0 +1,77 @@
+{
+  "retry": "Try again",
+  "title": "Expenses",
+  "description": "What the school has spent, newest first. An expense is corrected by voiding it and entering it again; only the person who entered it can change it, on the same day.",
+  "add": "Add expense",
+  "addTitle": "New expense",
+  "editTitle": "Edit expense",
+  "save": "Save",
+  "saved": "Expense saved.",
+  "empty": "No expenses match.",
+  "categories": "Categories",
+  "columns": {
+    "date": "Date",
+    "category": "Category",
+    "amount": "Amount",
+    "payee": "Paid to",
+    "description": "Description",
+    "reference": "Reference",
+    "enteredBy": "Entered by",
+    "status": "Status"
+  },
+  "fields": {
+    "date": "Date",
+    "category": "Category",
+    "amount": "Amount",
+    "payee": "Paid to",
+    "description": "Description",
+    "reference": "Reference"
+  },
+  "filters": {
+    "from": "From",
+    "to": "To",
+    "category": "Category",
+    "allCategories": "All categories",
+    "status": "Status",
+    "allStatuses": "All statuses"
+  },
+  "status": {
+    "valid": "Valid",
+    "void": "Void"
+  },
+  "edit": "Edit",
+  "void": "Void expense",
+  "voidTitle": "Void this expense?",
+  "voidBody": "The expense stays on record, marked void, and no longer counts. Enter it again if it was wrong.",
+  "voidDone": "Expense voided.",
+  "editClosed": "An expense can only be changed by whoever entered it, on the day they entered it. Void it and enter it again.",
+  "noCategories": "Add an expense category first.",
+  "errors": {
+    "amount": "Enter a whole amount of at least 1.",
+    "inactive": "This category is no longer in use."
+  },
+  "category": {
+    "title": "Expense categories",
+    "description": "What expenses are grouped by. A category in use is deactivated rather than deleted.",
+    "back": "Expenses",
+    "empty": "No categories yet.",
+    "add": "Add category",
+    "addTitle": "New category",
+    "editTitle": "Rename category",
+    "name": "Name",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "save": "Save",
+    "saved": "Category “{{name}}” saved.",
+    "edit": "Rename",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "delete": "Delete",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteBody": "A category that an expense uses cannot be deleted; deactivate it instead.",
+    "deleted": "Category “{{name}}” deleted.",
+    "inUse": "Expenses use this category. Deactivate it instead of deleting it.",
+    "changed": "Category “{{name}}” updated."
+  }
+}

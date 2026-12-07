@@ -18,6 +18,8 @@ import { TakeAttendancePage } from '@/features/attendance/pages/TakeAttendancePa
 import { AuditLogPage } from '@/features/audit/pages/AuditLogPage'
 import { GradesAndShiftsPage } from '@/features/classes/pages/GradesAndShiftsPage'
 import { ExamsPage } from '@/features/exams/pages/ExamsPage'
+import { ExpenseCategoriesPage } from '@/features/expenses/pages/ExpenseCategoriesPage'
+import { ExpensesPage } from '@/features/expenses/pages/ExpensesPage'
 import { FeePlanPage } from '@/features/fees/pages/FeePlanPage'
 import { FeeTypesPage } from '@/features/fees/pages/FeeTypesPage'
 import { GenerateInvoicesPage } from '@/features/fees/pages/GenerateInvoicesPage'
@@ -25,6 +27,12 @@ import { InvoicePage } from '@/features/fees/pages/InvoicePage'
 import { InvoicesPage } from '@/features/fees/pages/InvoicesPage'
 import { NewInvoicePage } from '@/features/fees/pages/NewInvoicePage'
 import { CollectPaymentPage } from '@/features/payments/pages/CollectPaymentPage'
+import { PayrollRunPage } from '@/features/payroll/pages/PayrollRunPage'
+import { PayrollRunsPage } from '@/features/payroll/pages/PayrollRunsPage'
+import {
+  PrintPayrollSheetPage,
+  PrintPayslipsPage,
+} from '@/features/payroll/pages/PrintPayrollPages'
 import { PaymentsPage } from '@/features/payments/pages/PaymentsPage'
 import { ReceiptPrintPage } from '@/features/payments/pages/ReceiptPrintPage'
 import {
@@ -160,6 +168,26 @@ export const routes: RouteObject[] = [
       <RequireAuth>
         <RequirePermission permission="invoices:read">
           <PrintDefaultersPage />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/print/payroll/:runId',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="payroll:manage">
+          <PrintPayrollSheetPage />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/print/payslips/:runId',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="payroll:manage">
+          <PrintPayslipsPage />
         </RequirePermission>
       </RequireAuth>
     ),
@@ -312,6 +340,38 @@ export const routes: RouteObject[] = [
         element: (
           <RequirePermission permission="invoices:read">
             <DefaultersPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'expenses',
+        element: (
+          <RequirePermission permission="expenses:manage">
+            <ExpensesPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'expense-categories',
+        element: (
+          <RequirePermission permission="expenses:manage">
+            <ExpenseCategoriesPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'payroll',
+        element: (
+          <RequirePermission permission="payroll:manage">
+            <PayrollRunsPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'payroll/:runId',
+        element: (
+          <RequirePermission permission="payroll:manage">
+            <PayrollRunPage />
           </RequirePermission>
         ),
       },
