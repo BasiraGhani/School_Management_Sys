@@ -335,7 +335,8 @@ The engine is a pure module (`modules/results/engine.py`) taking plain data clas
 - Invoices, lines, payments and allocations are never updated after creation except for status, void fields and `paid_total`.
 - Numbers: `INV-{year}-{seq:06d}`, `RCP-{year}-{seq:06d}`, where `year` is the period year in the school calendar and the prefix comes from settings.
 - **Payroll**: one run per (year, month). `net = base_salary + allowances − deductions − advance_deduction`, never negative. Draft runs are editable; finalised runs are locked; paid runs record date and method. Finalising reduces the outstanding balance of the related salary advances. Advances are settled in the order they were recorded, oldest first, and a reopened run gives its deductions back newest first, which restores the balances exactly.
-- **Income/expense report**: income = valid payments by payment date; expense = valid expenses by date plus paid payroll by payment date.
+- **Income/expense report**: income = valid payments by payment date; expense = valid expenses by date plus paid payroll by payment date. Months are the school calendar's.
+- **Collections by fee type**: within an invoice, valid allocations (in the order they were made) fill its lines in line order, each up to its net amount; a payment's share of each fee type is what its allocations filled, so the fee-type amounts add up to the payments exactly.
 
 ## 12. Audit
 

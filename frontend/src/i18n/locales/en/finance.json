@@ -1,0 +1,47 @@
+{
+  "retry": "Try again",
+  "print": "Print",
+  "export": "Export XLSX",
+  "exported": "The spreadsheet has been downloaded.",
+  "chartNote": "The table below gives the same figures.",
+  "collections": {
+    "title": "Collections",
+    "description": "Payments received between two dates; voided payments are left out.",
+    "from": "From",
+    "to": "To",
+    "groupBy": "Group by",
+    "groups": {
+      "day": "Day",
+      "method": "Method",
+      "cashier": "Cashier",
+      "fee_type": "Fee type"
+    },
+    "columns": {
+      "payments": "Payments",
+      "amount": "Amount",
+      "share": "Share"
+    },
+    "total": "Total",
+    "summary": "{{n}} payment(s), {{amount}} in all.",
+    "empty": "No payments in this period.",
+    "badRange": "The end date is before the start date.",
+    "subtitle": "{{from}} to {{to}}"
+  },
+  "incomeExpense": {
+    "title": "Income and expense",
+    "description": "Each month of the school year: fee income, expenses by category, payroll paid and the net. Voided payments and expenses are left out.",
+    "year": "Year",
+    "columns": {
+      "month": "Month",
+      "income": "Fee income",
+      "payroll": "Payroll",
+      "expense": "Total expense",
+      "net": "Net"
+    },
+    "total": "Total",
+    "legendIncome": "Income (solid bar)",
+    "legendExpense": "Expense (striped bar)",
+    "chartLabel": "Income and expense by month",
+    "subtitle": "Year {{year}}"
+  }
+}

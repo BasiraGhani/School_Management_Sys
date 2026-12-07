@@ -30,6 +30,7 @@ import enFees from '@/i18n/locales/en/fees.json'
 import enPayments from '@/i18n/locales/en/payments.json'
 import enExpenses from '@/i18n/locales/en/expenses.json'
 import enPayroll from '@/i18n/locales/en/payroll.json'
+import enFinance from '@/i18n/locales/en/finance.json'
 import enImports from '@/i18n/locales/en/imports.json'
 import enResults from '@/i18n/locales/en/results.json'
 import enSettings from '@/i18n/locales/en/settings.json'
@@ -51,6 +52,7 @@ import faFees from '@/i18n/locales/fa/fees.json'
 import faPayments from '@/i18n/locales/fa/payments.json'
 import faExpenses from '@/i18n/locales/fa/expenses.json'
 import faPayroll from '@/i18n/locales/fa/payroll.json'
+import faFinance from '@/i18n/locales/fa/finance.json'
 import faImports from '@/i18n/locales/fa/imports.json'
 import faResults from '@/i18n/locales/fa/results.json'
 import faSettings from '@/i18n/locales/fa/settings.json'
@@ -72,6 +74,7 @@ import psFees from '@/i18n/locales/ps/fees.json'
 import psPayments from '@/i18n/locales/ps/payments.json'
 import psExpenses from '@/i18n/locales/ps/expenses.json'
 import psPayroll from '@/i18n/locales/ps/payroll.json'
+import psFinance from '@/i18n/locales/ps/finance.json'
 import psImports from '@/i18n/locales/ps/imports.json'
 import psResults from '@/i18n/locales/ps/results.json'
 import psSettings from '@/i18n/locales/ps/settings.json'
@@ -104,6 +107,7 @@ export const NAMESPACES = [
   'payments',
   'expenses',
   'payroll',
+  'finance',
 ] as const
 
 export const resources = {
@@ -129,6 +133,7 @@ export const resources = {
     payments: enPayments,
     expenses: enExpenses,
     payroll: enPayroll,
+    finance: enFinance,
   },
   fa: {
     common: faCommon,
@@ -152,6 +157,7 @@ export const resources = {
     payments: faPayments,
     expenses: faExpenses,
     payroll: faPayroll,
+    finance: faFinance,
   },
   ps: {
     common: psCommon,
@@ -175,6 +181,7 @@ export const resources = {
     payments: psPayments,
     expenses: psExpenses,
     payroll: psPayroll,
+    finance: psFinance,
   },
 } as const
 

@@ -29,7 +29,9 @@
     "outstanding": "فیس‌های باقی‌مانده",
     "defaulters": "بدهکاران",
     "expenses": "مصارف",
-    "payroll": "معاشات"
+    "payroll": "معاشات",
+    "collections": "دریافت‌ها",
+    "incomeExpense": "عاید و مصرف"
   },
   "shell": {
     "openNavigation": "باز کردن مینو",

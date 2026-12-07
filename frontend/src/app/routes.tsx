@@ -21,6 +21,12 @@ import { ExamsPage } from '@/features/exams/pages/ExamsPage'
 import { ExpenseCategoriesPage } from '@/features/expenses/pages/ExpenseCategoriesPage'
 import { ExpensesPage } from '@/features/expenses/pages/ExpensesPage'
 import { FeePlanPage } from '@/features/fees/pages/FeePlanPage'
+import {
+  CollectionsPage,
+  IncomeExpensePage,
+  PrintCollectionsPage,
+  PrintIncomeExpensePage,
+} from '@/features/finance/pages/FinanceReportPages'
 import { FeeTypesPage } from '@/features/fees/pages/FeeTypesPage'
 import { GenerateInvoicesPage } from '@/features/fees/pages/GenerateInvoicesPage'
 import { InvoicePage } from '@/features/fees/pages/InvoicePage'
@@ -188,6 +194,26 @@ export const routes: RouteObject[] = [
       <RequireAuth>
         <RequirePermission permission="payroll:manage">
           <PrintPayslipsPage />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/print/finance/collections',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="finance_reports:read">
+          <PrintCollectionsPage />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/print/finance/income-expense',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="finance_reports:read">
+          <PrintIncomeExpensePage />
         </RequirePermission>
       </RequireAuth>
     ),
@@ -372,6 +398,22 @@ export const routes: RouteObject[] = [
         element: (
           <RequirePermission permission="payroll:manage">
             <PayrollRunPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'finance/collections',
+        element: (
+          <RequirePermission permission="finance_reports:read">
+            <CollectionsPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'finance/income-expense',
+        element: (
+          <RequirePermission permission="finance_reports:read">
+            <IncomeExpensePage />
           </RequirePermission>
         ),
       },

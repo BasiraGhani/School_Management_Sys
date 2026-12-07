@@ -29,7 +29,9 @@
     "outstanding": "پاتې فیسونه",
     "defaulters": "پوروړي",
     "expenses": "لګښتونه",
-    "payroll": "معاشونه"
+    "payroll": "معاشونه",
+    "collections": "ترلاسه شوې پیسې",
+    "incomeExpense": "عاید او لګښت"
   },
   "shell": {
     "openNavigation": "مینو پرانیستل",
