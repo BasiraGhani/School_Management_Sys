@@ -784,6 +784,27 @@ export interface paths {
     patch: operations['update_fee_type_api_v1_fee_types__fee_type_id__patch']
     trace?: never
   }
+  '/api/v1/finance/collections': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Collections
+     * @description Valid payments received between the two dates (inclusive), grouped by day, method,
+     *     cashier or fee type, with the total. `format=xlsx` returns the same as a spreadsheet.
+     */
+    get: operations['collections_api_v1_finance_collections_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/finance/defaulters': {
     parameters: {
       query?: never
@@ -817,6 +838,27 @@ export interface paths {
      * @description The defaulters report as XLSX.
      */
     get: operations['export_defaulters_api_v1_finance_defaulters_export_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/finance/income-expense': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Income Expense
+     * @description Each month of the school year: fee income, expenses by category, payroll paid, net.
+     *     `format=xlsx` returns the same as a spreadsheet.
+     */
+    get: operations['income_expense_api_v1_finance_income_expense_get']
     put?: never
     post?: never
     delete?: never
@@ -3006,6 +3048,13 @@ export interface components {
      * @enum {string}
      */
     CalendarKind: 'jalali' | 'gregorian'
+    /** CategoryAmount */
+    CategoryAmount: {
+      /** Amount */
+      amount: number
+      /** Category Id */
+      category_id: number
+    }
     /** CategoryCreate */
     CategoryCreate: {
       /** Name */
@@ -3044,6 +3093,47 @@ export interface components {
        * @description null removes the class teacher.
        */
       staff_id?: number | null
+    }
+    /** CollectionRow */
+    CollectionRow: {
+      /** Amount */
+      amount: number
+      /**
+       * Key
+       * @description The date, method, cashier's user id or fee type id.
+       */
+      key: string
+      /** Label */
+      label: string
+      /**
+       * Payments
+       * @description Valid payments that count towards this row.
+       */
+      payments: number
+    }
+    /** Collections */
+    Collections: {
+      /**
+       * Date From
+       * Format: date
+       */
+      date_from: string
+      /**
+       * Date To
+       * Format: date
+       */
+      date_to: string
+      /**
+       * Group By
+       * @enum {string}
+       */
+      group_by: 'day' | 'method' | 'cashier' | 'fee_type'
+      /** Payments */
+      payments: number
+      /** Rows */
+      rows: components['schemas']['CollectionRow'][]
+      /** Total */
+      total: number
     }
     /**
      * CurriculumItem
@@ -3916,6 +4006,69 @@ export interface components {
       valid_rows: number
       /** Warnings */
       warnings: components['schemas']['RowIssue'][]
+    }
+    /** IncomeExpense */
+    IncomeExpense: {
+      /**
+       * Categories
+       * @description Categories with an expense that year.
+       */
+      categories: components['schemas']['ReportCategory'][]
+      /** Months */
+      months: components['schemas']['IncomeExpenseMonth'][]
+      totals: components['schemas']['IncomeExpenseTotals']
+      /**
+       * Year
+       * @description In the school's calendar.
+       */
+      year: number
+    }
+    /** IncomeExpenseMonth */
+    IncomeExpenseMonth: {
+      /** Expense Total */
+      expense_total: number
+      /**
+       * Expenses
+       * @description Valid expenses, by category.
+       */
+      expenses: components['schemas']['CategoryAmount'][]
+      /**
+       * First Day
+       * Format: date
+       */
+      first_day: string
+      /**
+       * Income
+       * @description Valid payments received in the month.
+       */
+      income: number
+      /**
+       * Last Day
+       * Format: date
+       */
+      last_day: string
+      /** Month */
+      month: number
+      /** Net */
+      net: number
+      /**
+       * Payroll
+       * @description Net of the payroll runs paid in the month.
+       */
+      payroll: number
+    }
+    /** IncomeExpenseTotals */
+    IncomeExpenseTotals: {
+      /** Expense Total */
+      expense_total: number
+      /** Expenses */
+      expenses: components['schemas']['CategoryAmount'][]
+      /** Income */
+      income: number
+      /** Net */
+      net: number
+      /** Payroll */
+      payroll: number
     }
     /** InvoiceLineRead */
     InvoiceLineRead: {
@@ -5109,6 +5262,13 @@ export interface components {
     RenumberResult: {
       /** Renumbered */
       renumbered: number
+    }
+    /** ReportCategory */
+    ReportCategory: {
+      /** Id */
+      id: number
+      /** Name */
+      name: string
     }
     /** ResultOverride */
     ResultOverride: {
@@ -8633,6 +8793,42 @@ export interface operations {
       }
     }
   }
+  collections_api_v1_finance_collections_get: {
+    parameters: {
+      query: {
+        date_from: string
+        date_to: string
+        group_by?: 'day' | 'method' | 'cashier' | 'fee_type'
+        format?: 'json' | 'xlsx'
+        lang?: components['schemas']['Language'] | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Collections']
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': unknown
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   defaulters_api_v1_finance_defaulters_get: {
     parameters: {
       query?: {
@@ -8686,6 +8882,41 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': unknown
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  income_expense_api_v1_finance_income_expense_get: {
+    parameters: {
+      query: {
+        /** @description In the school's calendar. */
+        year: number
+        format?: 'json' | 'xlsx'
+        lang?: components['schemas']['Language'] | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['IncomeExpense']
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': unknown
         }
       }

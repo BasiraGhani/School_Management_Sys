@@ -86,3 +86,58 @@ class FamilySummary(BaseModel):
     phone: str
     students: list[FamilyMember]
     totals: LedgerTotals
+
+
+# --- reports (P7-10) --------------------------------------------------------------------------
+
+
+class CollectionRow(BaseModel):
+    key: str = Field(description="The date, method, cashier's user id or fee type id.")
+    label: str
+    payments: int = Field(description="Valid payments that count towards this row.")
+    amount: int
+
+
+class Collections(BaseModel):
+    date_from: dt.date
+    date_to: dt.date
+    group_by: Literal["day", "method", "cashier", "fee_type"]
+    rows: list[CollectionRow]
+    payments: int
+    total: int
+
+
+class ReportCategory(BaseModel):
+    id: int
+    name: str
+
+
+class CategoryAmount(BaseModel):
+    category_id: int
+    amount: int
+
+
+class IncomeExpenseMonth(BaseModel):
+    month: int
+    first_day: dt.date
+    last_day: dt.date
+    income: int = Field(description="Valid payments received in the month.")
+    expenses: list[CategoryAmount] = Field(description="Valid expenses, by category.")
+    payroll: int = Field(description="Net of the payroll runs paid in the month.")
+    expense_total: int
+    net: int
+
+
+class IncomeExpenseTotals(BaseModel):
+    income: int
+    expenses: list[CategoryAmount]
+    payroll: int
+    expense_total: int
+    net: int
+
+
+class IncomeExpense(BaseModel):
+    year: int = Field(description="In the school's calendar.")
+    categories: list[ReportCategory] = Field(description="Categories with an expense that year.")
+    months: list[IncomeExpenseMonth]
+    totals: IncomeExpenseTotals

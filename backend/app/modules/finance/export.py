@@ -1,17 +1,35 @@
 """The outstanding and defaulters reports as XLSX (P7-08), labelled in the requested language
 (default: the school's), right to left in Dari and Pashto, dates in the school's calendar."""
 
+import datetime as dt
 from typing import Literal
 
 from sqlalchemy.orm import Session
 
 from app.core.languages import Language
 from app.core.spreadsheet import date_text, workbook_bytes
-from app.modules.finance import service
+from app.modules.finance import reports, service
 from app.modules.settings.service import get_school_settings
 
 LABELS: dict[Language, dict[str, str]] = {
     Language.EN: {
+        "collections": "Collections",
+        "day": "Date",
+        "method": "Method",
+        "cashier": "Cashier",
+        "fee_type": "Fee type",
+        "payments": "Payments",
+        "amount": "Amount",
+        "income_expense": "Income and expense",
+        "month": "Month",
+        "income": "Fee income",
+        "payroll": "Payroll",
+        "expense_total": "Total expense",
+        "net": "Net",
+        "cash": "Cash",
+        "bank": "Bank",
+        "hawala": "Hawala",
+        "mobile_money": "Mobile money",
         "outstanding": "Outstanding",
         "defaulters": "Defaulters",
         "section": "Class",
@@ -30,6 +48,23 @@ LABELS: dict[Language, dict[str, str]] = {
         "phone": "Phone",
     },
     Language.FA: {
+        "collections": "دریافت‌ها",  # noqa: RUF001
+        "day": "تاریخ",
+        "method": "شیوه",
+        "cashier": "دریافت‌کننده",
+        "fee_type": "نوع فیس",
+        "payments": "پرداخت‌ها",  # noqa: RUF001
+        "amount": "مبلغ",
+        "income_expense": "عاید و مصرف",
+        "month": "ماه",
+        "income": "عاید فیس",
+        "payroll": "معاشات",
+        "expense_total": "مجموع مصارف",
+        "net": "خالص",
+        "cash": "نقد",
+        "bank": "بانک",
+        "hawala": "حواله",
+        "mobile_money": "پول موبایلی",
         "outstanding": "باقی‌داری‌ها",  # noqa: RUF001
         "defaulters": "بدهکاران",
         "section": "صنف",
@@ -48,6 +83,23 @@ LABELS: dict[Language, dict[str, str]] = {
         "phone": "تلیفون",
     },
     Language.PS: {
+        "collections": "ترلاسه شوې پیسې",
+        "day": "نېټه",
+        "method": "ډول",
+        "cashier": "ترلاسه کوونکی",
+        "fee_type": "د فیس ډول",
+        "payments": "تادیې",
+        "amount": "مبلغ",
+        "income_expense": "عاید او لګښت",
+        "month": "میاشت",
+        "income": "د فیس عاید",
+        "payroll": "معاشونه",
+        "expense_total": "ټول لګښت",
+        "net": "خالص",
+        "cash": "نغدې",
+        "bank": "بانک",
+        "hawala": "حواله",
+        "mobile_money": "موبایلي پیسې",
         "outstanding": "پاتې پیسې",
         "defaulters": "پوروړي",
         "section": "ټولګی",
@@ -128,3 +180,70 @@ def defaulters(
     return workbook_bytes(
         labels["defaulters"], [labels[c] for c in columns], rows, right_to_left=lang in RTL
     )
+
+
+def collections(
+    db: Session,
+    *,
+    date_from: dt.date,
+    date_to: dt.date,
+    group_by: reports.GroupBy,
+    language: Language | None,
+) -> bytes:
+    settings = get_school_settings(db)
+    lang = language or settings.default_language
+    labels = LABELS[lang]
+    report = reports.collections(db, date_from=date_from, date_to=date_to, group_by=group_by)
+
+    def label(key: str, text: str) -> str:
+        if group_by == "day":
+            return date_text(dt.date.fromisoformat(key), settings.calendar)
+        if group_by == "method":
+            return labels[key]
+        return text
+
+    rows: list[list[str | int]] = [
+        [label(r.key, r.label), r.payments, r.amount] for r in report.rows
+    ]
+    rows.append([labels["total"], report.payments, report.total])
+    headers = [labels[group_by], labels["payments"], labels["amount"]]
+    return workbook_bytes(labels["collections"], headers, rows, right_to_left=lang in RTL)
+
+
+def income_expense(db: Session, *, year: int, language: Language | None) -> bytes:
+    """A row per month of the school year: income, each category, payroll, total, net."""
+    settings = get_school_settings(db)
+    lang = language or settings.default_language
+    labels = LABELS[lang]
+    report = reports.income_expense(db, year=year)
+    headers = [
+        labels["month"],
+        labels["income"],
+        *[c.name for c in report.categories],
+        labels["payroll"],
+        labels["expense_total"],
+        labels["net"],
+    ]
+    rows: list[list[str | int]] = [
+        [
+            f"{year}/{m.month:02d}",
+            m.income,
+            *[e.amount for e in m.expenses],
+            m.payroll,
+            m.expense_total,
+            m.net,
+        ]
+        for m in report.months
+    ]
+    t = report.totals
+    rows.append(
+        [
+            labels["total"],
+            t.income,
+            *[e.amount for e in t.expenses],
+            t.payroll,
+            t.expense_total,
+            t.net,
+        ]
+    )
+    return workbook_bytes(labels["income_expense"], headers, rows, right_to_left=lang in RTL)

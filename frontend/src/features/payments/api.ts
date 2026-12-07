@@ -150,7 +150,8 @@ export function useDefaulters(query: DefaultersQuery) {
   })
 }
 
-async function download(path: string, query: Record<string, unknown>, filename: string) {
+/** GET `path` with `query` and save the XLSX it returns under `filename`. */
+export async function downloadXlsx(path: string, query: Record<string, unknown>, filename: string) {
   const params = new URLSearchParams()
   for (const [key, value] of Object.entries(query)) {
     if (value !== undefined && value !== null && value !== '') params.set(key, String(value))
@@ -165,7 +166,7 @@ export function downloadOutstanding(
   lang: Language,
   filename: string,
 ) {
-  return download(
+  return downloadXlsx(
     '/api/v1/finance/outstanding/export',
     { group_by: groupBy, academic_year_id: yearId, lang },
     filename,
@@ -174,5 +175,5 @@ export function downloadOutstanding(
 
 /** The defaulters report as XLSX, labelled in the UI language. */
 export function downloadDefaulters(query: DefaultersQuery, lang: Language, filename: string) {
-  return download('/api/v1/finance/defaulters/export', { ...query, lang }, filename)
+  return downloadXlsx('/api/v1/finance/defaulters/export', { ...query, lang }, filename)
 }

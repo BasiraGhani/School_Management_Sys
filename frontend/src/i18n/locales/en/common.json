@@ -29,7 +29,9 @@
     "outstanding": "Outstanding fees",
     "defaulters": "Defaulters",
     "expenses": "Expenses",
-    "payroll": "Payroll"
+    "payroll": "Payroll",
+    "collections": "Collections",
+    "incomeExpense": "Income and expense"
   },
   "shell": {
     "openNavigation": "Open menu",
