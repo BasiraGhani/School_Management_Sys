@@ -24,7 +24,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 4 Staff and timetable | 5 / 5 |
 | 5 Attendance | 5 / 5 |
 | 6 Exams and results | 6 / 7 |
-| 7 Fees and finance | 5 / 10 |
+| 7 Fees and finance | 6 / 10 |
 | 8 Dashboard and reports | 0 / 3 |
 | 9 Hardening and production | 0 / 6 |
 
@@ -736,7 +736,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - Editing after the entry day is refused, pointing to void and re-enter.
 
 ### P7-06 · Payroll API · L
-- [ ] Not started
+- [x] Done 2026-12-07
 - **Depends on:** P4-01
 - **Refs:** FR-PRL-1…3; ARCH §11; DATA_MODEL staff_advances, payroll_runs, payroll_items
 - **Scope**

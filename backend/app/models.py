@@ -19,6 +19,7 @@ from app.modules.fees.models import FeePlan, FeeType, StudentDiscount
 from app.modules.invoices.models import Invoice, InvoiceLine
 from app.modules.marks.models import Mark, MarkSheet
 from app.modules.payments.models import Payment, PaymentAllocation
+from app.modules.payroll.models import PayrollItem, PayrollRun, StaffAdvance
 from app.modules.results.models import AnnualResult, AnnualResultSubject
 from app.modules.settings.models import Setting
 from app.modules.staff.models import Staff
@@ -50,6 +51,8 @@ __all__ = [
     "MarkSheet",
     "Payment",
     "PaymentAllocation",
+    "PayrollItem",
+    "PayrollRun",
     "Period",
     "RefreshToken",
     "Section",
@@ -57,6 +60,7 @@ __all__ = [
     "Setting",
     "Shift",
     "Staff",
+    "StaffAdvance",
     "StaffAttendance",
     "Student",
     "StudentAttendance",
