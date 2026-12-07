@@ -17,25 +17,24 @@ Import rules:
 import csv
 import io
 import re
-import string
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Any
 
 from openpyxl import Workbook, load_workbook
-from openpyxl.styles import Font
-from openpyxl.utils import get_column_letter
 from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core import audit, clock
 from app.core.audit import AuditAction
-from app.core.calendar import CalendarKind, from_jalali, to_jalali
+from app.core.calendar import from_jalali
 from app.core.errors import ValidationFailed
 from app.core.languages import Language
 from app.core.permissions import Permission, permissions_for
+from app.core.spreadsheet import date_text, style_sheet
+from app.core.spreadsheet import export_filename as spreadsheet_filename
 from app.core.text import normalize_digits, normalize_search_text
 from app.modules.academics.models import AcademicYear, YearStatus
 from app.modules.academics.service import get_current_year
@@ -555,7 +554,7 @@ def template() -> bytes:
     sheet.title = "students"
     sheet.append(list(COLUMNS))
     sheet.append([EXAMPLE[c] for c in COLUMNS])
-    _style(sheet, len(COLUMNS))
+    style_sheet(sheet, len(COLUMNS))
     notes = workbook.create_sheet("instructions")
     for line in INSTRUCTIONS:
         notes.append([line])
@@ -563,14 +562,6 @@ def template() -> bytes:
     out = io.BytesIO()
     workbook.save(out)
     return out.getvalue()
-
-
-def _style(sheet: Any, columns: int, width: int = 18) -> None:
-    for cell in sheet[1]:
-        cell.font = Font(bold=True)
-    for i in range(1, columns + 1):
-        sheet.column_dimensions[get_column_letter(i)].width = width
-    sheet.freeze_panes = "A2"
 
 
 # --- export -----------------------------------------------------------------------------------
@@ -667,15 +658,6 @@ LABELS: dict[Language, dict[str, str]] = {
 }
 
 
-def _date_text(day: date | None, calendar: CalendarKind) -> str:
-    if day is None:
-        return ""
-    if calendar == CalendarKind.JALALI:
-        j = to_jalali(day)
-        return f"{j.year:04d}/{j.month:02d}/{j.day:02d}"
-    return day.isoformat()
-
-
 def export_students(db: Session, *, language: Language | None, **filters: Any) -> bytes:
     """The filtered student list as XLSX, labelled in `language` (default: the school's), right
     to left for Dari and Pashto, dates in the school's calendar."""
@@ -707,23 +689,21 @@ def export_students(db: Session, *, language: Language | None, **filters: Any) -
                 s.father_name,
                 s.grandfather_name or "",
                 labels[s.gender.value],
-                _date_text(s.date_of_birth, settings.calendar),
+                date_text(s.date_of_birth, settings.calendar),
                 s.phone or "",
                 f"{enrollment.grade_level_name} {enrollment.section_name}" if enrollment else "",
                 enrollment.roll_no if enrollment and enrollment.roll_no is not None else "",
                 labels[s.status.value],
-                _date_text(s.admission_date, settings.calendar),
+                date_text(s.admission_date, settings.calendar),
                 primary.full_name if primary else "",
                 primary.phone if primary else "",
             ]
         )
-    _style(sheet, len(EXPORT_COLUMNS))
+    style_sheet(sheet, len(EXPORT_COLUMNS))
     out = io.BytesIO()
     workbook.save(out)
     return out.getvalue()
 
 
-def export_filename(prefix: str = "students") -> str:
-    allowed = set(string.ascii_letters + string.digits + "-_")
-    safe = "".join(c for c in prefix if c in allowed) or "students"
-    return f"{safe}-{clock.today().isoformat()}.xlsx"
+def export_filename() -> str:
+    return spreadsheet_filename("students")

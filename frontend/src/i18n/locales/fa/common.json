@@ -23,7 +23,11 @@
     "exams": "امتحانات و نمره‌ها",
     "invoices": "صورت‌حساب‌ها",
     "feePlan": "پلان فیس",
-    "feeTypes": "انواع فیس"
+    "feeTypes": "انواع فیس",
+    "collect": "دریافت پول",
+    "payments": "پرداخت‌ها",
+    "outstanding": "فیس‌های باقی‌مانده",
+    "defaulters": "بدهکاران"
   },
   "shell": {
     "openNavigation": "باز کردن مینو",

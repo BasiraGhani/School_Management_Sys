@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, File, Query, Response, UploadFile
 from app.core.db import DbSession
 from app.core.languages import Language
 from app.core.permissions import Permission, require
+from app.core.spreadsheet import XLSX, xlsx_response
 from app.modules.student_io import service
 from app.modules.student_io.schemas import DateFormat, ImportReport
 from app.modules.students.models import StudentGender, StudentStatus
@@ -21,25 +22,12 @@ router = APIRouter(prefix="/students", tags=["student import and export"])
 
 Reader = Annotated[User, Depends(require(Permission.STUDENTS_READ))]
 Writer = Annotated[User, Depends(require(Permission.STUDENTS_WRITE))]
-XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-
-
-def _xlsx(data: bytes, filename: str) -> Response:
-    return Response(
-        content=data,
-        media_type=XLSX,
-        headers={
-            "Content-Disposition": f'attachment; filename="{filename}"',
-            "Cache-Control": "private, no-store",
-            "X-Content-Type-Options": "nosniff",
-        },
-    )
 
 
 @router.get("/import/template", response_class=Response, responses={200: {"content": {XLSX: {}}}})
 def import_template(_: Reader) -> Response:
     """The columns an import file uses, with an example row and instructions."""
-    return _xlsx(service.template(), "student-import-template.xlsx")
+    return xlsx_response(service.template(), "student-import-template.xlsx")
 
 
 @router.post("/import", response_model=ImportReport)
@@ -95,4 +83,4 @@ def export_students(
         section_id=section_id,
         sort=sort,
     )
-    return _xlsx(data, service.export_filename())
+    return xlsx_response(data, service.export_filename())

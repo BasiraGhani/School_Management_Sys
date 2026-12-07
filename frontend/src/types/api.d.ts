@@ -805,6 +805,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/finance/defaulters/export': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Export Defaulters
+     * @description The defaulters report as XLSX.
+     */
+    get: operations['export_defaulters_api_v1_finance_defaulters_export_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/finance/outstanding': {
     parameters: {
       query?: never
@@ -817,6 +837,26 @@ export interface paths {
      * @description Billed, paid and outstanding by the class each invoice was issued for.
      */
     get: operations['outstanding_api_v1_finance_outstanding_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/finance/outstanding/export': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Export Outstanding
+     * @description The outstanding report as XLSX, with a total row.
+     */
+    get: operations['export_outstanding_api_v1_finance_outstanding_export_get']
     put?: never
     post?: never
     delete?: never
@@ -8626,6 +8666,40 @@ export interface operations {
       }
     }
   }
+  export_defaulters_api_v1_finance_defaulters_export_get: {
+    parameters: {
+      query?: {
+        days_overdue?: number
+        section_id?: number | null
+        grade_level_id?: number | null
+        lang?: components['schemas']['Language'] | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': unknown
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   outstanding_api_v1_finance_outstanding_get: {
     parameters: {
       query?: {
@@ -8645,6 +8719,39 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['Outstanding']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  export_outstanding_api_v1_finance_outstanding_export_get: {
+    parameters: {
+      query?: {
+        group_by?: 'section' | 'grade'
+        academic_year_id?: number | null
+        lang?: components['schemas']['Language'] | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': unknown
         }
       }
       /** @description Validation Error */

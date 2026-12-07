@@ -16,14 +16,15 @@ import { useDiscounts, useInvoices, useSetDiscountActive, type Discount } from '
 import { DiscountDialog } from '@/features/fees/components/DiscountDialog'
 import { InvoiceStatusBadge } from '@/features/fees/components/InvoiceStatusBadge'
 import { usePeriodLabel } from '@/features/fees/period'
+import { LedgerSection } from '@/features/payments/components/LedgerSection'
 import type { Student } from '@/features/students/api'
 import { errorMessage } from '@/lib/api/errorMessage'
 import { useCurrentUser } from '@/lib/auth/context'
 import { useFormat } from '@/lib/settings/useFormat'
 import { notifyError, notifySuccess } from '@/lib/toast'
 
-/** The student's discounts in their current class and their recent invoices (FR-FEE-3…6);
- * a student profile tab. */
+/** The student's ledger, their discounts in their current class and their recent invoices
+ * (FR-FEE-3…6, FR-PAY-4); a student profile tab. */
 export function FeesTab({ student }: { student: Student }) {
   const { t } = useTranslation('fees')
   const permissions = useCurrentUser().permissions
@@ -31,6 +32,7 @@ export function FeesTab({ student }: { student: Student }) {
 
   return (
     <div className="flex flex-col gap-8">
+      <LedgerSection studentId={student.id} />
       {enrollment ? (
         <Discounts enrollmentId={enrollment.id} canEdit={permissions.includes('fees:setup')} />
       ) : (

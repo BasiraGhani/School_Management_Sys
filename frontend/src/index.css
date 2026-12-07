@@ -145,6 +145,16 @@
   page: landscape;
 }
 
+/* A receipt printed on its own A5 sheet (`print-a5`, ARCHITECTURE.md §8). */
+@page a5 {
+  size: A5 portrait;
+  margin: 8mm;
+}
+
+.print-a5 {
+  page: a5;
+}
+
 @media print {
   html,
   body {
