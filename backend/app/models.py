@@ -8,6 +8,7 @@ from app.core.audit import AuditLog
 from app.core.db import Base
 from app.core.sequences import SequenceCounter
 from app.modules.academics.models import AcademicYear, Term
+from app.modules.announcements.models import Announcement
 from app.modules.attendance.models import AttendanceSession, StaffAttendance, StudentAttendance
 from app.modules.auth.models import RefreshToken
 from app.modules.classes.models import GradeLevel, Section, Shift
@@ -31,6 +32,7 @@ from app.modules.users.models import User, UserRole
 
 __all__ = [
     "AcademicYear",
+    "Announcement",
     "AnnualResult",
     "AnnualResultSubject",
     "AttendanceSession",

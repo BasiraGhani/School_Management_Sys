@@ -32,7 +32,8 @@
     "payroll": "Payroll",
     "collections": "Collections",
     "incomeExpense": "Income and expense",
-    "reports": "Reports"
+    "reports": "Reports",
+    "announcements": "Announcements"
   },
   "shell": {
     "openNavigation": "Open menu",
