@@ -784,6 +784,47 @@ export interface paths {
     patch: operations['update_fee_type_api_v1_fee_types__fee_type_id__patch']
     trace?: never
   }
+  '/api/v1/finance/defaulters': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Defaulters
+     * @description Students with an unpaid or part-paid invoice more than `days_overdue` days past its due
+     *     date, the longest overdue first, with their primary guardian's phone.
+     */
+    get: operations['defaulters_api_v1_finance_defaulters_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/finance/outstanding': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Outstanding
+     * @description Billed, paid and outstanding by the class each invoice was issued for.
+     */
+    get: operations['outstanding_api_v1_finance_outstanding_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/grade-levels': {
     parameters: {
       query?: never
@@ -861,6 +902,26 @@ export interface paths {
      * @description Find an existing guardian to link, by phone.
      */
     get: operations['find_guardians_api_v1_guardians_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/guardians/{guardian_id}/ledger-summary': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Family
+     * @description Balances of every student linked to the guardian.
+     */
+    get: operations['family_api_v1_guardians__guardian_id__ledger_summary_get']
     put?: never
     post?: never
     delete?: never
@@ -2278,6 +2339,27 @@ export interface paths {
     patch: operations['update_guardian_api_v1_students__student_id__guardians__guardian_id__patch']
     trace?: never
   }
+  '/api/v1/students/{student_id}/ledger': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Student Ledger
+     * @description Invoices and payments in date order with the running balance; void ones are flagged and
+     *     left out of the balance and totals.
+     */
+    get: operations['student_ledger_api_v1_students__student_id__ledger_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/students/{student_id}/photo': {
     parameters: {
       query?: never
@@ -2959,6 +3041,58 @@ export interface components {
      * @enum {string}
      */
     DateFormat: 'iso' | 'jalali'
+    /** Defaulter */
+    Defaulter: {
+      /** Admission No */
+      admission_no: string
+      /**
+       * Days Overdue
+       * @description Days since the oldest due date.
+       */
+      days_overdue: number
+      /**
+       * Guardian Name
+       * @description The primary guardian.
+       */
+      guardian_name: string | null
+      /** Guardian Phone */
+      guardian_phone: string | null
+      /**
+       * Invoices
+       * @description Number of overdue invoices.
+       */
+      invoices: number
+      /**
+       * Oldest Due Date
+       * Format: date
+       */
+      oldest_due_date: string
+      /** Overdue Balance */
+      overdue_balance: number
+      /**
+       * Section Name
+       * @description Class of the most recent overdue invoice.
+       */
+      section_name: string
+      /** Student Id */
+      student_id: number
+      /** Student Name */
+      student_name: string
+    }
+    /** Defaulters */
+    Defaulters: {
+      /**
+       * As Of
+       * Format: date
+       */
+      as_of: string
+      /** Days Overdue */
+      days_overdue: number
+      /** Rows */
+      rows: components['schemas']['Defaulter'][]
+      /** Total */
+      total: number
+    }
     /** DiscountCreate */
     DiscountCreate: {
       /**
@@ -3393,6 +3527,43 @@ export interface components {
     ExpenseVoid: {
       /** Reason */
       reason: string
+    }
+    /** FamilyMember */
+    FamilyMember: {
+      /** Admission No */
+      admission_no: string
+      /** Balance */
+      balance: number
+      /** Billed */
+      billed: number
+      /**
+       * Overdue
+       * @description Part of the balance past its due date.
+       */
+      overdue: number
+      /** Paid */
+      paid: number
+      /**
+       * Section Name
+       * @description Current class, if enrolled.
+       */
+      section_name: string | null
+      /** Student Id */
+      student_id: number
+      /** Student Name */
+      student_name: string
+    }
+    /** FamilySummary */
+    FamilySummary: {
+      /** Guardian Id */
+      guardian_id: number
+      /** Guardian Name */
+      guardian_name: string
+      /** Phone */
+      phone: string
+      /** Students */
+      students: components['schemas']['FamilyMember'][]
+      totals: components['schemas']['LedgerTotals']
     }
     /**
      * FeeFrequency
@@ -3874,6 +4045,73 @@ export interface components {
      * @enum {string}
      */
     Language: 'en' | 'fa' | 'ps'
+    /** Ledger */
+    Ledger: {
+      /** Admission No */
+      admission_no: string
+      /** Entries */
+      entries: components['schemas']['LedgerEntry'][]
+      /** Student Id */
+      student_id: number
+      /** Student Name */
+      student_name: string
+      totals: components['schemas']['LedgerTotals']
+    }
+    /** LedgerEntry */
+    LedgerEntry: {
+      /**
+       * Balance
+       * @description Running balance after this entry; void entries leave it.
+       */
+      balance: number
+      /**
+       * Credit
+       * @description A payment's amount.
+       */
+      credit: number
+      /**
+       * Date
+       * Format: date
+       * @description Issue date of an invoice; payment date of a payment.
+       */
+      date: string
+      /**
+       * Debit
+       * @description An invoice's total.
+       */
+      debit: number
+      /** Due Date */
+      due_date?: string | null
+      /** Id */
+      id: number
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'invoice' | 'payment'
+      /** Method */
+      method?: string | null
+      /**
+       * Number
+       * @description Invoice or receipt number.
+       */
+      number: string
+      /** Period Month */
+      period_month?: number | null
+      /** Period Year */
+      period_year?: number | null
+      /** Void */
+      void: boolean
+    }
+    /** LedgerTotals */
+    LedgerTotals: {
+      /** Balance */
+      balance: number
+      /** Billed */
+      billed: number
+      /** Paid */
+      paid: number
+    }
     /** LinkedUser */
     LinkedUser: {
       /** Id */
@@ -4074,6 +4312,33 @@ export interface components {
      * @enum {string}
      */
     Outcome: 'pass' | 'conditional' | 'fail' | 'deprived'
+    /** Outstanding */
+    Outstanding: {
+      /**
+       * Group By
+       * @enum {string}
+       */
+      group_by: 'section' | 'grade'
+      /** Rows */
+      rows: components['schemas']['OutstandingRow'][]
+      totals: components['schemas']['LedgerTotals']
+    }
+    /** OutstandingRow */
+    OutstandingRow: {
+      /** Billed */
+      billed: number
+      /**
+       * Id
+       * @description The section or grade level.
+       */
+      id: number
+      /** Name */
+      name: string
+      /** Outstanding */
+      outstanding: number
+      /** Paid */
+      paid: number
+    }
     /** Page[AdvanceRead] */
     Page_AdvanceRead_: {
       /** Items */
@@ -8328,6 +8593,71 @@ export interface operations {
       }
     }
   }
+  defaulters_api_v1_finance_defaulters_get: {
+    parameters: {
+      query?: {
+        days_overdue?: number
+        section_id?: number | null
+        grade_level_id?: number | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Defaulters']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  outstanding_api_v1_finance_outstanding_get: {
+    parameters: {
+      query?: {
+        group_by?: 'section' | 'grade'
+        academic_year_id?: number | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Outstanding']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   list_grades_api_v1_grade_levels_get: {
     parameters: {
       query?: {
@@ -8578,6 +8908,37 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['Page_GuardianRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  family_api_v1_guardians__guardian_id__ledger_summary_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        guardian_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FamilySummary']
         }
       }
       /** @description Validation Error */
@@ -11767,6 +12128,37 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['StudentRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  student_ledger_api_v1_students__student_id__ledger_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        student_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Ledger']
         }
       }
       /** @description Validation Error */
