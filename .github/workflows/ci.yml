@@ -20,7 +20,8 @@ jobs:
   backend:
     name: Backend
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The test suite takes over 12 minutes on GitHub's runners; leave room for it to grow.
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: backend
