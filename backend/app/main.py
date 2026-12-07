@@ -12,7 +12,12 @@ from app.core.config import API_PREFIX, Settings, get_settings
 from app.core.db import create_db_engine, create_session_factory
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
-from app.core.middleware import REQUEST_ID_HEADER, RequestContextMiddleware
+from app.core.middleware import (
+    REQUEST_ID_HEADER,
+    RequestContextMiddleware,
+    SecurityHeadersMiddleware,
+)
+from app.core.ratelimit import RateLimiter
 from app.core.storage import LocalStorage
 from app.modules.academics.router import router as academics_router
 from app.modules.announcements.router import router as announcements_router
@@ -79,6 +84,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = create_db_engine(settings.DATABASE_URL)
     app.state.session_factory = create_session_factory(app.state.engine)
     app.state.storage = LocalStorage(settings.UPLOAD_DIR)
+    app.state.rate_limiter = RateLimiter()
 
     register_error_handlers(app)
 
@@ -87,10 +93,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             CORSMiddleware,
             allow_origins=settings.CORS_ORIGINS,
             allow_credentials=True,
-            allow_methods=["*"],
-            allow_headers=["*"],
+            allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+            allow_headers=["Authorization", "Content-Type", "Accept-Language", REQUEST_ID_HEADER],
             expose_headers=[REQUEST_ID_HEADER],
         )
+    app.add_middleware(
+        SecurityHeadersMiddleware,
+        hsts=settings.is_production,
+        docs_prefix="/api/docs" if docs_enabled else None,
+    )
     # Added last so it is the outermost middleware and sees every response.
     app.add_middleware(RequestContextMiddleware)
 

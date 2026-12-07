@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.core.config import DEFAULT_SECRET_KEY
+from app.core.config import DEFAULT_SECRET_KEY, MIN_PRODUCTION_SECRET_LENGTH
 from tests.conftest import make_settings
 
 
@@ -27,10 +27,35 @@ def test_production_refuses_unset_secret() -> None:
         make_settings(ENV="production")
 
 
+STRONG = "k3Vq9-zP0xLw7RtYb2NcJ8mHs4UeD6aF"
+
+
 def test_production_accepts_real_secret() -> None:
-    settings = make_settings(ENV="production", SECRET_KEY="a-strong-production-secret")
+    settings = make_settings(ENV="production", SECRET_KEY=STRONG)
 
     assert settings.is_production
+
+
+def test_production_refuses_a_short_secret() -> None:
+    with pytest.raises(ValidationError, match="at least"):
+        make_settings(ENV="production", SECRET_KEY=STRONG[: MIN_PRODUCTION_SECRET_LENGTH - 1])
+
+
+def test_production_origins_must_use_https() -> None:
+    with pytest.raises(ValidationError, match="https"):
+        make_settings(ENV="production", SECRET_KEY=STRONG, CORS_ORIGINS="http://school.lan")
+
+    allowed = make_settings(ENV="production", SECRET_KEY=STRONG, CORS_ORIGINS="https://school.lan")
+
+    assert allowed.CORS_ORIGINS == ["https://school.lan"]
+
+
+@pytest.mark.parametrize(
+    "origin", ["*", "https://*.school.lan", "https://school.lan/", "school.lan", "ftp://x.lan"]
+)
+def test_cors_origins_must_be_exact(origin: str) -> None:
+    with pytest.raises(ValidationError, match="exact origin"):
+        make_settings(CORS_ORIGINS=origin)
 
 
 def test_default_secret_allowed_outside_production() -> None:
@@ -58,8 +83,18 @@ def test_unknown_timezone_rejected() -> None:
         make_settings(TIMEZONE="Mars/Olympus")
 
 
-@pytest.mark.parametrize("field", ["ACCESS_TOKEN_TTL_MINUTES", "REFRESH_TOKEN_TTL_DAYS"])
-def test_token_lifetimes_must_be_positive(field: str) -> None:
+@pytest.mark.parametrize(
+    "field",
+    [
+        "ACCESS_TOKEN_TTL_MINUTES",
+        "REFRESH_TOKEN_TTL_DAYS",
+        "RATE_LIMIT_WINDOW_SECONDS",
+        "LOGIN_ATTEMPTS_PER_IP",
+        "LOGIN_ATTEMPTS_PER_USERNAME",
+        "REFRESH_ATTEMPTS_PER_IP",
+    ],
+)
+def test_durations_and_limits_must_be_positive(field: str) -> None:
     with pytest.raises(ValidationError):
         make_settings(**{field: 0})
 

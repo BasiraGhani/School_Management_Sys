@@ -86,12 +86,14 @@ npm run format         prettier --write (format:check to verify only)
 npm run gen:api        regenerate src/types/api.d.ts from the backend OpenAPI schema (runs the backend CLI through uv)
 npm run check:rtl      fail on physical-direction CSS utilities
 npm run check:i18n     fail on missing translation keys
+npm run preview        serve the build on :4173 with the production security headers (CSP)
 ```
 
 Whole repository (same checks as CI, `.github/workflows/ci.yml`):
 
 ```
-scripts/ci.sh [backend|frontend]   backend and frontend checks, coverage, API types up to date
+scripts/ci.sh [backend|frontend|audit]   backend and frontend checks, coverage, API types up to date
+scripts/audit.sh [backend|frontend]      dependency audit: pip-audit (uv.lock), npm audit --audit-level=high
 docker compose -f docker-compose.dev.yml up -d   PostgreSQL for development (databases sayeq and sayeq_test)
 ```
 

@@ -103,6 +103,7 @@ Rules:
 | 405 | Wrong HTTP method for the route | `method_not_allowed` |
 | 409 | Business rule conflict | `duplicate`, `section_full`, `year_closed`, `sheet_locked`, `has_dependents`, `timetable_conflict`, `last_admin`, `cannot_deactivate_self`, `date_overlap`, `year_is_current`, `terms_outside_year`, `primary_required`, `too_many`, `still_teaching`, `in_timetable`, `already_enrolled`, `student_not_active`, `gender_mismatch`, `enrollment_not_active`, `enrollment_rejected`, `invalid_transition`, `marks_exist`, `exam_not_open`, `sheet_submitted`, `sheets_not_locked`, `results_finalized`, `no_results`, `results_not_final`, `invoice_has_payments`, `exceeds_outstanding`, `payroll_locked` |
 | 422 | Field validation | `validation_error` |
+| 429 | Too many sign-in or refresh attempts (`Retry-After`) | `rate_limited` |
 
 The frontend client adds three codes of its own when there is no envelope to read: `network_error` (status 0, no response), `server_unavailable` (5xx without an envelope, e.g. a proxy with the backend down) and `unexpected_response` (anything else it cannot read). Every code the UI may show has an `errors:<code>` translation; unknown codes fall back to `errors:unknown`.
 | 500 | Unexpected server error (no details or stack trace in the body) | `internal_error` |
@@ -120,6 +121,16 @@ Every response carries an `X-Request-ID` header (a safe incoming value is reused
 - While `must_change_password` is true, every endpoint except `/auth/me`, `/auth/change-password`, `/auth/logout` returns 403 `password_change_required`. Endpoints take the user as `user: CurrentUser` (enforces this) or, for those three only, `CurrentUserAllowingPasswordChange` (`modules/auth/dependencies.py`).
 - Sign-in: wrong username and wrong password give the same 401 `invalid_credentials` (an unknown username is still checked against a dummy hash, so timing matches). Five consecutive failures lock the account for 15 minutes (401 `account_locked`, with `details.locked_until`); success resets the counter. Inactive users get `invalid_credentials`.
 - Access-token expiry is checked against `clock.now_utc()`, not the system clock.
+- Sign-in is rate-limited (NFR-SEC-6, `core/ratelimit.py`): `/auth/login` per client IP (`LOGIN_ATTEMPTS_PER_IP`, default 30) and per normalised username (`LOGIN_ATTEMPTS_PER_USERNAME`, 10), `/auth/refresh` per IP (`REFRESH_ATTEMPTS_PER_IP`, 120), each in a sliding `RATE_LIMIT_WINDOW_SECONDS` (300). Every attempt counts, successful or not; a refused one does not. Over the limit: 429 `rate_limited` with `details.retry_after` and a `Retry-After` header (seconds). Counts are kept in memory in the process.
+
+### 4.1a HTTP security
+
+- `SecurityHeadersMiddleware` (`core/middleware.py`) adds to every API response: `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'` (the interactive docs, development only, get a policy that lets them load), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy: same-origin`, and in production `Strict-Transport-Security`. Headers a route set itself are kept.
+- The SPA's headers are defined once in `frontend/security-headers.ts` (CSP: everything from `'self'`; inline styles allowed for Radix UI and sonner; images also `data:`/`blob:`; no eval, so Zod runs `jitless`). `npm run preview` serves the build with them; the production reverse proxy must send the same.
+- CORS is off unless `CORS_ORIGINS` is set (frontend and API normally share one origin). Origins must be exact (`scheme://host[:port]`), `https` in production; methods and request headers are listed, credentials allowed.
+- With `ENV=production` the app refuses to start with a default, known or short (< 32 characters) `SECRET_KEY` or a plain-HTTP origin; API docs and the OpenAPI schema are off and the refresh cookie is `Secure`.
+- Request bodies refuse unknown fields (`extra="forbid"` on every request model; `tests/test_request_models.py`). Exported spreadsheets never contain formulas (`core.spreadsheet.never_formulas`).
+- `docs/SECURITY_REVIEW.md` is the route-by-route review and the list of findings.
 
 ### 4.2 Permissions
 

@@ -7,6 +7,9 @@ on:
   pull_request:
   push:
     branches: [main]
+  # New advisories appear without any change here: audit the locked dependencies weekly too.
+  schedule:
+    - cron: "17 4 * * 1"
 
 permissions:
   contents: read
@@ -17,7 +20,32 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  audit:
+    # Known vulnerabilities in locked dependencies (P9-02): any for Python, high or critical
+    # for npm. scripts/audit.sh runs the same locally.
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up uv (cached)
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          working-directory: backend
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+
+      - name: Audit
+        run: scripts/audit.sh
+
   backend:
+    if: github.event_name != 'schedule'
     # The whole suite runs on both databases (P9-01, NFR-PORT-1).
     name: Backend (${{ matrix.database }})
     runs-on: ubuntu-latest
@@ -76,6 +104,7 @@ jobs:
           if-no-files-found: ignore
 
   frontend:
+    if: github.event_name != 'schedule'
     name: Frontend
     runs-on: ubuntu-latest
     timeout-minutes: 15

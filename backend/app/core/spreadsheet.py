@@ -27,6 +27,16 @@ def style_sheet(sheet: Any, columns: int, width: int = 18) -> None:
     sheet.freeze_panes = "A2"
 
 
+def never_formulas(sheet: Any) -> None:
+    """Keep text that starts with `=` as text. openpyxl stores such a string as a formula, so a
+    name or note typed as `=HYPERLINK(…)` would run in the reader's Excel (formula injection,
+    docs/SECURITY_REVIEW.md). Exports hold data only, never formulas."""
+    for row in sheet.iter_rows():
+        for cell in row:
+            if cell.data_type == "f":
+                cell.data_type = "s"
+
+
 def date_text(day: date | None, calendar: CalendarKind) -> str:
     """A date as text in the school's calendar (`1405/07/18` or ISO)."""
     if day is None:
@@ -53,6 +63,7 @@ def workbook_bytes(
     sheet.append(list(headers))
     for row in rows:
         sheet.append(list(row))
+    never_formulas(sheet)
     style_sheet(sheet, len(headers))
     out = io.BytesIO()
     workbook.save(out)

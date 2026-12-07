@@ -52,6 +52,14 @@ describe('sign-in failures each show their own translated message', () => {
     expect(down).toBe('Cannot reach the server. Check the connection and try again.')
   })
 
+  it('too many attempts asks the user to wait', async () => {
+    const message = await failureFor(() =>
+      jsonResponse(envelope('rate_limited', 'Too many.', { retry_after: 120 }), 429),
+    )
+
+    expect(message).toBe('Too many sign-in attempts. Wait a few minutes and try again.')
+  })
+
   it('treats a 502 from the proxy like a server that is down', async () => {
     const message = await failureFor(() => new Response('', { status: 502 }))
 

@@ -280,6 +280,8 @@ export interface paths {
     /**
      * Login
      * @description Sign in with username and password. Public (ARCHITECTURE.md §4.4).
+     *
+     *     Rate-limited per IP address and per username (NFR-SEC-6): 429 `rate_limited`.
      */
     post: operations['login_api_v1_auth_login_post']
     delete?: never
@@ -344,6 +346,8 @@ export interface paths {
     /**
      * Refresh
      * @description Exchange the refresh cookie for a new access token and a new cookie. Public.
+     *
+     *     Rate-limited per IP address (NFR-SEC-6): 429 `rate_limited`.
      */
     post: operations['refresh_api_v1_auth_refresh_post']
     delete?: never

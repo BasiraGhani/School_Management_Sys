@@ -27,7 +27,9 @@ def test_docs_available_outside_production(client: TestClient) -> None:
 
 
 def test_docs_disabled_in_production() -> None:
-    app = create_app(make_settings(ENV="production", SECRET_KEY="a-strong-production-secret"))
+    app = create_app(
+        make_settings(ENV="production", SECRET_KEY="a-strong-production-secret-for-the-test")
+    )
     with TestClient(app) as client:
         assert client.get("/api/docs").status_code == 404
         assert client.get("/api/openapi.json").status_code == 404

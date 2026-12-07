@@ -26,7 +26,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 6 Exams and results | 6 / 7 |
 | 7 Fees and finance | 10 / 10 |
 | 8 Dashboard and reports | 3 / 3 |
-| 9 Hardening and production | 1 / 6 |
+| 9 Hardening and production | 2 / 6 |
 
 Update the count for your phase when you tick a task.
 
@@ -860,7 +860,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - Two concurrent `next_sequence` calls on PostgreSQL never return the same number (test with two sessions).
 
 ### P9-02 · Security hardening · M
-- [ ] Not started
+- [x] Done 2026-12-08
 - **Depends on:** P9-01
 - **Refs:** NFR-SEC-1…6
 - **Scope**

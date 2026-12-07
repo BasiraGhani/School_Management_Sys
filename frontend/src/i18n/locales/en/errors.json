@@ -29,5 +29,6 @@
   "results_finalized": "The results of this class are final. An admin must reopen them first.",
   "results_not_final": "Finalise the results of this class first.",
   "invoice_has_payments": "Payments are allocated to this invoice. Void those payments first.",
-  "exceeds_outstanding": "The amount is more than the student owes."
+  "exceeds_outstanding": "The amount is more than the student owes.",
+  "rate_limited": "Too many attempts. Wait a few minutes and try again."
 }

@@ -6,7 +6,8 @@ from fastapi import APIRouter, Cookie, Depends, Request, Response, status
 
 from app.core.config import API_PREFIX, Settings
 from app.core.db import DbSession
-from app.core.deps import get_app_settings
+from app.core.deps import get_app_settings, get_rate_limiter
+from app.core.ratelimit import Limit, RateLimiter
 from app.modules.auth import service
 from app.modules.auth.dependencies import CurrentUserAllowingPasswordChange
 from app.modules.auth.schemas import (
@@ -16,6 +17,7 @@ from app.modules.auth.schemas import (
     MeUpdate,
     TokenRead,
 )
+from app.modules.users.models import normalize_username
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -24,6 +26,11 @@ REFRESH_COOKIE_PATH = f"{API_PREFIX}/auth"
 
 AppSettings = Annotated[Settings, Depends(get_app_settings)]
 RefreshCookie = Annotated[str | None, Cookie(alias=REFRESH_COOKIE)]
+Limiter = Annotated[RateLimiter, Depends(get_rate_limiter)]
+
+
+def _client_ip(request: Request) -> str:
+    return request.client.host if request.client else "unknown"
 
 
 def _cookie_options(settings: Settings) -> dict[str, object]:
@@ -50,9 +57,23 @@ def _clear_refresh_cookie(response: Response, settings: Settings) -> None:
 
 @router.post("/login", response_model=TokenRead)
 def login(
-    body: LoginRequest, request: Request, response: Response, db: DbSession, settings: AppSettings
+    body: LoginRequest,
+    request: Request,
+    response: Response,
+    db: DbSession,
+    settings: AppSettings,
+    limiter: Limiter,
 ) -> TokenRead:
-    """Sign in with username and password. Public (ARCHITECTURE.md §4.4)."""
+    """Sign in with username and password. Public (ARCHITECTURE.md §4.4).
+
+    Rate-limited per IP address and per username (NFR-SEC-6): 429 `rate_limited`."""
+    window = settings.RATE_LIMIT_WINDOW_SECONDS
+    limiter.hit("login-ip", _client_ip(request), Limit(settings.LOGIN_ATTEMPTS_PER_IP, window))
+    limiter.hit(
+        "login-username",
+        normalize_username(body.username),
+        Limit(settings.LOGIN_ATTEMPTS_PER_USERNAME, window),
+    )
     session = service.login(
         db,
         username=body.username,
@@ -70,9 +91,17 @@ def refresh(
     response: Response,
     db: DbSession,
     settings: AppSettings,
+    limiter: Limiter,
     refresh_token: RefreshCookie = None,
 ) -> TokenRead:
-    """Exchange the refresh cookie for a new access token and a new cookie. Public."""
+    """Exchange the refresh cookie for a new access token and a new cookie. Public.
+
+    Rate-limited per IP address (NFR-SEC-6): 429 `rate_limited`."""
+    limiter.hit(
+        "refresh-ip",
+        _client_ip(request),
+        Limit(settings.REFRESH_ATTEMPTS_PER_IP, settings.RATE_LIMIT_WINDOW_SECONDS),
+    )
     session = service.refresh(
         db,
         refresh_token=refresh_token,

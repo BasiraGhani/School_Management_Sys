@@ -30,6 +30,7 @@ class AppError(Exception):
     status_code: int = HTTPStatus.BAD_REQUEST
     code: str = "bad_request"
     message: str = "Bad request."
+    headers: Mapping[str, str] | None = None
 
     def __init__(
         self,
@@ -72,6 +73,19 @@ class Conflict(AppError):
     message = "The request conflicts with the current state."
 
 
+class TooManyRequests(AppError):
+    """A rate limit was reached. `details.retry_after` and the `Retry-After` header give the
+    number of seconds to wait."""
+
+    status_code = HTTPStatus.TOO_MANY_REQUESTS
+    code = "rate_limited"
+    message = "Too many attempts. Try again later."
+
+    def __init__(self, retry_after: int) -> None:
+        super().__init__(details={"retry_after": retry_after})
+        self.headers = {"Retry-After": str(retry_after)}
+
+
 class ValidationFailed(AppError):
     """Field validation raised by a service, rendered like request validation errors."""
 
@@ -112,7 +126,7 @@ def _field_name(loc: Sequence[int | str]) -> str:
 
 async def _app_error_handler(request: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, AppError)
-    return error_response(exc.status_code, exc.code, exc.message, exc.details)
+    return error_response(exc.status_code, exc.code, exc.message, exc.details, exc.headers)
 
 
 async def _validation_error_handler(request: Request, exc: Exception) -> JSONResponse:
