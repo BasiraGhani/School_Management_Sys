@@ -20,7 +20,10 @@
     "attendance": "حاضری",
     "attendanceOverview": "حاضری امروز",
     "staffAttendance": "حاضری کارمندان",
-    "exams": "امتحانات و نمره‌ها"
+    "exams": "امتحانات و نمره‌ها",
+    "invoices": "صورت‌حساب‌ها",
+    "feePlan": "پلان فیس",
+    "feeTypes": "انواع فیس"
   },
   "shell": {
     "openNavigation": "باز کردن مینو",

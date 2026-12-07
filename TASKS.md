@@ -24,7 +24,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 4 Staff and timetable | 5 / 5 |
 | 5 Attendance | 5 / 5 |
 | 6 Exams and results | 6 / 7 |
-| 7 Fees and finance | 5 / 10 |
+| 7 Fees and finance | 6 / 10 |
 | 8 Dashboard and reports | 0 / 3 |
 | 9 Hardening and production | 0 / 6 |
 
@@ -749,7 +749,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - Finalised and paid runs reject item edits; base salary changes after a run is created do not change that run.
 
 ### P7-07 · Frontend: fee setup and invoice generation · L
-- [ ] Not started
+- [x] Done 2026-12-07
 - **Depends on:** P7-02, P3-05
 - **Refs:** FR-FEE-1…6
 - **Scope**

@@ -6,6 +6,7 @@
 import type { ComponentType } from 'react'
 
 import { AttendanceTab } from '@/features/attendance/components/AttendanceTab'
+import { FeesTab } from '@/features/fees/components/FeesTab'
 import { ResultsTab } from '@/features/results/components/ResultsTab'
 import { DetailsTab } from '@/features/students/components/profile/DetailsTab'
 import { DocumentsTab } from '@/features/students/components/profile/DocumentsTab'
@@ -32,4 +33,5 @@ export const PROFILE_TABS: readonly ProfileTab[] = [
   { id: 'documents', Component: DocumentsTab },
   { id: 'attendance', permission: 'attendance:read', Component: AttendanceTab },
   { id: 'results', permission: 'results:read', Component: ResultsTab },
+  { id: 'fees', permission: 'invoices:read', Component: FeesTab },
 ]

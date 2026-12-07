@@ -26,6 +26,7 @@ import enCommon from '@/i18n/locales/en/common.json'
 import enDashboard from '@/i18n/locales/en/dashboard.json'
 import enErrors from '@/i18n/locales/en/errors.json'
 import enExams from '@/i18n/locales/en/exams.json'
+import enFees from '@/i18n/locales/en/fees.json'
 import enImports from '@/i18n/locales/en/imports.json'
 import enResults from '@/i18n/locales/en/results.json'
 import enSettings from '@/i18n/locales/en/settings.json'
@@ -43,6 +44,7 @@ import faCommon from '@/i18n/locales/fa/common.json'
 import faDashboard from '@/i18n/locales/fa/dashboard.json'
 import faErrors from '@/i18n/locales/fa/errors.json'
 import faExams from '@/i18n/locales/fa/exams.json'
+import faFees from '@/i18n/locales/fa/fees.json'
 import faImports from '@/i18n/locales/fa/imports.json'
 import faResults from '@/i18n/locales/fa/results.json'
 import faSettings from '@/i18n/locales/fa/settings.json'
@@ -60,6 +62,7 @@ import psCommon from '@/i18n/locales/ps/common.json'
 import psDashboard from '@/i18n/locales/ps/dashboard.json'
 import psErrors from '@/i18n/locales/ps/errors.json'
 import psExams from '@/i18n/locales/ps/exams.json'
+import psFees from '@/i18n/locales/ps/fees.json'
 import psImports from '@/i18n/locales/ps/imports.json'
 import psResults from '@/i18n/locales/ps/results.json'
 import psSettings from '@/i18n/locales/ps/settings.json'
@@ -88,6 +91,7 @@ export const NAMESPACES = [
   'attendance',
   'exams',
   'results',
+  'fees',
 ] as const
 
 export const resources = {
@@ -109,6 +113,7 @@ export const resources = {
     attendance: enAttendance,
     exams: enExams,
     results: enResults,
+    fees: enFees,
   },
   fa: {
     common: faCommon,
@@ -128,6 +133,7 @@ export const resources = {
     attendance: faAttendance,
     exams: faExams,
     results: faResults,
+    fees: faFees,
   },
   ps: {
     common: psCommon,
@@ -147,6 +153,7 @@ export const resources = {
     attendance: psAttendance,
     exams: psExams,
     results: psResults,
+    fees: psFees,
   },
 } as const
 

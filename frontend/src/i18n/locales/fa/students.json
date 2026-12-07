@@ -177,7 +177,8 @@
       "enrollments": "سابقهٔ شمولیت",
       "documents": "اسناد",
       "attendance": "حاضری",
-      "results": "نتایج"
+      "results": "نتایج",
+      "fees": "فیس"
     },
     "sonOf": "فرزند {{father}}",
     "daughterOf": "دختر {{father}}",
