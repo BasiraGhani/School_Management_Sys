@@ -12,7 +12,7 @@ from typing import Annotated, Any
 
 from fastapi import Depends, Request
 from sqlalchemy import Engine, MetaData, create_engine, event
-from sqlalchemy.engine.interfaces import DBAPIConnection
+from sqlalchemy.engine.interfaces import DBAPIConnection, ExceptionContext
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 from sqlalchemy.pool import ConnectionPoolEntry
@@ -43,6 +43,15 @@ class TimestampMixin:
     )
 
 
+def database_url(url: str) -> str:
+    """`url` with PostgreSQL pointed at psycopg 3, the driver this project installs:
+    `postgres://` and `postgresql://` become `postgresql+psycopg://`."""
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix) :]
+    return url
+
+
 def create_db_engine(url: str, **kwargs: Any) -> Engine:
     """Engine for `url`. On SQLite, enables foreign keys and WAL, and fixes transaction handling.
 
@@ -50,10 +59,31 @@ def create_db_engine(url: str, **kwargs: Any) -> Engine:
     out of exception messages and therefore out of the logs (CLAUDE.md rule 26).
     """
     kwargs.setdefault("hide_parameters", True)
-    engine = create_engine(url, **kwargs)
+    engine = create_engine(database_url(url), **kwargs)
     if engine.dialect.name == "sqlite":
         _configure_sqlite(engine)
+    if engine.dialect.name == "postgresql":
+        _hide_error_details(engine)
     return engine
+
+
+def _hide_error_details(engine: Engine) -> None:
+    """PostgreSQL puts the offending values into its error text (`DETAIL:  Key (username)=(…)
+    already exists`), past `hide_parameters`, and from there into tracebacks and logs
+    (CLAUDE.md rule 26). Keep only the primary message, on the driver's exception and on the
+    SQLAlchemy exception that wraps it; the exception types stay the same."""
+
+    @event.listens_for(engine, "handle_error")
+    def _strip_detail(context: ExceptionContext) -> None:
+        original = context.original_exception
+        diag = getattr(original, "diag", None)
+        if diag is None or not getattr(diag, "message_detail", None):
+            return
+        original.args = (diag.message_primary or type(original).__name__,)
+        wrapped = context.sqlalchemy_exception
+        if wrapped is not None:
+            name = f"{type(original).__module__}.{type(original).__name__}"
+            wrapped.args = (f"({name}) {original}",)
 
 
 def _configure_sqlite(engine: Engine) -> None:

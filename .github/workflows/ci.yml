@@ -18,10 +18,27 @@ concurrency:
 
 jobs:
   backend:
-    name: Backend
+    # The whole suite runs on both databases (P9-01, NFR-PORT-1).
+    name: Backend (${{ matrix.database }})
     runs-on: ubuntu-latest
     # The test suite takes over 12 minutes on GitHub's runners; leave room for it to grow.
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [sqlite, postgres]
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sayeq_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      # Empty for SQLite: the tests then use a temporary SQLite file.
+      TEST_DATABASE_URL: ${{ matrix.database == 'postgres' && 'postgresql://postgres:postgres@localhost:5432/sayeq_test' || '' }}
     defaults:
       run:
         working-directory: backend
@@ -54,7 +71,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: backend-coverage
+          name: backend-coverage-${{ matrix.database }}
           path: backend/coverage.xml
           if-no-files-found: ignore
 

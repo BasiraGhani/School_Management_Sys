@@ -1,0 +1,24 @@
+# PostgreSQL for development and for running the tests against it (P9-01).
+#   docker compose -f docker-compose.dev.yml up -d
+#   DATABASE_URL=postgresql://sayeq:sayeq@localhost:5432/sayeq          (the app)
+#   TEST_DATABASE_URL=postgresql://sayeq:sayeq@localhost:5432/sayeq_test (the tests; emptied on each run)
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: sayeq
+      POSTGRES_PASSWORD: sayeq
+      POSTGRES_DB: sayeq
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./scripts/postgres-init.sql:/docker-entrypoint-initdb.d/10-test-database.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sayeq"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  postgres-data:

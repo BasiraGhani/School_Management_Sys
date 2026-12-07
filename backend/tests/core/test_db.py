@@ -6,21 +6,24 @@ import pytest
 from alembic import command
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import Column, Engine, ForeignKey, Integer, MetaData, String, Table, select
+from sqlalchemy import Column, ForeignKey, Integer, MetaData, String, Table, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
-from app.core.db import Base, DbSession, TimestampMixin
+from app.core.db import Base, DbSession, TimestampMixin, create_db_engine
 from app.core.errors import Conflict
 from app.core.sequences import SequenceCounter, next_sequence
 from app.main import create_app
 from tests.conftest import make_alembic_config, make_settings, sqlite_url
 
 
-def test_sqlite_pragmas_are_set_on_every_connection(engine: Engine) -> None:
+def test_sqlite_pragmas_are_set_on_every_connection(tmp_path: Path) -> None:
+    # Its own SQLite file: this is about SQLite whatever database the suite runs on.
+    engine = create_db_engine(sqlite_url(tmp_path / "pragmas.db"))
     with engine.connect() as connection:
         assert connection.exec_driver_sql("PRAGMA foreign_keys").scalar() == 1
         assert connection.exec_driver_sql("PRAGMA journal_mode").scalar() == "wal"
+    engine.dispose()
 
 
 def test_dangling_foreign_key_is_rejected_on_sqlite(db_session: Session) -> None:
@@ -50,6 +53,9 @@ def test_database_errors_do_not_reveal_parameter_values(db_session: Session) -> 
         db_session.flush()
 
     assert "secret-value-123" not in str(excinfo.value)
+    # Nor in the driver's own exception, which a logged traceback prints as the cause.
+    assert "secret-value-123" not in str(excinfo.value.orig)
+    assert "secret-value-123" not in str(excinfo.value.__cause__)
 
 
 def test_naming_convention_names_constraints() -> None:

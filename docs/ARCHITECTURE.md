@@ -184,7 +184,7 @@ Implementation (`core/scope.py`): a user is a teacher through `staff.user_id`; a
 
 A test walks `app.routes` and fails if any route outside an explicit allowlist (`/health`, `/auth/login`, `/auth/refresh`, `/settings/public`, `GET /settings/logo`) lacks an authentication dependency. It uses FastAPI's `iter_route_contexts`, which descends into included routers and reports each route's full path and effective dependencies (router-level ones included); the allowlist is per method. The interactive docs routes are skipped (they do not exist in production). See `tests/test_auth_guard.py`.
 
-## 5. Database portability (SQLite now, PostgreSQL later)
+## 5. Database portability (SQLite and PostgreSQL)
 
 - SQLAlchemy 2.0 typed ORM only (`Mapped[...]`, `mapped_column`, `select()`). No raw SQL in application code.
 - Allowed column types: `Integer`, `BigInteger`, `String(n)`, `Text`, `Boolean`, `Date`, `Time`, `UTCDateTime`, `JSON`. Enumerations are Python `StrEnum` stored as strings (`Enum(..., native_enum=False)`).
@@ -203,7 +203,10 @@ A test walks `app.routes` and fails if any route outside an explicit allowlist (
 - Nothing may depend on SQLite behaviour: loose typing, `rowid`, lax foreign keys, `AUTOINCREMENT` gaps, or its date functions. Date arithmetic happens in Python.
 - Text search uses `ilike` on a normalised `search_text` column, not full-text extensions.
 - Human-facing running numbers come from the `sequences` table through `next_sequence(db, key)`, which reads and increments inside the request transaction (`with_for_update()` so PostgreSQL locks the row). Services get a formatted number from `settings.service.next_number(db, kind)` (admission, staff, invoice, receipt): it applies the school's template, uses the current year in the school's calendar for `{year}` (a template with `{year}` counts from 1 again each year), and skips numbers already taken.
-- `DATABASE_URL` selects the database. The PostgreSQL driver is `psycopg` (v3).
+- `DATABASE_URL` selects the database. The PostgreSQL driver is `psycopg` (v3); `postgresql://` and `postgres://` URLs are turned into `postgresql+psycopg://` by `core.db.database_url` (used by the engine and by Alembic).
+- `next_sequence` reads the locked counter with `populate_existing`, so a transaction that waited for the lock sees the value the previous one committed, not a copy its session already held. A test runs it from several sessions at once on PostgreSQL.
+- The tests run on SQLite by default and on PostgreSQL when `TEST_DATABASE_URL` is set (its `public` schema is dropped and rebuilt, then the migrations run); the CI runs the backend job for both (a `postgres:17` service). Tests that need PostgreSQL itself live in `tests/postgres/` and are skipped on SQLite.
+- Moving an installation: `scripts/sqlite_to_postgres.py` (logic in `app/dbcopy.py`), described in `docs/POSTGRES_MIGRATION.md`.
 
 ## 6. Calendar, time and localisation
 
