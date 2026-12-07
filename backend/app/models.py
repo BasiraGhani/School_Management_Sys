@@ -14,6 +14,7 @@ from app.modules.classes.models import GradeLevel, Section, Shift
 from app.modules.documents.models import StudentDocument
 from app.modules.enrollments.models import Enrollment
 from app.modules.exams.models import Exam
+from app.modules.expenses.models import Expense, ExpenseCategory
 from app.modules.fees.models import FeePlan, FeeType, StudentDiscount
 from app.modules.invoices.models import Invoice, InvoiceLine
 from app.modules.marks.models import Mark, MarkSheet
@@ -36,6 +37,8 @@ __all__ = [
     "Base",
     "Enrollment",
     "Exam",
+    "Expense",
+    "ExpenseCategory",
     "FeePlan",
     "FeeType",
     "GradeLevel",

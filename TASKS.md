@@ -24,7 +24,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 4 Staff and timetable | 5 / 5 |
 | 5 Attendance | 5 / 5 |
 | 6 Exams and results | 6 / 7 |
-| 7 Fees and finance | 4 / 10 |
+| 7 Fees and finance | 5 / 10 |
 | 8 Dashboard and reports | 0 / 3 |
 | 9 Hardening and production | 0 / 6 |
 
@@ -725,7 +725,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - Report endpoints stay within a fixed query count for 50 sections.
 
 ### P7-05 · Expenses API · S
-- [ ] Not started
+- [x] Done 2026-12-06
 - **Depends on:** P1-05
 - **Refs:** FR-EXP-1…3; DATA_MODEL expense_categories, expenses
 - **Scope**
