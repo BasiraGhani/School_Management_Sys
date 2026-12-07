@@ -594,6 +594,109 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/expense-categories': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Categories
+     * @description By name; `active` filters.
+     */
+    get: operations['list_categories_api_v1_expense_categories_get']
+    put?: never
+    /** Create Category */
+    post: operations['create_category_api_v1_expense_categories_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/expense-categories/{category_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Category */
+    get: operations['read_category_api_v1_expense_categories__category_id__get']
+    put?: never
+    post?: never
+    /**
+     * Delete Category
+     * @description 409 `has_dependents` when an expense uses it: deactivate it instead.
+     */
+    delete: operations['delete_category_api_v1_expense_categories__category_id__delete']
+    options?: never
+    head?: never
+    /** Update Category */
+    patch: operations['update_category_api_v1_expense_categories__category_id__patch']
+    trace?: never
+  }
+  '/api/v1/expenses': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Expenses
+     * @description Newest expense date first.
+     */
+    get: operations['list_expenses_api_v1_expenses_get']
+    put?: never
+    /** Create Expense */
+    post: operations['create_expense_api_v1_expenses_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/expenses/{expense_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Expense */
+    get: operations['read_expense_api_v1_expenses__expense_id__get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    /**
+     * Update Expense
+     * @description Only by whoever entered it, on the day they entered it (403 `edit_window_closed`);
+     *     afterwards void it and enter it again.
+     */
+    patch: operations['update_expense_api_v1_expenses__expense_id__patch']
+    trace?: never
+  }
+  '/api/v1/expenses/{expense_id}/void': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Void Expense */
+    post: operations['void_expense_api_v1_expenses__expense_id__void_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/fee-plans': {
     parameters: {
       query?: never
@@ -2564,6 +2667,30 @@ export interface components {
      * @enum {string}
      */
     CalendarKind: 'jalali' | 'gregorian'
+    /** CategoryCreate */
+    CategoryCreate: {
+      /** Name */
+      name: string
+    }
+    /** CategoryRead */
+    CategoryRead: {
+      /** Id */
+      id: number
+      /** Is Active */
+      is_active: boolean
+      /** Name */
+      name: string
+    }
+    /**
+     * CategoryUpdate
+     * @description PATCH: omitted fields are unchanged. Deactivate a category that is in use.
+     */
+    CategoryUpdate: {
+      /** Is Active */
+      is_active?: boolean | null
+      /** Name */
+      name?: string | null
+    }
     /** ChangePasswordRequest */
     ChangePasswordRequest: {
       /** Current Password */
@@ -2957,6 +3084,98 @@ export interface components {
       start_date?: string | null
       /** Term Id */
       term_id?: number | null
+    }
+    /** ExpenseCreate */
+    ExpenseCreate: {
+      /**
+       * Amount
+       * @description Whole amount in the school's currency.
+       */
+      amount: number
+      /** Category Id */
+      category_id: number
+      /** Description */
+      description: string
+      /**
+       * Expense Date
+       * Format: date
+       */
+      expense_date: string
+      /** Payee */
+      payee?: string | null
+      /** Reference */
+      reference?: string | null
+    }
+    /** ExpenseRead */
+    ExpenseRead: {
+      /** Amount */
+      amount: number
+      /** Category Id */
+      category_id: number
+      /** Category Name */
+      category_name: string
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /**
+       * Created By
+       * @description Full name of who entered it.
+       */
+      created_by: string
+      /** Description */
+      description: string
+      /**
+       * Editable
+       * @description Whether the caller may still edit it (see PATCH).
+       */
+      editable: boolean
+      /**
+       * Expense Date
+       * Format: date
+       */
+      expense_date: string
+      /** Id */
+      id: number
+      /** Payee */
+      payee: string | null
+      /** Reference */
+      reference: string | null
+      status: components['schemas']['ExpenseStatus']
+      /** Void Reason */
+      void_reason: string | null
+      /** Voided By */
+      voided_by: string | null
+    }
+    /**
+     * ExpenseStatus
+     * @enum {string}
+     */
+    ExpenseStatus: 'valid' | 'void'
+    /**
+     * ExpenseUpdate
+     * @description PATCH, only by its creator on the day it was entered; afterwards void it and enter it
+     *     again.
+     */
+    ExpenseUpdate: {
+      /** Amount */
+      amount?: number | null
+      /** Category Id */
+      category_id?: number | null
+      /** Description */
+      description?: string | null
+      /** Expense Date */
+      expense_date?: string | null
+      /** Payee */
+      payee?: string | null
+      /** Reference */
+      reference?: string | null
+    }
+    /** ExpenseVoid */
+    ExpenseVoid: {
+      /** Reason */
+      reason: string
     }
     /**
      * FeeFrequency
@@ -3616,6 +3835,17 @@ export interface components {
       /** Total */
       total: number
     }
+    /** Page[CategoryRead] */
+    Page_CategoryRead_: {
+      /** Items */
+      items: components['schemas']['CategoryRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
     /** Page[CurriculumItemRead] */
     Page_CurriculumItemRead_: {
       /** Items */
@@ -3675,6 +3905,17 @@ export interface components {
     Page_ExamRead_: {
       /** Items */
       items: components['schemas']['ExamRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[ExpenseRead] */
+    Page_ExpenseRead_: {
+      /** Items */
+      items: components['schemas']['ExpenseRead'][]
       /** Page */
       page: number
       /** Page Size */
@@ -7117,6 +7358,337 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['ExamRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_categories_api_v1_expense_categories_get: {
+    parameters: {
+      query?: {
+        active?: boolean | null
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_CategoryRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_category_api_v1_expense_categories_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CategoryCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CategoryRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_category_api_v1_expense_categories__category_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        category_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CategoryRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  delete_category_api_v1_expense_categories__category_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        category_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_category_api_v1_expense_categories__category_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        category_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CategoryUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CategoryRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_expenses_api_v1_expenses_get: {
+    parameters: {
+      query?: {
+        date_from?: string | null
+        date_to?: string | null
+        category_id?: number | null
+        status?: components['schemas']['ExpenseStatus'] | null
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_ExpenseRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_expense_api_v1_expenses_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ExpenseCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ExpenseRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_expense_api_v1_expenses__expense_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        expense_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ExpenseRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_expense_api_v1_expenses__expense_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        expense_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ExpenseUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ExpenseRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  void_expense_api_v1_expenses__expense_id__void_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        expense_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ExpenseVoid']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ExpenseRead']
         }
       }
       /** @description Validation Error */
