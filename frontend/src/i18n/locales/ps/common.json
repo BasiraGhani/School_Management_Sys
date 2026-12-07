@@ -27,7 +27,9 @@
     "collect": "د پیسو اخیستل",
     "payments": "تادیې",
     "outstanding": "پاتې فیسونه",
-    "defaulters": "پوروړي"
+    "defaulters": "پوروړي",
+    "expenses": "لګښتونه",
+    "payroll": "معاشونه"
   },
   "shell": {
     "openNavigation": "مینو پرانیستل",

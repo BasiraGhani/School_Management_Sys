@@ -27,7 +27,9 @@
     "collect": "Collect a payment",
     "payments": "Payments",
     "outstanding": "Outstanding fees",
-    "defaulters": "Defaulters"
+    "defaulters": "Defaulters",
+    "expenses": "Expenses",
+    "payroll": "Payroll"
   },
   "shell": {
     "openNavigation": "Open menu",

@@ -27,7 +27,9 @@
     "collect": "دریافت پول",
     "payments": "پرداخت‌ها",
     "outstanding": "فیس‌های باقی‌مانده",
-    "defaulters": "بدهکاران"
+    "defaulters": "بدهکاران",
+    "expenses": "مصارف",
+    "payroll": "معاشات"
   },
   "shell": {
     "openNavigation": "باز کردن مینو",

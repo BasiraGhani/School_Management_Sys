@@ -28,6 +28,8 @@ import enErrors from '@/i18n/locales/en/errors.json'
 import enExams from '@/i18n/locales/en/exams.json'
 import enFees from '@/i18n/locales/en/fees.json'
 import enPayments from '@/i18n/locales/en/payments.json'
+import enExpenses from '@/i18n/locales/en/expenses.json'
+import enPayroll from '@/i18n/locales/en/payroll.json'
 import enImports from '@/i18n/locales/en/imports.json'
 import enResults from '@/i18n/locales/en/results.json'
 import enSettings from '@/i18n/locales/en/settings.json'
@@ -47,6 +49,8 @@ import faErrors from '@/i18n/locales/fa/errors.json'
 import faExams from '@/i18n/locales/fa/exams.json'
 import faFees from '@/i18n/locales/fa/fees.json'
 import faPayments from '@/i18n/locales/fa/payments.json'
+import faExpenses from '@/i18n/locales/fa/expenses.json'
+import faPayroll from '@/i18n/locales/fa/payroll.json'
 import faImports from '@/i18n/locales/fa/imports.json'
 import faResults from '@/i18n/locales/fa/results.json'
 import faSettings from '@/i18n/locales/fa/settings.json'
@@ -66,6 +70,8 @@ import psErrors from '@/i18n/locales/ps/errors.json'
 import psExams from '@/i18n/locales/ps/exams.json'
 import psFees from '@/i18n/locales/ps/fees.json'
 import psPayments from '@/i18n/locales/ps/payments.json'
+import psExpenses from '@/i18n/locales/ps/expenses.json'
+import psPayroll from '@/i18n/locales/ps/payroll.json'
 import psImports from '@/i18n/locales/ps/imports.json'
 import psResults from '@/i18n/locales/ps/results.json'
 import psSettings from '@/i18n/locales/ps/settings.json'
@@ -96,6 +102,8 @@ export const NAMESPACES = [
   'results',
   'fees',
   'payments',
+  'expenses',
+  'payroll',
 ] as const
 
 export const resources = {
@@ -119,6 +127,8 @@ export const resources = {
     results: enResults,
     fees: enFees,
     payments: enPayments,
+    expenses: enExpenses,
+    payroll: enPayroll,
   },
   fa: {
     common: faCommon,
@@ -140,6 +150,8 @@ export const resources = {
     results: faResults,
     fees: faFees,
     payments: faPayments,
+    expenses: faExpenses,
+    payroll: faPayroll,
   },
   ps: {
     common: psCommon,
@@ -161,6 +173,8 @@ export const resources = {
     results: psResults,
     fees: psFees,
     payments: psPayments,
+    expenses: psExpenses,
+    payroll: psPayroll,
   },
 } as const
 
