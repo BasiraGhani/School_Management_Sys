@@ -441,6 +441,47 @@ def test_export_in_english_is_left_to_right(
     assert [r[1] for r in rows[1:]] == ["Bashir", "زهرا", "علی"]
 
 
+def test_columns_choose_and_order_what_is_exported(
+    client: TestClient, headers: H, school: dict[str, Any]
+) -> None:
+    send(client, headers[Role.REGISTRAR], xlsx(GOOD), dry_run=False)
+    params = {"lang": "en", "sort": "name", "columns": ["class", "first_name", "guardian_phone"]}
+
+    exported = client.get(f"{STUDENTS}/export", headers=headers[Role.REGISTRAR], params=params)
+    listed = client.get(f"{STUDENTS}/list-report", headers=headers[Role.REGISTRAR], params=params)
+
+    rows = list(
+        load_workbook(io.BytesIO(exported.content)).worksheets[0].iter_rows(values_only=True)
+    )
+    assert rows[0] == ("Class", "First name", "Guardian's phone")
+    report = listed.json()
+    assert [c["key"] for c in report["columns"]] == ["class", "first_name", "guardian_phone"]
+    assert [c["label"] for c in report["columns"]] == list(rows[0])
+    assert [tuple(r) for r in report["rows"]] == [
+        tuple("" if v is None else v for v in r) for r in rows[1:]
+    ]
+    assert (report["language"], report["limited"]) == ("en", False)
+
+
+@pytest.mark.parametrize("columns", [["nickname"], ["class", "class"]])
+def test_unknown_or_repeated_columns_are_refused(
+    client: TestClient, headers: H, columns: list[str]
+) -> None:
+    for path in ("export", "list-report"):
+        response = client.get(
+            f"{STUDENTS}/{path}", headers=headers[Role.REGISTRAR], params={"columns": columns}
+        )
+        assert ("columns", "invalid_choice") in {
+            (f["field"], f["code"]) for f in response.json()["error"]["details"]["fields"]
+        }
+
+
+def test_the_list_report_needs_students_read(client: TestClient, headers: H) -> None:
+    response = client.get(f"{STUDENTS}/list-report", headers=headers[Role.TEACHER])
+
+    assert response.status_code == 403
+
+
 # --- rule 28 ----------------------------------------------------------------------------------
 
 

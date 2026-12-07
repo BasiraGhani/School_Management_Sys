@@ -31,7 +31,8 @@
     "expenses": "لګښتونه",
     "payroll": "معاشونه",
     "collections": "ترلاسه شوې پیسې",
-    "incomeExpense": "عاید او لګښت"
+    "incomeExpense": "عاید او لګښت",
+    "reports": "راپورونه"
   },
   "shell": {
     "openNavigation": "مینو پرانیستل",

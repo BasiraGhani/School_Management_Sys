@@ -57,6 +57,14 @@ import {
   PrintReportCardsPage,
   PrintResultsSheetPage,
 } from '@/features/results/pages/PrintResultsPages'
+import { CertificateTemplatesPage } from '@/features/reports/pages/CertificateTemplatesPage'
+import { PrintCertificatePage } from '@/features/reports/pages/PrintCertificatePage'
+import { PrintIdCardsPage } from '@/features/reports/pages/PrintIdCardsPage'
+import { ReportsHubPage } from '@/features/reports/pages/ReportsHubPage'
+import {
+  PrintStudentListPage,
+  StudentListBuilderPage,
+} from '@/features/reports/pages/StudentListPages'
 import { ResultsPage } from '@/features/results/pages/ResultsPage'
 import { SettingsPage } from '@/features/settings/pages/SettingsPage'
 import { StaffFormPage } from '@/features/staff/pages/StaffFormPage'
@@ -214,6 +222,36 @@ export const routes: RouteObject[] = [
       <RequireAuth>
         <RequirePermission permission="finance_reports:read">
           <PrintIncomeExpensePage />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/print/certificate',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="students:write">
+          <PrintCertificatePage />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/print/id-cards/:sectionId',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="students:read">
+          <PrintIdCardsPage />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/print/students',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="students:read">
+          <PrintStudentListPage />
         </RequirePermission>
       </RequireAuth>
     ),
@@ -414,6 +452,30 @@ export const routes: RouteObject[] = [
         element: (
           <RequirePermission permission="finance_reports:read">
             <IncomeExpensePage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'reports',
+        element: (
+          <RequirePermission permission="reports:read">
+            <ReportsHubPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'reports/students',
+        element: (
+          <RequirePermission permission="students:read">
+            <StudentListBuilderPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'settings/certificates',
+        element: (
+          <RequirePermission permission="settings:manage">
+            <CertificateTemplatesPage />
           </RequirePermission>
         ),
       },

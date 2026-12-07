@@ -135,7 +135,7 @@ def load_timezone(db: Session) -> None:
         clock.set_school_timezone(SchoolSettings(timezone=row.value).timezone)
 
 
-NumberKind = Literal["admission", "staff", "invoice", "receipt"]
+NumberKind = Literal["admission", "staff", "invoice", "receipt", "certificate"]
 
 
 def next_number(
@@ -144,6 +144,7 @@ def next_number(
     *,
     taken: Callable[[str], bool] = lambda _: False,
     year: int | None = None,
+    template: str | None = None,
 ) -> str:
     """The next running number of `kind` in the school's format (FR-SET-4, CLAUDE.md rule 7).
 
@@ -151,9 +152,11 @@ def next_number(
     period year, ARCHITECTURE.md §11). A format with `{year}` counts from
     1 again each year (the sequence key includes the year); one without counts on for ever.
     Numbers for which `taken(number)` is true (entered by hand earlier) are skipped.
+    `template` overrides the school's format (certificates keep theirs with their templates).
     """
     settings = get_school_settings(db)
-    template: str = getattr(settings.number_formats, kind)
+    if template is None:
+        template = str(getattr(settings.number_formats, kind))
     uses_year = "year" in {name for _, name, _, _ in string.Formatter().parse(template)}
     if year is None:
         year, _ = period_of(clock.today(), settings.calendar)

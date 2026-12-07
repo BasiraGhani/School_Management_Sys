@@ -25,7 +25,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 5 Attendance | 5 / 5 |
 | 6 Exams and results | 6 / 7 |
 | 7 Fees and finance | 10 / 10 |
-| 8 Dashboard and reports | 1 / 3 |
+| 8 Dashboard and reports | 2 / 3 |
 | 9 Hardening and production | 0 / 6 |
 
 Update the count for your phase when you tick a task.
@@ -816,7 +816,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - The endpoint stays within a fixed query budget and responds under 500 ms on the demo dataset.
 
 ### P8-02 · Lists, certificates and ID cards · L
-- [ ] Not started
+- [x] Done 2026-12-08
 - **Depends on:** P3-05, P2-05
 - **Refs:** FR-RPT-1…3; NFR-UX-2; ARCH §8
 - **Scope**

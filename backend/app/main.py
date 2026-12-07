@@ -18,6 +18,7 @@ from app.modules.academics.router import router as academics_router
 from app.modules.attendance.router import router as attendance_router
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
+from app.modules.certificates.router import router as certificates_router
 from app.modules.classes.router import router as classes_router
 from app.modules.dashboard.router import router as dashboard_router
 from app.modules.documents.router import router as documents_router
@@ -119,6 +120,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(payroll_router)
     api.include_router(finance_router)
     api.include_router(dashboard_router)
+    api.include_router(certificates_router)
     app.include_router(api)
 
     return app

@@ -17,7 +17,7 @@ Import rules:
 import csv
 import io
 import re
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Any
@@ -33,7 +33,7 @@ from app.core.calendar import from_jalali
 from app.core.errors import ValidationFailed
 from app.core.languages import Language
 from app.core.permissions import Permission, permissions_for
-from app.core.spreadsheet import date_text, style_sheet
+from app.core.spreadsheet import date_text, style_sheet, workbook_bytes
 from app.core.spreadsheet import export_filename as spreadsheet_filename
 from app.core.text import normalize_digits, normalize_search_text
 from app.modules.academics.models import AcademicYear, YearStatus
@@ -658,51 +658,80 @@ LABELS: dict[Language, dict[str, str]] = {
 }
 
 
-def export_students(db: Session, *, language: Language | None, **filters: Any) -> bytes:
-    """The filtered student list as XLSX, labelled in `language` (default: the school's), right
-    to left for Dari and Pashto, dates in the school's calendar."""
+def _check_columns(columns: Sequence[str] | None) -> tuple[str, ...]:
+    """The chosen columns in the order given (default: all); unknown ones are a 422."""
+    if not columns:
+        return EXPORT_COLUMNS
+    unknown = [c for c in columns if c not in EXPORT_COLUMNS]
+    if unknown or len(set(columns)) != len(columns):
+        raise ValidationFailed([{"field": "columns", "code": "invalid_choice"}])
+    return tuple(columns)
+
+
+def student_rows(
+    db: Session,
+    *,
+    language: Language | None,
+    columns: Sequence[str] | None = None,
+    **filters: Any,
+) -> tuple[Language, list[tuple[str, str]], list[list[str | int]], bool]:
+    """The filtered students as rows of the chosen columns: the language used, (key, label) of
+    each column, the rows, and whether the list was cut at EXPORT_LIMIT. Labels and gender and
+    status words are in `language` (default: the school's); dates in the school's calendar."""
     settings = get_school_settings(db)
     lang = language or settings.default_language
     labels = LABELS[lang]
+    chosen = _check_columns(columns)
     stmt = (
         students_query(**filters)
         .options(selectinload(Student.guardian_links).selectinload(StudentGuardian.guardian))
-        .limit(EXPORT_LIMIT)
+        .limit(EXPORT_LIMIT + 1)
     )
     students = list(db.scalars(stmt))
+    limited = len(students) > EXPORT_LIMIT
+    students = students[:EXPORT_LIMIT]
     current = current_enrollments(db, [s.id for s in students])
-
-    workbook = Workbook()
-    sheet = workbook.active
-    assert sheet is not None
-    sheet.title = labels["sheet"]
-    sheet.sheet_view.rightToLeft = lang in (Language.FA, Language.PS)
-    sheet.append([labels[c] for c in EXPORT_COLUMNS])
+    rows: list[list[str | int]] = []
     for s in students:
         enrollment = current.get(s.id)
         primary = next((link.guardian for link in s.guardian_links if link.is_primary), None)
-        sheet.append(
-            [
-                s.admission_no,
-                s.first_name,
-                s.last_name or "",
-                s.father_name,
-                s.grandfather_name or "",
-                labels[s.gender.value],
-                date_text(s.date_of_birth, settings.calendar),
-                s.phone or "",
-                f"{enrollment.grade_level_name} {enrollment.section_name}" if enrollment else "",
-                enrollment.roll_no if enrollment and enrollment.roll_no is not None else "",
-                labels[s.status.value],
-                date_text(s.admission_date, settings.calendar),
-                primary.full_name if primary else "",
-                primary.phone if primary else "",
-            ]
-        )
-    style_sheet(sheet, len(EXPORT_COLUMNS))
-    out = io.BytesIO()
-    workbook.save(out)
-    return out.getvalue()
+        values: dict[str, str | int] = {
+            "admission_no": s.admission_no,
+            "first_name": s.first_name,
+            "last_name": s.last_name or "",
+            "father_name": s.father_name,
+            "grandfather_name": s.grandfather_name or "",
+            "gender": labels[s.gender.value],
+            "date_of_birth": date_text(s.date_of_birth, settings.calendar),
+            "phone": s.phone or "",
+            "class": (
+                f"{enrollment.grade_level_name} {enrollment.section_name}" if enrollment else ""
+            ),
+            "roll_no": enrollment.roll_no if enrollment and enrollment.roll_no is not None else "",
+            "status": labels[s.status.value],
+            "admission_date": date_text(s.admission_date, settings.calendar),
+            "guardian_name": primary.full_name if primary else "",
+            "guardian_phone": primary.phone if primary else "",
+        }
+        rows.append([values[c] for c in chosen])
+    return lang, [(c, labels[c]) for c in chosen], rows, limited
+
+
+def export_students(
+    db: Session,
+    *,
+    language: Language | None,
+    columns: Sequence[str] | None = None,
+    **filters: Any,
+) -> bytes:
+    """The filtered student list as XLSX, right to left for Dari and Pashto."""
+    lang, headers, rows, _ = student_rows(db, language=language, columns=columns, **filters)
+    return workbook_bytes(
+        LABELS[lang]["sheet"],
+        [label for _, label in headers],
+        rows,
+        right_to_left=lang in (Language.FA, Language.PS),
+    )
 
 
 def export_filename() -> str:

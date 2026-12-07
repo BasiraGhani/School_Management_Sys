@@ -1,7 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { FileBadge } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Controller, useForm, type FieldErrors } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { z } from 'zod'
 
 import { FormField } from '@/components/FormField'
@@ -79,11 +81,23 @@ function tabsWithErrors(errors: FieldErrors): Set<Tab> {
 /** School settings in four tabs (FR-SET-1…4). Admin only (`settings:manage`). */
 export function SettingsPage() {
   const { t } = useTranslation('settings')
+  const { t: tReports } = useTranslation('reports')
   const settings = useSettings()
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t('title')} description={t('description')} />
+      <PageHeader
+        title={t('title')}
+        description={t('description')}
+        actions={
+          <Button asChild variant="outline">
+            <Link to="/settings/certificates">
+              <FileBadge aria-hidden="true" />
+              {tReports('templates.open')}
+            </Link>
+          </Button>
+        }
+      />
       {settings.isPending ? (
         <div className="flex flex-col gap-3" aria-busy="true">
           <Skeleton className="h-9 w-80" />

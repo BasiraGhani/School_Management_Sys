@@ -30,3 +30,19 @@ class ImportReport(BaseModel):
     enrolled: int
     errors: list[RowIssue]
     warnings: list[RowIssue]
+
+
+class ListColumn(BaseModel):
+    key: str
+    label: str
+
+
+class StudentList(BaseModel):
+    """The students of a list report, as the spreadsheet has them, for printing (P8-02)."""
+
+    language: str
+    columns: list[ListColumn]
+    rows: list[list[str | int]]
+    limited: bool = Field(
+        description="True when there were more than 20,000 and the rest were left out."
+    )
