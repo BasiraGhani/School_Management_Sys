@@ -146,10 +146,13 @@ def _counts(connection: Connection) -> dict[str, int]:
 
 
 def _upload_files(directory: Path) -> Iterator[tuple[Path, str]]:
-    """(path, archive name) for every file under `directory`, in a stable order."""
+    """(path, archive name) for every file under `directory`, in a stable order; a staging
+    folder left by an interrupted restore is skipped."""
     if not directory.is_dir():
         return
     for path in sorted(directory.rglob("*")):
+        if path.relative_to(directory).parts[0] == STAGING:
+            continue
         if path.is_file() and not path.is_symlink():
             yield path, f"{UPLOADS}/{path.relative_to(directory).as_posix()}"
 
@@ -350,14 +353,24 @@ def _check_revision(revision: str) -> None:
 
 
 def restore_archive(path: Path, settings: Settings) -> RestoreReport:
-    """Replace the database and the upload folder with the archive's contents.
+    """Replace the database and the upload folder's contents with the archive's.
 
     The application must be stopped. The database must be of the kind the backup was taken
     from. Afterwards, run `alembic upgrade head` if the application is newer than the backup.
+
+    The uploaded files are extracted first, into a staging folder inside the upload folder (the
+    same disk, and in Docker the same volume), so a problem with them stops the restore before
+    the database is touched. The upload folder itself is kept, because in Docker it is a mount
+    point that cannot be removed or renamed; only what is in it is replaced.
     """
-    engine = create_db_engine(settings.DATABASE_URL)
     try:
-        with zipfile.ZipFile(path) as archive:
+        archive = zipfile.ZipFile(path)
+    except (zipfile.BadZipFile, OSError) as exc:
+        raise BackupError(f"Cannot read {path.name}: {exc}") from None
+    engine = create_db_engine(settings.DATABASE_URL)
+    staging: Path | None = None
+    try:
+        with archive:
             manifest = read_manifest(archive)
             if manifest.database != engine.dialect.name:
                 raise BackupError(
@@ -366,6 +379,7 @@ def restore_archive(path: Path, settings: Settings) -> RestoreReport:
                     "PostgreSQL afterwards, use scripts/sqlite_to_postgres.py."
                 )
             _check_revision(manifest.revision)
+            staging = _stage_uploads(archive, settings.UPLOAD_DIR)
             with tempfile.TemporaryDirectory(prefix="sayeq-restore-") as folder:
                 database = Path(archive.extract(DATABASE_MEMBER[manifest.database], folder))
                 engine.dispose()
@@ -389,11 +403,14 @@ def restore_archive(path: Path, settings: Settings) -> RestoreReport:
                     )
             with engine.connect() as connection:
                 report = RestoreReport(manifest=manifest, counts=_counts(connection))
-            _restore_uploads(archive, settings.UPLOAD_DIR)
+            _swap_uploads(staging, settings.UPLOAD_DIR)
+            staging = None
     except (zipfile.BadZipFile, OSError) as exc:
-        raise BackupError(f"Cannot read {path.name}: {exc}") from None
+        raise BackupError(f"The restore failed: {exc}") from None
     finally:
         engine.dispose()
+        if staging is not None:
+            shutil.rmtree(staging, ignore_errors=True)
     return report
 
 
@@ -408,23 +425,38 @@ def _restore_sqlite(source_file: Path, target_file: Path) -> None:
         source.close()
 
 
-def _restore_uploads(archive: zipfile.ZipFile, upload_dir: Path) -> None:
-    """Swap the upload folder for the archive's: extract beside it, then replace it."""
-    staging = upload_dir.with_name(f".{upload_dir.name}.restoring")
+STAGING = ".restoring"
+
+
+def _stage_uploads(archive: zipfile.ZipFile, upload_dir: Path) -> Path:
+    """Extract the archive's uploads into `upload_dir/.restoring`."""
+    staging = upload_dir / STAGING
     if staging.exists():
         shutil.rmtree(staging)
     staging.mkdir(parents=True)
     prefix = f"{UPLOADS}/"
     for info in archive.infolist():
         if info.filename.startswith(prefix) and not info.is_dir():
-            relative = info.filename[len(prefix) :]
-            destination = staging / relative
+            destination = staging / info.filename[len(prefix) :]
             destination.parent.mkdir(parents=True, exist_ok=True)
             with archive.open(info) as source, destination.open("wb") as out:
                 shutil.copyfileobj(source, out)
-    if upload_dir.exists():
-        shutil.rmtree(upload_dir)
-    staging.rename(upload_dir)
+    return staging
+
+
+def _swap_uploads(staging: Path, upload_dir: Path) -> None:
+    """Delete what is in `upload_dir` (except the staging folder), then move the staged files
+    in. Moves within one disk are renames, so this is quick and needs no extra space."""
+    for entry in upload_dir.iterdir():
+        if entry == staging:
+            continue
+        if entry.is_dir() and not entry.is_symlink():
+            shutil.rmtree(entry)
+        else:
+            entry.unlink()
+    for entry in staging.iterdir():
+        entry.rename(upload_dir / entry.name)
+    staging.rmdir()
 
 
 def database_size(engine: Engine) -> int:

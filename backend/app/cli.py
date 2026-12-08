@@ -203,8 +203,9 @@ def _restore(args: argparse.Namespace) -> int:
     sys.stdout.write(
         f"Restored {sum(report.counts.values())} rows in {len(report.counts)} tables and "
         f"{manifest.uploads} uploaded files; the counts match the backup.\n"
-        "If this version of the application is newer than the backup, run "
-        "`uv run alembic upgrade head` before starting it.\n"
+        "If this version of the application is newer than the backup, its database changes "
+        "are applied when it starts in Docker; otherwise run `uv run alembic upgrade head` "
+        "before starting it.\n"
     )
     return 0
 

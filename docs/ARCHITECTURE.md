@@ -126,7 +126,7 @@ Every response carries an `X-Request-ID` header (a safe incoming value is reused
 ### 4.1a HTTP security
 
 - `SecurityHeadersMiddleware` (`core/middleware.py`) adds to every API response: `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'` (the interactive docs, development only, get a policy that lets them load), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy: same-origin`, and in production `Strict-Transport-Security`. Headers a route set itself are kept.
-- The SPA's headers are defined once in `frontend/security-headers.ts` (CSP: everything from `'self'`; inline styles allowed for Radix UI and sonner; images also `data:`/`blob:`; no eval, so Zod runs `jitless`). `npm run preview` serves the build with them; the production reverse proxy must send the same.
+- The SPA's headers are defined once in `frontend/security-headers.ts` (CSP: everything from `'self'`; inline styles allowed for Radix UI and sonner; images also `data:`/`blob:`; no eval, so Zod runs `jitless`). `npm run preview` serves the build with them, and the production web server (`frontend/Caddyfile`) sends the same, checked by `scripts/caddyfile.test.mjs`.
 - CORS is off unless `CORS_ORIGINS` is set (frontend and API normally share one origin). Origins must be exact (`scheme://host[:port]`), `https` in production; methods and request headers are listed, credentials allowed.
 - With `ENV=production` the app refuses to start with a default, known or short (< 32 characters) `SECRET_KEY` or a plain-HTTP origin; API docs and the OpenAPI schema are off and the refresh cookie is `Secure`.
 - Request bodies refuse unknown fields (`extra="forbid"` on every request model; `tests/test_request_models.py`). Exported spreadsheets never contain formulas (`core.spreadsheet.never_formulas`).
@@ -371,3 +371,14 @@ The engine is a pure module (`modules/results/engine.py`) taking plain data clas
 - Rule engines (results, invoicing, allocation, promotion, payroll) are tested as units with tables of cases.
 - A migration test upgrades an empty database to head, downgrades to base, and checks that models and migrations match.
 - Frontend: Vitest and React Testing Library for shared components, form validation and logic in `lib/`. Playwright smoke tests arrive in Phase 9.
+
+## 14. Deployment
+
+Production runs as the Docker Compose stack in `docker-compose.yml` (`docs/DEPLOYMENT.md`):
+
+- `web`: `frontend/Dockerfile` builds the app (`npm run build`, including the offline check) and serves `dist/` with Caddy (`frontend/Caddyfile`): HTTPS for `SITE_ADDRESS`, with `TLS_MODE` either `internal` (Caddy's local certificate authority, for a LAN with no internet; its root certificate is installed on the school's devices) or an e-mail address (Let's Encrypt); HTTP redirects to HTTPS; `/api/*` is proxied to `backend:8000`; any other path falls back to `index.html`; hashed `/assets/*` are cached for a year, everything else revalidated; the SPA's security headers and HSTS are added (API responses keep the backend's own).
+- `backend`: `backend/Dockerfile` (Python slim on Debian trixie, dependencies from `uv.lock` with uv, `postgresql-client-17` for backups, non-root user 10001). `docker/entrypoint.sh serve` runs `alembic upgrade head` and then a single uvicorn process (one process: the rate limits and backup lock are in memory) with `--proxy-headers`. Volumes `/data/uploads` and `/data/backups`.
+- `backup`: the same image running `scheduled-backup`, which runs `python -m app.cli backup` daily at `BACKUP_TIME` in `TIMEZONE`.
+- `db`: `postgres:17.12`.
+- `db`, `backend` and `backup` are only on an internal network (no route out); `web` is also on `edge`, which publishes ports 80/443. Settings come from `.env` (`.env.example`). Images are tagged `sayeq-backend:<SAYEQ_VERSION>` and `sayeq-web:<SAYEQ_VERSION>`; for an offline server they are moved with `docker save`/`docker load`.
+- `scripts/deploy-smoke.sh` (CI job `deploy`) builds the images, starts a throwaway stack and checks the login page and headers over HTTPS, the first admin, sign-in with a `Secure` cookie, that the API has no internet route, and a backup.

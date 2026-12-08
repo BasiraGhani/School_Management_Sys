@@ -5,6 +5,7 @@
 #   scripts/ci.sh backend     backend only
 #   scripts/ci.sh frontend    frontend only (includes the API-types check, which needs uv)
 #   scripts/ci.sh audit       dependency audit only (scripts/audit.sh; needs network access)
+#   scripts/ci.sh deploy      production stack smoke test only (scripts/deploy-smoke.sh; Docker)
 #
 # Note: `npm ci` reinstalls frontend/node_modules from package-lock.json, like CI does.
 
@@ -47,7 +48,8 @@ case "$TARGET" in
   backend) backend ;;
   frontend) frontend ;;
   audit) step "dependency audit"; "$ROOT/scripts/audit.sh" ;;
-  *) echo "usage: scripts/ci.sh [all|backend|frontend|audit]" >&2; exit 2 ;;
+  deploy) step "deployment smoke test"; "$ROOT/scripts/deploy-smoke.sh" ;;
+  *) echo "usage: scripts/ci.sh [all|backend|frontend|audit|deploy]" >&2; exit 2 ;;
 esac
 
 step "all checks passed"

@@ -26,7 +26,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 6 Exams and results | 6 / 7 |
 | 7 Fees and finance | 10 / 10 |
 | 8 Dashboard and reports | 3 / 3 |
-| 9 Hardening and production | 3 / 6 |
+| 9 Hardening and production | 4 / 6 |
 
 Update the count for your phase when you tick a task.
 
@@ -888,7 +888,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - Backup downloads are admin-only and audited.
 
 ### P9-04 · Deployment packaging and guide · L
-- [ ] Not started
+- [x] Done 2026-12-08
 - **Depends on:** P9-02, P9-03
 - **Refs:** NFR-OFF-1, NFR-SEC-4; A8
 - **Scope**

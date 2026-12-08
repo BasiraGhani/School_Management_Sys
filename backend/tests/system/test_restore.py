@@ -135,6 +135,47 @@ def test_a_restore_replaces_what_is_there(
     assert "the counts match the backup" in out
 
 
+def test_a_restore_keeps_the_upload_folder_itself(
+    school: School, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """In Docker the upload folder is a volume's mount point: it cannot be removed or renamed,
+    only its contents replaced. A read-only parent folder makes the same restriction here."""
+    parent = tmp_path / "volume-parent"
+    uploads = parent / "uploads"
+    (uploads / "old").mkdir(parents=True)
+    (uploads / "old" / "stale.jpg").write_bytes(b"old")
+    url = sqlite_url(tmp_path / "db" / "sayeq.db")
+    point_cli_at(monkeypatch, url, uploads, tmp_path / "bk")
+    parent.chmod(0o555)
+    try:
+        assert cli.main(["restore", str(school.archive), "--yes"]) == 0
+    finally:
+        parent.chmod(0o755)
+
+    assert files(uploads) == files(school.uploads)
+    assert not (uploads / archive.STAGING).exists()
+
+
+def test_a_problem_with_the_files_leaves_the_database_untouched(
+    school: School,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    uploads = tmp_path / "uploads"
+    uploads.mkdir()
+    uploads.chmod(0o555)  # the staging folder cannot be made
+    url = sqlite_url(tmp_path / "sayeq.db")
+    point_cli_at(monkeypatch, url, uploads, tmp_path / "bk")
+    try:
+        assert cli.main(["restore", str(school.archive), "--yes"]) == 1
+    finally:
+        uploads.chmod(0o755)
+
+    assert "The restore failed" in capsys.readouterr().err
+    assert not (tmp_path / "sayeq.db").exists()
+
+
 def test_a_restore_needs_confirmation(
     school: School, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

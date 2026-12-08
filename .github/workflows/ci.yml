@@ -114,6 +114,19 @@ jobs:
           path: backend/coverage.xml
           if-no-files-found: ignore
 
+  deploy:
+    # The production stack from a clean start (P9-04): images build, migrations run, the login
+    # page is served over HTTPS with its headers, an admin signs in, a backup is taken.
+    if: github.event_name != 'schedule'
+    name: Deployment smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build and check the production stack
+        run: scripts/deploy-smoke.sh
+
   frontend:
     if: github.event_name != 'schedule'
     name: Frontend

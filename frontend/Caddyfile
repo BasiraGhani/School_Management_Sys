@@ -1,0 +1,50 @@
+# Reverse proxy and web server for the production stack (P9-04, docs/DEPLOYMENT.md).
+#
+# SITE_ADDRESS  the name or address people type: a LAN name (sayeq.lan), the server's IP
+#               address, or a public domain.
+# TLS_MODE      `internal`: certificates from Caddy's own local authority, for a LAN with no
+#               internet (install its root certificate on the school's computers once);
+#               or an e-mail address: a public certificate from Let's Encrypt (needs a
+#               public domain and internet access).
+#
+# The security headers of the app below must stay equal to frontend/security-headers.ts
+# (scripts/caddyfile.test.mjs checks it). The API sends its own headers.
+
+{
+	admin off
+	skip_install_trust
+}
+
+{$SITE_ADDRESS} {
+	tls {$TLS_MODE}
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		root * /srv
+		header {
+			Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+			X-Content-Type-Options "nosniff"
+			X-Frame-Options "DENY"
+			Referrer-Policy "no-referrer"
+			Cross-Origin-Opener-Policy "same-origin"
+		}
+		# Bundled files have a content hash in their name: cache them for good. Everything else
+		# (index.html) is checked on every load, so an upgrade shows at once.
+		@hashed path /assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@other not path /assets/*
+		header @other Cache-Control "no-cache"
+		# The app's own routes (/students/12, /print/...) all load index.html.
+		try_files {path} /index.html
+		file_server
+	}
+}
