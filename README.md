@@ -72,4 +72,5 @@ Run the same checks locally with `scripts/ci.sh` (or `scripts/ci.sh backend` / `
 - [docs/DATA_MODEL.md](docs/DATA_MODEL.md): tables, columns and constraints
 - [docs/PHASES.md](docs/PHASES.md): phase goals and exit checks
 - [docs/DECISIONS.md](docs/DECISIONS.md): decision log
+- [docs/USER_MANUAL.md](docs/USER_MANUAL.md): how to use the system, by role; [docs/TRANSLATION_REVIEW.md](docs/TRANSLATION_REVIEW.md): Dari and Pashto texts for a native-speaker review; [docs/PERFORMANCE.md](docs/PERFORMANCE.md): measured response times
 - [START_HERE.md](START_HERE.md): how the planning pack and the review loop work

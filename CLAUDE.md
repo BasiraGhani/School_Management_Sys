@@ -67,7 +67,8 @@ uv run ruff check . && uv run ruff format --check .
 uv run mypy app
 uv run alembic upgrade head
 uv run alembic revision --autogenerate -m "message"
-uv run python -m app.cli <command>             create-admin, seed-reference, seed-demo, export-openapi, backup, restore
+uv run python -m app.cli <command>             create-admin, seed-reference, seed-demo, reconcile, export-openapi, backup, restore
+uv run python ../scripts/measure_performance.py <url> <user> <password>   NFR-PERF-1 timings (docs/PERFORMANCE.md)
 TEST_DATABASE_URL=postgresql://… uv run pytest   tests on PostgreSQL (the database is emptied first)
 uv run python ../scripts/sqlite_to_postgres.py <sqlite-url> <postgres-url>   copy SQLite into PostgreSQL (docs/POSTGRES_MIGRATION.md)
 ```
