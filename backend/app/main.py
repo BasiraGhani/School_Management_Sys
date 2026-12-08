@@ -12,17 +12,31 @@ from app.core.config import API_PREFIX, Settings, get_settings
 from app.core.db import create_db_engine, create_session_factory
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
-from app.core.middleware import REQUEST_ID_HEADER, RequestContextMiddleware
+from app.core.middleware import (
+    REQUEST_ID_HEADER,
+    RequestContextMiddleware,
+    SecurityHeadersMiddleware,
+)
+from app.core.ratelimit import RateLimiter
 from app.core.storage import LocalStorage
 from app.modules.academics.router import router as academics_router
+from app.modules.announcements.router import router as announcements_router
 from app.modules.attendance.router import router as attendance_router
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
+from app.modules.certificates.router import router as certificates_router
 from app.modules.classes.router import router as classes_router
+from app.modules.dashboard.router import router as dashboard_router
 from app.modules.documents.router import router as documents_router
 from app.modules.enrollments.router import router as enrollments_router
 from app.modules.exams.router import router as exams_router
+from app.modules.expenses.router import router as expenses_router
+from app.modules.fees.router import router as fees_router
+from app.modules.finance.router import router as finance_router
+from app.modules.invoices.router import router as invoices_router
 from app.modules.marks.router import router as marks_router
+from app.modules.payments.router import router as payments_router
+from app.modules.payroll.router import router as payroll_router
 from app.modules.promotion.router import router as promotion_router
 from app.modules.results.router import router as results_router
 from app.modules.settings import service as settings_service
@@ -71,6 +85,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = create_db_engine(settings.DATABASE_URL)
     app.state.session_factory = create_session_factory(app.state.engine)
     app.state.storage = LocalStorage(settings.UPLOAD_DIR)
+    app.state.rate_limiter = RateLimiter()
 
     register_error_handlers(app)
 
@@ -79,10 +94,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             CORSMiddleware,
             allow_origins=settings.CORS_ORIGINS,
             allow_credentials=True,
-            allow_methods=["*"],
-            allow_headers=["*"],
+            allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+            allow_headers=["Authorization", "Content-Type", "Accept-Language", REQUEST_ID_HEADER],
             expose_headers=[REQUEST_ID_HEADER],
         )
+    app.add_middleware(
+        SecurityHeadersMiddleware,
+        hsts=settings.is_production,
+        docs_prefix="/api/docs" if docs_enabled else None,
+    )
     # Added last so it is the outermost middleware and sees every response.
     app.add_middleware(RequestContextMiddleware)
 
@@ -106,6 +126,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(exams_router)
     api.include_router(marks_router)
     api.include_router(results_router)
+    api.include_router(fees_router)
+    api.include_router(invoices_router)
+    api.include_router(payments_router)
+    api.include_router(expenses_router)
+    api.include_router(payroll_router)
+    api.include_router(finance_router)
+    api.include_router(dashboard_router)
+    api.include_router(certificates_router)
+    api.include_router(announcements_router)
     api.include_router(promotion_router)
     app.include_router(api)
 

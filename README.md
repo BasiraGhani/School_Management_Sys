@@ -59,6 +59,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and on `m
 
 - **Backend**: `uv sync --locked`, ruff check, ruff format check, mypy, pytest with a coverage report (uploaded as the `backend-coverage` artifact).
 - **Frontend**: `npm ci`, lint, typecheck, tests, build (with the offline check), `check:rtl`, `check:i18n`, and a check that `src/types/api.d.ts` matches the backend's API.
+- **End-to-end tests**: Playwright flows against the built frontend and the real backend (`npm run e2e` in `frontend/`).
 
 Run the same checks locally with `scripts/ci.sh` (or `scripts/ci.sh backend` / `scripts/ci.sh frontend`).
 

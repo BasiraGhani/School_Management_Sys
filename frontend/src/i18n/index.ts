@@ -26,6 +26,14 @@ import enCommon from '@/i18n/locales/en/common.json'
 import enDashboard from '@/i18n/locales/en/dashboard.json'
 import enErrors from '@/i18n/locales/en/errors.json'
 import enExams from '@/i18n/locales/en/exams.json'
+import enFees from '@/i18n/locales/en/fees.json'
+import enPayments from '@/i18n/locales/en/payments.json'
+import enExpenses from '@/i18n/locales/en/expenses.json'
+import enPayroll from '@/i18n/locales/en/payroll.json'
+import enFinance from '@/i18n/locales/en/finance.json'
+import enReports from '@/i18n/locales/en/reports.json'
+import enAnnouncements from '@/i18n/locales/en/announcements.json'
+import enSystem from '@/i18n/locales/en/system.json'
 import enImports from '@/i18n/locales/en/imports.json'
 import enPromotion from '@/i18n/locales/en/promotion.json'
 import enResults from '@/i18n/locales/en/results.json'
@@ -44,6 +52,14 @@ import faCommon from '@/i18n/locales/fa/common.json'
 import faDashboard from '@/i18n/locales/fa/dashboard.json'
 import faErrors from '@/i18n/locales/fa/errors.json'
 import faExams from '@/i18n/locales/fa/exams.json'
+import faFees from '@/i18n/locales/fa/fees.json'
+import faPayments from '@/i18n/locales/fa/payments.json'
+import faExpenses from '@/i18n/locales/fa/expenses.json'
+import faPayroll from '@/i18n/locales/fa/payroll.json'
+import faFinance from '@/i18n/locales/fa/finance.json'
+import faReports from '@/i18n/locales/fa/reports.json'
+import faAnnouncements from '@/i18n/locales/fa/announcements.json'
+import faSystem from '@/i18n/locales/fa/system.json'
 import faImports from '@/i18n/locales/fa/imports.json'
 import faPromotion from '@/i18n/locales/fa/promotion.json'
 import faResults from '@/i18n/locales/fa/results.json'
@@ -62,6 +78,14 @@ import psCommon from '@/i18n/locales/ps/common.json'
 import psDashboard from '@/i18n/locales/ps/dashboard.json'
 import psErrors from '@/i18n/locales/ps/errors.json'
 import psExams from '@/i18n/locales/ps/exams.json'
+import psFees from '@/i18n/locales/ps/fees.json'
+import psPayments from '@/i18n/locales/ps/payments.json'
+import psExpenses from '@/i18n/locales/ps/expenses.json'
+import psPayroll from '@/i18n/locales/ps/payroll.json'
+import psFinance from '@/i18n/locales/ps/finance.json'
+import psReports from '@/i18n/locales/ps/reports.json'
+import psAnnouncements from '@/i18n/locales/ps/announcements.json'
+import psSystem from '@/i18n/locales/ps/system.json'
 import psImports from '@/i18n/locales/ps/imports.json'
 import psPromotion from '@/i18n/locales/ps/promotion.json'
 import psResults from '@/i18n/locales/ps/results.json'
@@ -91,6 +115,14 @@ export const NAMESPACES = [
   'attendance',
   'exams',
   'results',
+  'fees',
+  'payments',
+  'expenses',
+  'payroll',
+  'finance',
+  'reports',
+  'announcements',
+  'system',
   'promotion',
 ] as const
 
@@ -113,6 +145,14 @@ export const resources = {
     attendance: enAttendance,
     exams: enExams,
     results: enResults,
+    fees: enFees,
+    payments: enPayments,
+    expenses: enExpenses,
+    payroll: enPayroll,
+    finance: enFinance,
+    reports: enReports,
+    announcements: enAnnouncements,
+    system: enSystem,
     promotion: enPromotion,
   },
   fa: {
@@ -133,6 +173,14 @@ export const resources = {
     attendance: faAttendance,
     exams: faExams,
     results: faResults,
+    fees: faFees,
+    payments: faPayments,
+    expenses: faExpenses,
+    payroll: faPayroll,
+    finance: faFinance,
+    reports: faReports,
+    announcements: faAnnouncements,
+    system: faSystem,
     promotion: faPromotion,
   },
   ps: {
@@ -153,6 +201,14 @@ export const resources = {
     attendance: psAttendance,
     exams: psExams,
     results: psResults,
+    fees: psFees,
+    payments: psPayments,
+    expenses: psExpenses,
+    payroll: psPayroll,
+    finance: psFinance,
+    reports: psReports,
+    announcements: psAnnouncements,
+    system: psSystem,
     promotion: psPromotion,
   },
 } as const

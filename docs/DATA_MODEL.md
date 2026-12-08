@@ -520,9 +520,11 @@ created_by     → users
 
 ### backups (P9-03) — `created_at` only
 ```
-file_name    str(255)
-size_bytes   int
-created_by   → users?        null = scheduled
+file_name    str(255)       the archive in BACKUP_DIR (also kept for a failed attempt)
+size_bytes   bigint         0 when failed
+created_by   → users?       SET NULL; null = scheduled (the `backup` command)
 status       enum(ok, failed)
-message      str(500)?
+message      str(500)?      why it failed
+IX(created_at)
 ```
+Rows are kept after retention deletes their archive; the API reports `available: false`.

@@ -177,7 +177,8 @@
       "enrollments": "د شمولیت تاریخچه",
       "documents": "اسناد",
       "attendance": "حاضري",
-      "results": "پایلې"
+      "results": "پایلې",
+      "fees": "فیس"
     },
     "sonOf": "د {{father}} زوی",
     "daughterOf": "د {{father}} لور",

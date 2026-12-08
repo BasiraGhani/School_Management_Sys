@@ -1,0 +1,54 @@
+{
+  "title": "System",
+  "description": "Version, storage and backups. A backup holds the database and every uploaded file.",
+  "backUpNow": "Back up now",
+  "backingUp": "Backing up…",
+  "backupTaken": "Backup taken.",
+  "backupFailed": "The backup failed: {{message}}",
+  "retry": "Try again",
+  "info": {
+    "version": "Version",
+    "database": "Database",
+    "uploads": "Uploaded files",
+    "files": "{{n}} files",
+    "lastBackup": "Last backup",
+    "never": "Never",
+    "neverHint": "No backup has been taken yet.",
+    "lastFailed": "Failed: {{message}}",
+    "kept": "{{files}} backups on the server ({{size}}); the newest {{keep}} are kept."
+  },
+  "env": {
+    "development": "Development",
+    "test": "Test",
+    "production": "Production"
+  },
+  "database": {
+    "sqlite": "SQLite",
+    "postgresql": "PostgreSQL"
+  },
+  "bytes": {
+    "B": "{{n}} B",
+    "KB": "{{n}} KB",
+    "MB": "{{n}} MB",
+    "GB": "{{n}} GB",
+    "TB": "{{n}} TB"
+  },
+  "backups": "Backups",
+  "columns": {
+    "when": "Taken",
+    "file": "File",
+    "size": "Size",
+    "by": "By",
+    "status": "Status"
+  },
+  "status": {
+    "ok": "Complete",
+    "failed": "Failed"
+  },
+  "scheduled": "Scheduled",
+  "empty": "No backups yet.",
+  "download": "Download {{name}}",
+  "downloadShort": "Download",
+  "removed": "Removed",
+  "hint": "Keep a copy of a recent backup away from this computer (a USB drive or another computer). The steps to restore one are in docs/BACKUP_RESTORE.md."
+}

@@ -8,7 +8,7 @@ from alembic.autogenerate.api import AutogenContext
 from sqlalchemy import Connection
 
 from app.core.config import get_settings
-from app.core.db import create_db_engine
+from app.core.db import create_db_engine, database_url
 from app.core.types import UTCDateTime
 from app.models import Base
 
@@ -23,7 +23,7 @@ target_metadata = Base.metadata
 
 
 def _database_url() -> str:
-    return config.get_main_option("sqlalchemy.url") or get_settings().DATABASE_URL
+    return database_url(config.get_main_option("sqlalchemy.url") or get_settings().DATABASE_URL)
 
 
 def _render_item(type_: str, obj: Any, autogen_context: AutogenContext) -> str | bool:

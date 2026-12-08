@@ -46,3 +46,9 @@ Thumbs.db
 
 # OpenAPI schema exported by `npm run gen:api` (intermediate; src/types/api.d.ts is committed)
 frontend/openapi.json
+
+# --- End-to-end tests (Playwright) --------------------------------------------
+frontend/e2e/.data/
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/

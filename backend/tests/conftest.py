@@ -7,6 +7,7 @@
 - `headers` signs in one user per role and gives their Authorization headers.
 """
 
+import os
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from pathlib import Path
@@ -52,9 +53,26 @@ def sqlite_url(path: Path) -> str:
     return f"sqlite:///{path}"
 
 
+def reset_postgres(url: str) -> None:
+    """Empty a PostgreSQL test database: drop and recreate its `public` schema."""
+    engine = create_db_engine(url)
+    try:
+        with engine.begin() as connection:
+            connection.exec_driver_sql("DROP SCHEMA IF EXISTS public CASCADE")
+            connection.exec_driver_sql("CREATE SCHEMA public")
+    finally:
+        engine.dispose()
+
+
 @pytest.fixture(scope="session")
 def database_url(tmp_path_factory: pytest.TempPathFactory) -> str:
-    url = sqlite_url(tmp_path_factory.mktemp("db") / "test.db")
+    """A fresh SQLite file, or the PostgreSQL database in `TEST_DATABASE_URL` emptied first
+    (P9-01). Either way the schema is built by running the migrations."""
+    url = os.environ.get("TEST_DATABASE_URL") or sqlite_url(
+        tmp_path_factory.mktemp("db") / "test.db"
+    )
+    if not url.startswith("sqlite"):
+        reset_postgres(url)
     command.upgrade(make_alembic_config(url), "head")
     return url
 
@@ -87,7 +105,11 @@ def db_session(engine: Engine) -> Iterator[Session]:
 
 @pytest.fixture
 def settings(database_url: str, tmp_path: Path) -> Settings:
-    return make_settings(DATABASE_URL=database_url, UPLOAD_DIR=tmp_path / "uploads")
+    return make_settings(
+        DATABASE_URL=database_url,
+        UPLOAD_DIR=tmp_path / "uploads",
+        BACKUP_DIR=tmp_path / "backups",
+    )
 
 
 @pytest.fixture

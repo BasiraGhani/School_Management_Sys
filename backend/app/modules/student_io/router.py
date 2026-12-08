@@ -12,8 +12,9 @@ from fastapi import APIRouter, Depends, File, Query, Response, UploadFile
 from app.core.db import DbSession
 from app.core.languages import Language
 from app.core.permissions import Permission, require
+from app.core.spreadsheet import XLSX, xlsx_response
 from app.modules.student_io import service
-from app.modules.student_io.schemas import DateFormat, ImportReport
+from app.modules.student_io.schemas import DateFormat, ImportReport, ListColumn, StudentList
 from app.modules.students.models import StudentGender, StudentStatus
 from app.modules.users.models import User
 
@@ -21,25 +22,12 @@ router = APIRouter(prefix="/students", tags=["student import and export"])
 
 Reader = Annotated[User, Depends(require(Permission.STUDENTS_READ))]
 Writer = Annotated[User, Depends(require(Permission.STUDENTS_WRITE))]
-XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-
-
-def _xlsx(data: bytes, filename: str) -> Response:
-    return Response(
-        content=data,
-        media_type=XLSX,
-        headers={
-            "Content-Disposition": f'attachment; filename="{filename}"',
-            "Cache-Control": "private, no-store",
-            "X-Content-Type-Options": "nosniff",
-        },
-    )
 
 
 @router.get("/import/template", response_class=Response, responses={200: {"content": {XLSX: {}}}})
 def import_template(_: Reader) -> Response:
     """The columns an import file uses, with an example row and instructions."""
-    return _xlsx(service.template(), "student-import-template.xlsx")
+    return xlsx_response(service.template(), "student-import-template.xlsx")
 
 
 @router.post("/import", response_model=ImportReport)
@@ -70,6 +58,12 @@ def import_students(
     )
 
 
+Columns = Annotated[
+    list[str] | None,
+    Query(description="Columns to include, in order (default: all)."),
+]
+
+
 @router.get("/export", response_class=Response, responses={200: {"content": {XLSX: {}}}})
 def export_students(
     _: Reader,
@@ -82,11 +76,14 @@ def export_students(
     section_id: Annotated[int | None, Query(ge=1)] = None,
     sort: Annotated[str | None, Query(max_length=50)] = None,
     lang: Language | None = None,
+    columns: Columns = None,
 ) -> Response:
-    """The students matching the list's filters, as XLSX (right to left in Dari and Pashto)."""
+    """The students matching the list's filters, as XLSX (right to left in Dari and Pashto);
+    `columns` picks and orders the columns (422 `invalid_choice` for an unknown one)."""
     data = service.export_students(
         db,
         language=lang,
+        columns=columns,
         q=q,
         status=status,
         gender=gender,
@@ -95,4 +92,39 @@ def export_students(
         section_id=section_id,
         sort=sort,
     )
-    return _xlsx(data, service.export_filename())
+    return xlsx_response(data, service.export_filename())
+
+
+@router.get("/list-report", response_model=StudentList)
+def list_report(
+    _: Reader,
+    db: DbSession,
+    q: Annotated[str | None, Query(max_length=100)] = None,
+    status: StudentStatus | None = None,
+    gender: StudentGender | None = None,
+    academic_year_id: Annotated[int | None, Query(ge=1)] = None,
+    grade_level_id: Annotated[int | None, Query(ge=1)] = None,
+    section_id: Annotated[int | None, Query(ge=1)] = None,
+    sort: Annotated[str | None, Query(max_length=50)] = None,
+    lang: Language | None = None,
+    columns: Columns = None,
+) -> StudentList:
+    """The same rows and columns as the export, for printing a student list."""
+    language, headers, rows, limited = service.student_rows(
+        db,
+        language=lang,
+        columns=columns,
+        q=q,
+        status=status,
+        gender=gender,
+        academic_year_id=academic_year_id,
+        grade_level_id=grade_level_id,
+        section_id=section_id,
+        sort=sort,
+    )
+    return StudentList(
+        language=language.value,
+        columns=[ListColumn(key=k, label=label) for k, label in headers],
+        rows=rows,
+        limited=limited,
+    )

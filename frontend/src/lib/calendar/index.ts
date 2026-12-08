@@ -181,6 +181,40 @@ export function todayIso(timeZone = 'Asia/Kabul', now: Date = new Date()): strin
   return toIsoDate({ year: get('year'), month: get('month'), day: get('day') })
 }
 
+/** How far `timeZone` is ahead of UTC at the instant `ms` (milliseconds). */
+function zoneOffsetMs(ms: number, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+    second: 'numeric',
+  }).formatToParts(new Date(ms))
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((part) => part.type === type)?.value)
+  const local = Date.UTC(
+    get('year'),
+    get('month') - 1,
+    get('day'),
+    get('hour'),
+    get('minute'),
+    get('second'),
+  )
+  return local - (ms - (ms % 1000))
+}
+
+/** The UTC instant (ISO) at which the ISO date `iso` begins in `timeZone`. */
+export function startOfDayUtc(iso: string, timeZone = 'Asia/Kabul'): string {
+  const { year, month, day } = parseIsoDate(iso)
+  const guess = Date.UTC(year, month - 1, day)
+  // Twice, so a day whose offset differs from the guess's (a DST change) still lands right.
+  const first = guess - zoneOffsetMs(guess, timeZone)
+  return new Date(guess - zoneOffsetMs(first, timeZone)).toISOString()
+}
+
 /** Date and time of an ISO datetime, in the configured calendar and the school time zone. */
 export function formatDateTime(
   iso: string,

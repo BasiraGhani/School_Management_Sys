@@ -57,7 +57,7 @@ backend/
       academics/         academic years and terms; ensure_year_open()
       classes/           grade levels, shifts, sections; seed_reference()
       subjects/          subjects and each grade's curriculum
-      system/            health check (later: system info, backups)
+      system/            health check, system info, backups (backup.py: archive and restore)
   alembic/
   tests/
     conftest.py
@@ -101,8 +101,9 @@ Rules:
 | 403 | Signed in but not allowed | `forbidden`, `out_of_scope`, `password_change_required`, `edit_window_closed` |
 | 404 | Missing resource | `not_found` |
 | 405 | Wrong HTTP method for the route | `method_not_allowed` |
-| 409 | Business rule conflict | `duplicate`, `section_full`, `year_closed`, `sheet_locked`, `has_dependents`, `timetable_conflict`, `last_admin`, `cannot_deactivate_self`, `date_overlap`, `year_is_current`, `terms_outside_year`, `primary_required`, `too_many`, `still_teaching`, `in_timetable`, `already_enrolled`, `student_not_active`, `gender_mismatch`, `enrollment_not_active`, `enrollment_rejected`, `invalid_transition`, `marks_exist`, `exam_not_open`, `sheet_submitted`, `sheets_not_locked`, `results_finalized`, `no_results`, `results_not_final` |
+| 409 | Business rule conflict | `duplicate`, `section_full`, `year_closed`, `sheet_locked`, `has_dependents`, `timetable_conflict`, `last_admin`, `cannot_deactivate_self`, `date_overlap`, `year_is_current`, `terms_outside_year`, `primary_required`, `too_many`, `still_teaching`, `in_timetable`, `already_enrolled`, `student_not_active`, `gender_mismatch`, `enrollment_not_active`, `enrollment_rejected`, `invalid_transition`, `marks_exist`, `exam_not_open`, `sheet_submitted`, `sheets_not_locked`, `results_finalized`, `no_results`, `results_not_final`, `invoice_has_payments`, `exceeds_outstanding`, `payroll_locked` |
 | 422 | Field validation | `validation_error` |
+| 429 | Too many sign-in or refresh attempts (`Retry-After`) | `rate_limited` |
 
 The frontend client adds three codes of its own when there is no envelope to read: `network_error` (status 0, no response), `server_unavailable` (5xx without an envelope, e.g. a proxy with the backend down) and `unexpected_response` (anything else it cannot read). Every code the UI may show has an `errors:<code>` translation; unknown codes fall back to `errors:unknown`.
 | 500 | Unexpected server error (no details or stack trace in the body) | `internal_error` |
@@ -120,6 +121,16 @@ Every response carries an `X-Request-ID` header (a safe incoming value is reused
 - While `must_change_password` is true, every endpoint except `/auth/me`, `/auth/change-password`, `/auth/logout` returns 403 `password_change_required`. Endpoints take the user as `user: CurrentUser` (enforces this) or, for those three only, `CurrentUserAllowingPasswordChange` (`modules/auth/dependencies.py`).
 - Sign-in: wrong username and wrong password give the same 401 `invalid_credentials` (an unknown username is still checked against a dummy hash, so timing matches). Five consecutive failures lock the account for 15 minutes (401 `account_locked`, with `details.locked_until`); success resets the counter. Inactive users get `invalid_credentials`.
 - Access-token expiry is checked against `clock.now_utc()`, not the system clock.
+- Sign-in is rate-limited (NFR-SEC-6, `core/ratelimit.py`): `/auth/login` per client IP (`LOGIN_ATTEMPTS_PER_IP`, default 30) and per normalised username (`LOGIN_ATTEMPTS_PER_USERNAME`, 10), `/auth/refresh` per IP (`REFRESH_ATTEMPTS_PER_IP`, 120), each in a sliding `RATE_LIMIT_WINDOW_SECONDS` (300). Every attempt counts, successful or not; a refused one does not. Over the limit: 429 `rate_limited` with `details.retry_after` and a `Retry-After` header (seconds). Counts are kept in memory in the process.
+
+### 4.1a HTTP security
+
+- `SecurityHeadersMiddleware` (`core/middleware.py`) adds to every API response: `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'` (the interactive docs, development only, get a policy that lets them load), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy: same-origin`, and in production `Strict-Transport-Security`. Headers a route set itself are kept.
+- The SPA's headers are defined once in `frontend/security-headers.ts` (CSP: everything from `'self'`; inline styles allowed for Radix UI and sonner; images also `data:`/`blob:`; no eval, so Zod runs `jitless`). `npm run preview` serves the build with them; the production reverse proxy must send the same.
+- CORS is off unless `CORS_ORIGINS` is set (frontend and API normally share one origin). Origins must be exact (`scheme://host[:port]`), `https` in production; methods and request headers are listed, credentials allowed.
+- With `ENV=production` the app refuses to start with a default, known or short (< 32 characters) `SECRET_KEY` or a plain-HTTP origin; API docs and the OpenAPI schema are off and the refresh cookie is `Secure`.
+- Request bodies refuse unknown fields (`extra="forbid"` on every request model; `tests/test_request_models.py`). Exported spreadsheets never contain formulas (`core.spreadsheet.never_formulas`).
+- `docs/SECURITY_REVIEW.md` is the route-by-route review and the list of findings.
 
 ### 4.2 Permissions
 
@@ -184,7 +195,7 @@ Implementation (`core/scope.py`): a user is a teacher through `staff.user_id`; a
 
 A test walks `app.routes` and fails if any route outside an explicit allowlist (`/health`, `/auth/login`, `/auth/refresh`, `/settings/public`, `GET /settings/logo`) lacks an authentication dependency. It uses FastAPI's `iter_route_contexts`, which descends into included routers and reports each route's full path and effective dependencies (router-level ones included); the allowlist is per method. The interactive docs routes are skipped (they do not exist in production). See `tests/test_auth_guard.py`.
 
-## 5. Database portability (SQLite now, PostgreSQL later)
+## 5. Database portability (SQLite and PostgreSQL)
 
 - SQLAlchemy 2.0 typed ORM only (`Mapped[...]`, `mapped_column`, `select()`). No raw SQL in application code.
 - Allowed column types: `Integer`, `BigInteger`, `String(n)`, `Text`, `Boolean`, `Date`, `Time`, `UTCDateTime`, `JSON`. Enumerations are Python `StrEnum` stored as strings (`Enum(..., native_enum=False)`).
@@ -203,7 +214,10 @@ A test walks `app.routes` and fails if any route outside an explicit allowlist (
 - Nothing may depend on SQLite behaviour: loose typing, `rowid`, lax foreign keys, `AUTOINCREMENT` gaps, or its date functions. Date arithmetic happens in Python.
 - Text search uses `ilike` on a normalised `search_text` column, not full-text extensions.
 - Human-facing running numbers come from the `sequences` table through `next_sequence(db, key)`, which reads and increments inside the request transaction (`with_for_update()` so PostgreSQL locks the row). Services get a formatted number from `settings.service.next_number(db, kind)` (admission, staff, invoice, receipt): it applies the school's template, uses the current year in the school's calendar for `{year}` (a template with `{year}` counts from 1 again each year), and skips numbers already taken.
-- `DATABASE_URL` selects the database. The PostgreSQL driver is `psycopg` (v3).
+- `DATABASE_URL` selects the database. The PostgreSQL driver is `psycopg` (v3); `postgresql://` and `postgres://` URLs are turned into `postgresql+psycopg://` by `core.db.database_url` (used by the engine and by Alembic).
+- `next_sequence` reads the locked counter with `populate_existing`, so a transaction that waited for the lock sees the value the previous one committed, not a copy its session already held. A test runs it from several sessions at once on PostgreSQL.
+- The tests run on SQLite by default and on PostgreSQL when `TEST_DATABASE_URL` is set (its `public` schema is dropped and rebuilt, then the migrations run); the CI runs the backend job for both (a `postgres:17` service). Tests that need PostgreSQL itself live in `tests/postgres/` and are skipped on SQLite.
+- Moving an installation: `scripts/sqlite_to_postgres.py` (logic in `app/dbcopy.py`), described in `docs/POSTGRES_MIGRATION.md`.
 
 ## 6. Calendar, time and localisation
 
@@ -282,19 +296,20 @@ frontend/src/
 
 Printouts are HTML pages rendered by the frontend under `/print/...` routes inside `PrintLayout`, printed with the browser. No server-side PDF in v1.
 
-- `@page` sizes: A4 portrait by default; A4 landscape for timetables and attendance registers (`<PrintLayout orientation="landscape">`, the named page `landscape` in `src/index.css`); receipt has an A5 variant.
+- `@page` sizes: A4 portrait by default; A4 landscape for timetables and attendance registers (`<PrintLayout orientation="landscape">`, the named page `landscape` in `src/index.css`); the receipt prints on A5 (`.print-a5`, the named page `a5`), on A4, or twice on one A4 sheet (`/print/receipt/:id?paper=a5|a4|a4x2`).
 - The header (school name, logo, address) comes from settings.
 - Print pages follow the UI language and direction, hide all navigation, and avoid page breaks inside table rows and cards.
 - `<PrintLayout title subtitle>` (`src/components/PrintLayout.tsx`) gives the A4 sheet, the school header from settings (logo, name, document header, address, phone), a "printed on" line, and a screen-only toolbar (Back, Print). Print routes live under `/print/...` outside the app shell, inside `RequireAuth` and the same permission guard as the screen they print. `@page` (A4 portrait, 12 mm margins) is in `src/index.css`. First use: the class list, `/print/roster/:sectionId`.
-- Batch prints (report cards, ID cards) put each item on its own page (`break-after-page`). A page that is a stack of items, rather than one sheet, uses `PrintToolbar` and `SchoolHeader` (exported from `PrintLayout.tsx`) instead of `PrintLayout`, so each item carries its own school header; first use: report cards, `/print/report-cards/:sectionId`.
+- Batch prints (report cards) put each item on its own page (`break-after-page`); ID cards (85.6 × 54 mm) go eight to an A4 page, two across and four down (`/print/id-cards/:sectionId`), with a neutral silhouette where a photo is missing or cannot be loaded; certificates print on A4 in their own language and direction (`/print/certificate`); payslips go two to an A4 page, each in a half-page box (`/print/payslips/:runId`). A page that is a stack of items, rather than one sheet, uses `PrintToolbar` and `SchoolHeader` (exported from `PrintLayout.tsx`) instead of `PrintLayout`, so each item carries its own school header; first use: report cards, `/print/report-cards/:sectionId`.
 
 ## 9. Files
 
 - `Storage` protocol with `save`, `open`, `delete`; `LocalStorage` writes under `UPLOAD_DIR` using random file names in dated sub-folders (`YYYY/MM/<32 hex>.<ext>`). The original name is kept in the database only. Paths are checked to stay inside `UPLOAD_DIR`. The app's instance is `app.state.storage`, injected with `Depends(get_storage)`.
 - Images: JPEG, PNG, WebP up to 2 MB. Documents: PDF, JPEG, PNG up to 5 MB. Type is checked by content sniffing (`core/files.py` `detect_type`), not by extension or the browser's content type; SVG is never accepted (it can carry scripts). Field-error codes: `required`, `file_too_large`, `unsupported_file_type`.
 - Student photos are decoded and re-encoded as JPEG of at most 600 px on the longer side (`core/images.py`, library Pillow): turned upright from EXIF, transparency flattened onto white, metadata dropped; an image claiming more than 40 million pixels is refused before decoding. Documents are stored as uploaded. The original file name is cleaned (last path part, no control characters, at most 255 characters) and used only for display and the download's `Content-Disposition`.
-- Spreadsheets: XLSX is read and written with `openpyxl` (`modules/student_io`). Imports accept XLSX (recognised by content) or UTF-8 CSV, at most 5 MB and 2,000 rows; a dry run reports per-row errors (`{row, field, code}`, rows counted as in the sheet, from 2) and warnings; a real import of a file with any error stores nothing (422, report in `details.report`). Exports are XLSX with labels in the requested language and a right-to-left sheet for Dari and Pashto.
+- Spreadsheets: XLSX is read and written with `openpyxl` (`modules/student_io`); the shared writing helpers (`workbook_bytes`, `date_text`, `export_filename`, `xlsx_response`) are in `core/spreadsheet.py`, which the student export and the finance report exports (`/finance/outstanding/export`, `/finance/defaulters/export`) use. The student export takes `columns` (a chosen, ordered subset); `GET /students/list-report` returns the same rows and labels as JSON for printing. Imports accept XLSX (recognised by content) or UTF-8 CSV, at most 5 MB and 2,000 rows; a dry run reports per-row errors (`{row, field, code}`, rows counted as in the sheet, from 2) and warnings; a real import of a file with any error stores nothing (422, report in `details.report`). Exports are XLSX with labels in the requested language and a right-to-left sheet for Dari and Pashto.
 - Files are downloaded through authenticated endpoints that apply the same permissions as the owning record (`private` caching, `nosniff`). The upload directory is never served statically. Replacing or deleting a photo or document deletes its file; deleting a student deletes their files.
+- Backups (`modules/system/backup.py`, `docs/BACKUP_RESTORE.md`): one ZIP `sayeq-backup-YYYYMMDD-HHMMSS[-n].zip` (UTC) in `BACKUP_DIR` with `manifest.json` (format, app version, database kind, migration revision, rows per table, number of uploads), the database (`database.sqlite3` from SQLite's online backup API, or `database.pgdump` from `pg_dump --format=custom --schema=<the app's schema>` taken from an exported snapshot in the same REPEATABLE READ transaction that counted the rows) and `uploads/…`. The archive is written as a hidden `.partial` file and renamed when complete, so a failure leaves no archive. After a successful backup only the newest `BACKUP_KEEP` archives stay. `POST /system/backups` and the `backup` command record every attempt in `backups` (status `ok`, or `failed` with a message; the command's have no user) and audit it (`backup`); one backup runs at a time per process (409 `backup_running`). `GET /system/backups/{id}/download` serves only file names matching the archive pattern from `BACKUP_DIR` (404 `backup_file_missing` once pruned) and audits a `download`. `restore` (CLI only, confirmation or `--yes`) refuses an archive with unsafe member names, of another database kind or with a migration revision the code does not know; restores SQLite with the backup API and PostgreSQL with `pg_restore --clean --if-exists --single-transaction`; replaces the upload folder by extracting beside it and swapping; then compares every table's row count with the manifest. `pg_dump`/`pg_restore` (paths `PG_DUMP`/`PG_RESTORE`) get the connection through libpq environment variables, so the password is never on a command line.
 
 ## 10. Results rules
 
@@ -326,7 +341,7 @@ The engine is a pure module (`modules/results/engine.py`) taking plain data clas
 ## 11. Finance rules
 
 - All amounts are non-negative integers in the school currency.
-- **Invoice**: `total = Σ line.net_amount`; `line.net_amount = amount − discount_amount`. Percentage discounts round half-up to a whole unit and never exceed the line amount.
+- **Invoice**: `total = Σ line.net_amount`; `line.net_amount = amount − discount_amount`. Percentage discounts round half-up to a whole unit and never exceed the line amount. When several discounts apply to a line, those for its fee type come before those for every fee type, percentages before fixed amounts, then by id; each takes from what is left of the line, so together they never exceed it.
 - `paid_total = Σ valid allocations`. Status is stored and recomputed by the service in the same transaction: `unpaid` (0), `partial`, `paid` (= total), `void`.
 - **Batch generation** for period (year, month): for each active enrollment in scope, one invoice containing every active monthly fee type with a fee plan for the student's grade. Idempotency key `batch_key = "M:{enrollment_id}:{year}:{month}"`, unique. Re-running reports created and skipped counts. Voiding an invoice clears its `batch_key` so it can be regenerated.
 - **Payment**: amount > 0 and ≤ the student's total outstanding (no credit balances in v1; to prepay, generate the future invoices first). Allocation defaults to oldest due date first; the cashier may allocate by hand. Payment and allocations are written in one transaction.
@@ -334,8 +349,9 @@ The engine is a pure module (`modules/results/engine.py`) taking plain data clas
 - **Void invoice**: only when it has no valid allocations.
 - Invoices, lines, payments and allocations are never updated after creation except for status, void fields and `paid_total`.
 - Numbers: `INV-{year}-{seq:06d}`, `RCP-{year}-{seq:06d}`, where `year` is the period year in the school calendar and the prefix comes from settings.
-- **Payroll**: one run per (year, month). `net = base_salary + allowances − deductions − advance_deduction`, never negative. Draft runs are editable; finalised runs are locked; paid runs record date and method. Finalising reduces the outstanding balance of the related salary advances.
-- **Income/expense report**: income = valid payments by payment date; expense = valid expenses by date plus paid payroll by payment date.
+- **Payroll**: one run per (year, month). `net = base_salary + allowances − deductions − advance_deduction`, never negative. Draft runs are editable; finalised runs are locked; paid runs record date and method. Finalising reduces the outstanding balance of the related salary advances. Advances are settled in the order they were recorded, oldest first, and a reopened run gives its deductions back newest first, which restores the balances exactly.
+- **Income/expense report**: income = valid payments by payment date; expense = valid expenses by date plus paid payroll by payment date. Months are the school calendar's.
+- **Collections by fee type**: within an invoice, valid allocations (in the order they were made) fill its lines in line order, each up to its net amount; a payment's share of each fee type is what its allocations filled, so the fee-type amounts add up to the payments exactly.
 
 ## 12. Audit
 
@@ -345,7 +361,7 @@ The engine is a pure module (`modules/results/engine.py`) taking plain data clas
 - The record joins the request's transaction: a failed request leaves no record, except errors raised with `keep_changes=True` (failed sign-ins keep their `login_failed` record).
 - A change that changes nothing (a PATCH with the same values, deactivating an inactive user) records nothing.
 - `actor` is the signed-in user; `None` for the command line and for failed sign-ins with an unknown username. A failed sign-in for a known account is recorded with that account as actor (the account that was tried) and the reason in `summary`.
-- `ip_address` comes from the request (`core/request_context.py`); behind a reverse proxy it is the proxy's address unless uvicorn trusts forwarded headers (P9-04). Actions are verbs: `create`, `update`, `delete`, `void`, `lock`, `unlock`, `override`, `login`, `login_failed`, `logout`, `password_change`, `generate`, `finalize`, `promote`, `import`, `backup`.
+- `ip_address` comes from the request (`core/request_context.py`); behind a reverse proxy it is the proxy's address unless uvicorn trusts forwarded headers (P9-04). Actions are verbs: `create`, `update`, `delete`, `void`, `lock`, `unlock`, `override`, `login`, `login_failed`, `logout`, `password_change`, `generate`, `finalize`, `promote`, `import`, `backup`, `download` (a backup archive downloaded).
 
 ## 13. Testing strategy
 
@@ -354,4 +370,5 @@ The engine is a pure module (`modules/results/engine.py`) taking plain data clas
 - Each endpoint has at least: success, validation failure, permission denied for a role that lacks access, not found. Scoped endpoints also have an out-of-scope test.
 - Rule engines (results, invoicing, allocation, promotion, payroll) are tested as units with tables of cases.
 - A migration test upgrades an empty database to head, downgrades to base, and checks that models and migrations match.
-- Frontend: Vitest and React Testing Library for shared components, form validation and logic in `lib/`. Playwright smoke tests arrive in Phase 9.
+- Frontend: Vitest and React Testing Library for shared components, form validation and logic in `lib/`.
+- End-to-end (`frontend/e2e/`, Playwright, `npm run e2e`, CI job `e2e`): the built frontend (`vite preview`) against the real backend on a new SQLite database (`e2e/start-backend.sh`: migrations, `create-admin`, `seed-reference`). `e2e/global-setup.ts` seeds the rest through the API (English default, no weekly day off, a current year around today, grade 7 with sections A and B, a teacher of A, two students, a fee plan, an open midterm with locked marks and an open final) and writes `e2e/.data/seed.json` for the flows. Browsers start as a device where English was chosen. The flows run one after another in headless Chromium: the forced password change; admission with a guardian and enrollment; a teacher taking attendance and being refused another class; marks entered, submitted, locked, results computed and a report card; invoices generated, a payment and its receipt, voided by an admin; switching to Dari (right-to-left, Solar Hijri dates). They assert through the UI and, where the UI cannot show it, through the API. A failure keeps a trace and a screenshot (`test-results/`, uploaded by CI).

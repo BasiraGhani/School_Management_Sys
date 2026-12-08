@@ -1,10 +1,62 @@
 {
   "title": "Dashboard",
   "today": "Today is {{date}}",
-  "cards": {
-    "students": "Students",
-    "attendance": "Attendance",
-    "fees": "Fees",
-    "comingLater": "Coming in a later phase"
+  "year": "Academic year {{year}}",
+  "noYear": "No current academic year is set.",
+  "retry": "Try again",
+  "nothing": "Nothing to show for your role yet.",
+  "enrollment": {
+    "title": "Students",
+    "total": "{{n}} active student(s)",
+    "grade": "Grade",
+    "boys": "Boys",
+    "girls": "Girls",
+    "total_col": "Total",
+    "staff": "{{n}} active staff",
+    "empty": "No students enrolled this year yet.",
+    "open": "Students"
+  },
+  "attendance": {
+    "title": "Attendance today",
+    "dayOff": "Today is a day off.",
+    "present": "{{percent}} present",
+    "presentDetail": "{{present}} of {{recorded}} recorded present or late",
+    "noneRecorded": "No attendance recorded yet today.",
+    "taken": "Taken in {{taken}} of {{sections}} class(es)",
+    "notTaken": "Not taken yet",
+    "allTaken": "Every class has been taken.",
+    "open": "All classes today"
+  },
+  "finance": {
+    "title": "Fees",
+    "month": "{{month}}",
+    "billed": "Billed",
+    "collected": "Collected",
+    "outstanding": "Outstanding",
+    "outstandingAll": "Owed on all open invoices: {{amount}}",
+    "today": "Today: {{amount}} from {{n}} payment(s)",
+    "recent": "Latest payments",
+    "noPayments": "No payments yet.",
+    "invoices": "Invoices",
+    "payments": "Payments",
+    "defaulters": "Defaulters"
+  },
+  "academics": {
+    "title": "Exams",
+    "open": "Open exams",
+    "noOpen": "No exam is open.",
+    "awaiting": "{{n}} mark sheet(s) waiting to be locked",
+    "noneAwaiting": "No mark sheet is waiting to be locked."
+  },
+  "teacher": {
+    "lessons": "My lessons today",
+    "noLessons": "No lessons today.",
+    "attendance": "Attendance to take",
+    "attendanceDone": "Attendance is taken in all your classes today.",
+    "take": "Take attendance for {{name}}",
+    "sheets": "Mark sheets to submit",
+    "noSheets": "No mark sheet is waiting for you.",
+    "sheet": "{{exam}} · {{name}} · {{subject}}",
+    "notOpened": "not opened yet"
   }
 }

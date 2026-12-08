@@ -24,9 +24,9 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 4 Staff and timetable | 5 / 5 |
 | 5 Attendance | 5 / 5 |
 | 6 Exams and results | 7 / 7 |
-| 7 Fees and finance | 0 / 10 |
-| 8 Dashboard and reports | 0 / 3 |
-| 9 Hardening and production | 0 / 6 |
+| 7 Fees and finance | 10 / 10 |
+| 8 Dashboard and reports | 3 / 3 |
+| 9 Hardening and production | 4 / 6 |
 
 Update the count for your phase when you tick a task.
 
@@ -666,7 +666,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
 # Phase 7 — Fees and finance
 
 ### P7-01 · Fee types, fee plans, discounts API · M
-- [ ] Not started
+- [x] Done 2026-12-05
 - **Depends on:** P3-02
 - **Refs:** FR-FEE-1…3; ARCH §11; DATA_MODEL fee_types, fee_plans, student_discounts
 - **Scope**
@@ -680,7 +680,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - Changing a plan or discount never alters invoices already issued (tested after P7-02 exists; leave the test marked for that task to enable).
 
 ### P7-02 · Invoices and batch generation API · L
-- [ ] Not started
+- [x] Done 2026-12-05
 - **Depends on:** P7-01
 - **Refs:** FR-FEE-4…6; NFR-REL-2, NFR-DATA-1, NFR-DATA-2; ARCH §11; DATA_MODEL invoices, invoice_lines
 - **Scope**
@@ -697,7 +697,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - `dry_run` writes nothing, including sequence numbers.
 
 ### P7-03 · Payments, allocation, receipts API · L
-- [ ] Not started
+- [x] Done 2026-12-06
 - **Depends on:** P7-02
 - **Refs:** FR-PAY-1…3; NFR-REL-2, NFR-DATA-1; ARCH §11; DATA_MODEL payments, payment_allocations
 - **Scope**
@@ -711,7 +711,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - Allocation unit tests: exact, partial, across several invoices, equal due dates ordered by invoice id.
 
 ### P7-04 · Student ledger and outstanding reports API · M
-- [ ] Not started
+- [x] Done 2026-12-06
 - **Depends on:** P7-03
 - **Refs:** FR-PAY-4, FR-PAY-5
 - **Scope**
@@ -725,7 +725,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - Report endpoints stay within a fixed query count for 50 sections.
 
 ### P7-05 · Expenses API · S
-- [ ] Not started
+- [x] Done 2026-12-06
 - **Depends on:** P1-05
 - **Refs:** FR-EXP-1…3; DATA_MODEL expense_categories, expenses
 - **Scope**
@@ -736,7 +736,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - Editing after the entry day is refused, pointing to void and re-enter.
 
 ### P7-06 · Payroll API · L
-- [ ] Not started
+- [x] Done 2026-12-07
 - **Depends on:** P4-01
 - **Refs:** FR-PRL-1…3; ARCH §11; DATA_MODEL staff_advances, payroll_runs, payroll_items
 - **Scope**
@@ -749,7 +749,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - Finalised and paid runs reject item edits; base salary changes after a run is created do not change that run.
 
 ### P7-07 · Frontend: fee setup and invoice generation · L
-- [ ] Not started
+- [x] Done 2026-12-07
 - **Depends on:** P7-02, P3-05
 - **Refs:** FR-FEE-1…6
 - **Scope**
@@ -763,7 +763,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - Voided invoices stay visible, clearly marked.
 
 ### P7-08 · Frontend: collecting payments, receipts, ledger · L
-- [ ] Not started
+- [x] Done 2026-12-08
 - **Depends on:** P7-04, P7-07
 - **Refs:** FR-PAY-1…5; NFR-UX-2; ARCH §8
 - **Scope**
@@ -776,7 +776,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - Cashier flow works by keyboard from search to print.
 
 ### P7-09 · Frontend: expenses and payroll · M
-- [ ] Not started
+- [x] Done 2026-12-08
 - **Depends on:** P7-06, P4-04
 - **Refs:** FR-EXP-1…3, FR-PRL-1…4
 - **Scope**
@@ -788,7 +788,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - Finalised runs are read-only; payslips print one per half A4 page.
 
 ### P7-10 · Finance reports · M
-- [ ] Not started
+- [x] Done 2026-12-08
 - **Depends on:** P7-08, P7-09
 - **Refs:** FR-FIN-1…4; ARCH §11
 - **Scope**
@@ -805,7 +805,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
 # Phase 8 — Dashboard and reports
 
 ### P8-01 · Dashboards · M
-- [ ] Not started
+- [x] Done 2026-12-08
 - **Depends on:** P5-02, P6-03, P7-04
 - **Refs:** FR-DSH-1
 - **Scope**
@@ -816,7 +816,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - The endpoint stays within a fixed query budget and responds under 500 ms on the demo dataset.
 
 ### P8-02 · Lists, certificates and ID cards · L
-- [ ] Not started
+- [x] Done 2026-12-08
 - **Depends on:** P3-05, P2-05
 - **Refs:** FR-RPT-1…3; NFR-UX-2; ARCH §8
 - **Scope**
@@ -830,7 +830,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - A missing photo shows a neutral placeholder, not a broken image.
 
 ### P8-03 · Announcements · S
-- [ ] Not started
+- [x] Done 2026-12-08
 - **Depends on:** P8-01
 - **Refs:** FR-ANN-1; DATA_MODEL announcements
 - **Scope**
@@ -845,7 +845,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
 # Phase 9 — Hardening and production
 
 ### P9-01 · PostgreSQL support and data migration · L
-- [ ] Not started
+- [x] Done 2026-12-08
 - **Depends on:** P8-03
 - **Refs:** NFR-PORT-1, NFR-PORT-2; ARCH §5
 - **Scope**
@@ -860,7 +860,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - Two concurrent `next_sequence` calls on PostgreSQL never return the same number (test with two sessions).
 
 ### P9-02 · Security hardening · M
-- [ ] Not started
+- [x] Done 2026-12-08
 - **Depends on:** P9-01
 - **Refs:** NFR-SEC-1…6
 - **Scope**
@@ -875,7 +875,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - Every issue found by the review is fixed in this task or logged as a follow-up with severity.
 
 ### P9-03 · Backup, restore and system page · M
-- [ ] Not started
+- [x] Done 2026-12-08
 - **Depends on:** P9-01
 - **Refs:** FR-SYS-1, FR-SYS-2; NFR-REL-1; DATA_MODEL backups
 - **Scope**
@@ -901,7 +901,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - An upgrade from the previous image keeps data and runs migrations.
 
 ### P9-05 · End-to-end smoke tests · M
-- [ ] Not started
+- [x] Done 2026-12-08
 - **Depends on:** P9-01
 - **Refs:** NFR-MNT-2
 - **Scope**

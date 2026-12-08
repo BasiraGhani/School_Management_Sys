@@ -8,6 +8,7 @@ import {
   isValidDate,
   monthName,
   parseIsoDate,
+  startOfDayUtc,
   toJalali,
   todayIso,
 } from '@/lib/calendar'
@@ -122,5 +123,20 @@ describe('todayIso', () => {
     // 20:00 UTC on 20 March is 00:30 on 21 March in Kabul (UTC+4:30).
     expect(todayIso('Asia/Kabul', new Date('2026-03-20T20:00:00Z'))).toBe('2026-03-21')
     expect(todayIso('Asia/Kabul', new Date('2026-03-20T19:00:00Z'))).toBe('2026-03-20')
+  })
+})
+
+describe('startOfDayUtc', () => {
+  it('is the UTC instant a day begins in the school time zone', () => {
+    expect(startOfDayUtc('2026-10-14', 'Asia/Kabul')).toBe('2026-10-13T19:30:00.000Z')
+    expect(startOfDayUtc('2026-10-14', 'UTC')).toBe('2026-10-14T00:00:00.000Z')
+    expect(startOfDayUtc('2026-03-29', 'Europe/London')).toBe('2026-03-29T00:00:00.000Z')
+    expect(startOfDayUtc('2026-03-30', 'Europe/London')).toBe('2026-03-29T23:00:00.000Z')
+  })
+
+  it('round-trips with todayIso', () => {
+    const start = startOfDayUtc('2026-12-08', 'Asia/Kabul')
+    expect(todayIso('Asia/Kabul', new Date(start))).toBe('2026-12-08')
+    expect(todayIso('Asia/Kabul', new Date(Date.parse(start) - 1000))).toBe('2026-12-07')
   })
 })

@@ -1,12 +1,15 @@
 from datetime import UTC, datetime, timedelta, timezone
 from enum import StrEnum
+from pathlib import Path
 
 import pytest
 from sqlalchemy import Column, Connection, Integer, MetaData, Table, select
 from sqlalchemy.exc import StatementError
 from sqlalchemy.orm import Session
 
+from app.core.db import create_db_engine
 from app.core.types import UTCDateTime, str_enum
+from tests.conftest import sqlite_url
 
 
 class Shift(StrEnum):
@@ -48,7 +51,16 @@ def test_aware_value_is_returned_as_utc(connection: Connection) -> None:
     assert stored.tzinfo == UTC
 
 
-def test_sqlite_drops_time_zone_but_utc_datetime_restores_it(connection: Connection) -> None:
+def test_sqlite_drops_time_zone_but_utc_datetime_restores_it(tmp_path: Path) -> None:
+    # Its own SQLite file: this is about SQLite whatever database the suite runs on.
+    engine = create_db_engine(sqlite_url(tmp_path / "types.db"))
+    with engine.begin() as connection:
+        metadata.create_all(connection)
+        _check_sqlite_round_trip(connection)
+    engine.dispose()
+
+
+def _check_sqlite_round_trip(connection: Connection) -> None:
     connection.execute(events.insert().values(id=1, at=datetime(2026, 1, 1, tzinfo=UTC)))
 
     raw = connection.exec_driver_sql("SELECT at FROM type_events").scalar_one()

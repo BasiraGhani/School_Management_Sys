@@ -65,6 +65,7 @@ class AuditAction(StrEnum):
     PROMOTE = "promote"
     IMPORT = "import"
     BACKUP = "backup"
+    DOWNLOAD = "download"
 
 
 class AuditLog(Base):

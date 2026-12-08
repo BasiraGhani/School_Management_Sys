@@ -38,5 +38,13 @@ def next_sequence(db: Session, key: str) -> int:
 
 
 def _locked_counter(db: Session, key: str) -> SequenceCounter | None:
-    stmt = select(SequenceCounter).where(SequenceCounter.key == key).with_for_update()
+    """The counter row, locked until the transaction ends (PostgreSQL), and read from the
+    database even if this session already holds it: a waiting transaction must see the value
+    the one before it committed, not a copy from earlier."""
+    stmt = (
+        select(SequenceCounter)
+        .where(SequenceCounter.key == key)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
     return db.scalars(stmt).one_or_none()

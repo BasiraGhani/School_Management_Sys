@@ -54,7 +54,8 @@ export function LoginPage() {
     return <Navigate to={returnPath(location.state)} replace />
   }
 
-  /** Each failure gets its own message (P1-06): wrong credentials, locked, server down. */
+  /** Each failure gets its own message (P1-06): wrong credentials, locked, too many attempts
+   * (P9-02), server down. */
   const describe = (error: unknown): string => {
     if (!isApiError(error)) return errorMessage(error)
     switch (error.code) {
@@ -66,6 +67,8 @@ export function LoginPage() {
           ? t('login.errors.locked', { time: formatTime(until, { lang: language }) })
           : t('login.errors.lockedNoTime')
       }
+      case 'rate_limited':
+        return t('login.errors.rateLimited')
       case CLIENT_ERROR_CODES.network:
       case CLIENT_ERROR_CODES.serverUnavailable:
         return t('login.errors.serverDown')

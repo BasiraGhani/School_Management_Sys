@@ -209,6 +209,66 @@ export interface paths {
     patch: operations['update_term_api_v1_academic_years__year_id__terms__term_id__patch']
     trace?: never
   }
+  '/api/v1/announcements': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Announcements
+     * @description Every announcement, drafts and expired ones included, newest first.
+     */
+    get: operations['list_announcements_api_v1_announcements_get']
+    put?: never
+    /** Create */
+    post: operations['create_api_v1_announcements_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/announcements/active': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Active
+     * @description Published and not expired, for all staff or (for teachers) for teachers; newest first.
+     */
+    get: operations['active_api_v1_announcements_active_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/announcements/{announcement_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read */
+    get: operations['read_api_v1_announcements__announcement_id__get']
+    put?: never
+    post?: never
+    /** Delete */
+    delete: operations['delete_api_v1_announcements__announcement_id__delete']
+    options?: never
+    head?: never
+    /** Update */
+    patch: operations['update_api_v1_announcements__announcement_id__patch']
+    trace?: never
+  }
   '/api/v1/attendance/daily-summary': {
     parameters: {
       query?: never
@@ -282,6 +342,8 @@ export interface paths {
     /**
      * Login
      * @description Sign in with username and password. Public (ARCHITECTURE.md §4.4).
+     *
+     *     Rate-limited per IP address and per username (NFR-SEC-6): 429 `rate_limited`.
      */
     post: operations['login_api_v1_auth_login_post']
     delete?: never
@@ -346,12 +408,53 @@ export interface paths {
     /**
      * Refresh
      * @description Exchange the refresh cookie for a new access token and a new cookie. Public.
+     *
+     *     Rate-limited per IP address (NFR-SEC-6): 429 `rate_limited`.
      */
     post: operations['refresh_api_v1_auth_refresh_post']
     delete?: never
     options?: never
     head?: never
     patch?: never
+    trace?: never
+  }
+  '/api/v1/dashboard': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Dashboard
+     * @description What the signed-in user should see first: school-wide blocks for the office, the
+     *     teacher's own classes for a teacher.
+     */
+    get: operations['dashboard_api_v1_dashboard_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/discounts/{discount_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Delete Discount */
+    delete: operations['delete_discount_api_v1_discounts__discount_id__delete']
+    options?: never
+    head?: never
+    /** Update Discount */
+    patch: operations['update_discount_api_v1_discounts__discount_id__patch']
     trace?: never
   }
   '/api/v1/enrollments': {
@@ -414,6 +517,27 @@ export interface paths {
      * @description Roll number and enrolled date.
      */
     patch: operations['update_enrollment_api_v1_enrollments__enrollment_id__patch']
+    trace?: never
+  }
+  '/api/v1/enrollments/{enrollment_id}/discounts': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Discounts */
+    get: operations['list_discounts_api_v1_enrollments__enrollment_id__discounts_get']
+    put?: never
+    /**
+     * Create Discount
+     * @description The user creating it is recorded as the approver.
+     */
+    post: operations['create_discount_api_v1_enrollments__enrollment_id__discounts_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
     trace?: never
   }
   '/api/v1/enrollments/{enrollment_id}/result': {
@@ -617,6 +741,319 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/expense-categories': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Categories
+     * @description By name; `active` filters.
+     */
+    get: operations['list_categories_api_v1_expense_categories_get']
+    put?: never
+    /** Create Category */
+    post: operations['create_category_api_v1_expense_categories_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/expense-categories/{category_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Category */
+    get: operations['read_category_api_v1_expense_categories__category_id__get']
+    put?: never
+    post?: never
+    /**
+     * Delete Category
+     * @description 409 `has_dependents` when an expense uses it: deactivate it instead.
+     */
+    delete: operations['delete_category_api_v1_expense_categories__category_id__delete']
+    options?: never
+    head?: never
+    /** Update Category */
+    patch: operations['update_category_api_v1_expense_categories__category_id__patch']
+    trace?: never
+  }
+  '/api/v1/expenses': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Expenses
+     * @description Newest expense date first.
+     */
+    get: operations['list_expenses_api_v1_expenses_get']
+    put?: never
+    /** Create Expense */
+    post: operations['create_expense_api_v1_expenses_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/expenses/{expense_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Expense */
+    get: operations['read_expense_api_v1_expenses__expense_id__get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    /**
+     * Update Expense
+     * @description Only by whoever entered it, on the day they entered it (403 `edit_window_closed`);
+     *     afterwards void it and enter it again.
+     */
+    patch: operations['update_expense_api_v1_expenses__expense_id__patch']
+    trace?: never
+  }
+  '/api/v1/expenses/{expense_id}/void': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Void Expense */
+    post: operations['void_expense_api_v1_expenses__expense_id__void_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/fee-plans': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Read Fee Plan
+     * @description The year's plan as grades by fee types.
+     */
+    get: operations['read_fee_plan_api_v1_fee_plans_get']
+    /**
+     * Save Fee Plan
+     * @description Set the listed cells; `amount: null` removes one. Other cells are unchanged.
+     */
+    put: operations['save_fee_plan_api_v1_fee_plans_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/fee-plans/copy': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Copy Fee Plan
+     * @description Copy one year's plan to another, keeping cells the target already has.
+     */
+    post: operations['copy_fee_plan_api_v1_fee_plans_copy_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/fee-types': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Fee Types
+     * @description By name; `active` filters.
+     */
+    get: operations['list_fee_types_api_v1_fee_types_get']
+    put?: never
+    /** Create Fee Type */
+    post: operations['create_fee_type_api_v1_fee_types_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/fee-types/{fee_type_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Fee Type */
+    get: operations['read_fee_type_api_v1_fee_types__fee_type_id__get']
+    put?: never
+    post?: never
+    /**
+     * Delete Fee Type
+     * @description 409 `has_dependents` when in use: deactivate it instead.
+     */
+    delete: operations['delete_fee_type_api_v1_fee_types__fee_type_id__delete']
+    options?: never
+    head?: never
+    /** Update Fee Type */
+    patch: operations['update_fee_type_api_v1_fee_types__fee_type_id__patch']
+    trace?: never
+  }
+  '/api/v1/finance/collections': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Collections
+     * @description Valid payments received between the two dates (inclusive), grouped by day, method,
+     *     cashier or fee type, with the total. `format=xlsx` returns the same as a spreadsheet.
+     */
+    get: operations['collections_api_v1_finance_collections_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/finance/defaulters': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Defaulters
+     * @description Students with an unpaid or part-paid invoice more than `days_overdue` days past its due
+     *     date, the longest overdue first, with their primary guardian's phone.
+     */
+    get: operations['defaulters_api_v1_finance_defaulters_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/finance/defaulters/export': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Export Defaulters
+     * @description The defaulters report as XLSX.
+     */
+    get: operations['export_defaulters_api_v1_finance_defaulters_export_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/finance/income-expense': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Income Expense
+     * @description Each month of the school year: fee income, expenses by category, payroll paid, net.
+     *     `format=xlsx` returns the same as a spreadsheet.
+     */
+    get: operations['income_expense_api_v1_finance_income_expense_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/finance/outstanding': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Outstanding
+     * @description Billed, paid and outstanding by the class each invoice was issued for.
+     */
+    get: operations['outstanding_api_v1_finance_outstanding_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/finance/outstanding/export': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Export Outstanding
+     * @description The outstanding report as XLSX, with a total row.
+     */
+    get: operations['export_outstanding_api_v1_finance_outstanding_export_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/grade-levels': {
     parameters: {
       query?: never
@@ -702,6 +1139,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/guardians/{guardian_id}/ledger-summary': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Family
+     * @description Balances of every student linked to the guardian.
+     */
+    get: operations['family_api_v1_guardians__guardian_id__ledger_summary_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/health': {
     parameters: {
       query?: never
@@ -716,6 +1173,108 @@ export interface paths {
     get: operations['health_api_v1_health_get']
     put?: never
     post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/invoices': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Invoices
+     * @description Newest first. `overdue`: unpaid or part-paid and past the due date.
+     */
+    get: operations['list_invoices_api_v1_invoices_get']
+    put?: never
+    /**
+     * Create Invoice
+     * @description A manual invoice; each line's amount defaults to the fee plan's.
+     */
+    post: operations['create_invoice_api_v1_invoices_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/invoices/generate': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Generate
+     * @description One invoice per enrollment in scope for a month of the school calendar; running it again
+     *     skips those already invoiced. `dry_run` writes nothing.
+     */
+    post: operations['generate_api_v1_invoices_generate_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/invoices/generate-ahead': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Generate Ahead
+     * @description Coming months' invoices for one student, to pay in advance.
+     */
+    post: operations['generate_ahead_api_v1_invoices_generate_ahead_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/invoices/{invoice_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Invoice */
+    get: operations['read_invoice_api_v1_invoices__invoice_id__get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/invoices/{invoice_id}/void': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Void Invoice
+     * @description Only when nothing has been paid towards it; frees its month for a new invoice.
+     */
+    post: operations['void_invoice_api_v1_invoices__invoice_id__void_post']
     delete?: never
     options?: never
     head?: never
@@ -856,6 +1415,209 @@ export interface paths {
     get: operations['my_timetable_api_v1_me_timetable_get']
     put?: never
     post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/payments': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Payments
+     * @description Newest first (by payment date, then receipt).
+     */
+    get: operations['list_payments_api_v1_payments_get']
+    put?: never
+    /**
+     * Create Payment
+     * @description Takes a payment and returns its receipt. Allocated oldest due date first unless
+     *     `allocations` says otherwise; never more than the student owes.
+     */
+    post: operations['create_payment_api_v1_payments_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/payments/{payment_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Read Payment
+     * @description Receipt data.
+     */
+    get: operations['read_payment_api_v1_payments__payment_id__get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/payments/{payment_id}/void': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Void Payment
+     * @description Gives the invoices back what the payment took; the receipt number is never reused.
+     */
+    post: operations['void_payment_api_v1_payments__payment_id__void_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/payroll-runs': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Runs
+     * @description Newest month first.
+     */
+    get: operations['list_runs_api_v1_payroll_runs_get']
+    put?: never
+    /**
+     * Create Run
+     * @description A draft run with an item for everyone on the staff during the month.
+     */
+    post: operations['create_run_api_v1_payroll_runs_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/payroll-runs/{run_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Run */
+    get: operations['read_run_api_v1_payroll_runs__run_id__get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/payroll-runs/{run_id}/finalize': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Finalize
+     * @description Locks the run and settles the advance deductions.
+     */
+    post: operations['finalize_api_v1_payroll_runs__run_id__finalize_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/payroll-runs/{run_id}/items/{item_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    /**
+     * Update Item
+     * @description Draft runs only (409 `payroll_locked`).
+     */
+    patch: operations['update_item_api_v1_payroll_runs__run_id__items__item_id__patch']
+    trace?: never
+  }
+  '/api/v1/payroll-runs/{run_id}/pay': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Pay */
+    post: operations['pay_api_v1_payroll_runs__run_id__pay_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/payroll-runs/{run_id}/refresh': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Refresh
+     * @description Draft runs only: add staff now on the staff for the month, drop those who are not.
+     */
+    post: operations['refresh_api_v1_payroll_runs__run_id__refresh_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/payroll-runs/{run_id}/reopen': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Reopen
+     * @description Admins only, before the run is paid; the settled advances are given back.
+     */
+    post: operations['reopen_api_v1_payroll_runs__run_id__reopen_post']
     delete?: never
     options?: never
     head?: never
@@ -1237,6 +1999,30 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/settings/certificate-templates': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Read Templates
+     * @description The certificate number format and each certificate's text per language.
+     */
+    get: operations['read_templates_api_v1_settings_certificate_templates_get']
+    /**
+     * Save Templates
+     * @description Replace them. A `{{…}}` that is not a known placeholder is 422 `unknown_placeholder`.
+     */
+    put: operations['save_templates_api_v1_settings_certificate_templates_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/settings/logo': {
     parameters: {
       query?: never
@@ -1339,6 +2125,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/staff-advances': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Advances
+     * @description Newest first. `outstanding=true`: only advances not yet fully settled.
+     */
+    get: operations['list_advances_api_v1_staff_advances_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/staff-attendance': {
     parameters: {
       query?: never
@@ -1400,6 +2206,27 @@ export interface paths {
     head?: never
     /** Update Staff */
     patch: operations['update_staff_api_v1_staff__staff_id__patch']
+    trace?: never
+  }
+  '/api/v1/staff/{staff_id}/advances': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Staff Advances
+     * @description Newest first.
+     */
+    get: operations['list_staff_advances_api_v1_staff__staff_id__advances_get']
+    put?: never
+    /** Create Advance */
+    post: operations['create_advance_api_v1_staff__staff_id__advances_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
     trace?: never
   }
   '/api/v1/staff/{staff_id}/attendance/summary': {
@@ -1541,7 +2368,8 @@ export interface paths {
     }
     /**
      * Export Students
-     * @description The students matching the list's filters, as XLSX (right to left in Dari and Pashto).
+     * @description The students matching the list's filters, as XLSX (right to left in Dari and Pashto);
+     *     `columns` picks and orders the columns (422 `invalid_choice` for an unknown one).
      */
     get: operations['export_students_api_v1_students_export_get']
     put?: never
@@ -1595,6 +2423,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/students/list-report': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Report
+     * @description The same rows and columns as the export, for printing a student list.
+     */
+    get: operations['list_report_api_v1_students_list_report_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/students/{student_id}': {
     parameters: {
       query?: never
@@ -1636,6 +2484,27 @@ export interface paths {
     get: operations['student_attendance_summary_api_v1_students__student_id__attendance_summary_get']
     put?: never
     post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/students/{student_id}/certificates': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Issue Certificate
+     * @description Issue an enrollment certificate or a leaving letter in a language, with the next
+     *     certificate number; audited. The body is plain text.
+     */
+    post: operations['issue_certificate_api_v1_students__student_id__certificates_post']
     delete?: never
     options?: never
     head?: never
@@ -1763,6 +2632,27 @@ export interface paths {
      * @description Change the relation, make this guardian primary, or edit the guardian's details.
      */
     patch: operations['update_guardian_api_v1_students__student_id__guardians__guardian_id__patch']
+    trace?: never
+  }
+  '/api/v1/students/{student_id}/ledger': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Student Ledger
+     * @description Invoices and payments in date order with the running balance; void ones are flagged and
+     *     left out of the balance and totals.
+     */
+    get: operations['student_ledger_api_v1_students__student_id__ledger_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
     trace?: never
   }
   '/api/v1/students/{student_id}/photo': {
@@ -1913,6 +2803,72 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/system/backups': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Backups
+     * @description Every backup attempt, newest first.
+     */
+    get: operations['list_backups_api_v1_system_backups_get']
+    put?: never
+    /**
+     * Take Backup
+     * @description Take a backup now (database and uploaded files). The attempt is recorded either way: a
+     *     failure comes back with `status: failed` and its `message`. 409 `backup_running` while
+     *     another backup is being taken.
+     */
+    post: operations['take_backup_api_v1_system_backups_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/system/backups/{backup_id}/download': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Download Backup
+     * @description The backup archive (ZIP). Audited. 404 `backup_file_missing` once retention removed it.
+     */
+    get: operations['download_backup_api_v1_system_backups__backup_id__download_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/system/info': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * System Info
+     * @description Version, database kind and size, storage used, and the last backups.
+     */
+    get: operations['system_info_api_v1_system_info_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/users': {
     parameters: {
       query?: never
@@ -2020,10 +2976,152 @@ export type webhooks = Record<string, never>
 export interface components {
   schemas: {
     /**
+     * AcademicsBlock
+     * @description `exams:manage` or `marks:lock`: open exams and sheets waiting to be locked.
+     */
+    AcademicsBlock: {
+      /**
+       * Awaiting
+       * @description Up to 10, oldest submission first.
+       */
+      awaiting: components['schemas']['SheetBrief'][]
+      /** Awaiting Lock */
+      awaiting_lock: number
+      /** Open Exams */
+      open_exams: components['schemas']['ExamBrief'][]
+    }
+    /**
      * Action
      * @enum {string}
      */
     Action: 'promote' | 'retain' | 'graduate' | 'none'
+    /** AdvanceCreate */
+    AdvanceCreate: {
+      /**
+       * Advance Date
+       * Format: date
+       */
+      advance_date: string
+      /** Amount */
+      amount: number
+      /** Note */
+      note?: string | null
+    }
+    /** AdvanceRead */
+    AdvanceRead: {
+      /**
+       * Advance Date
+       * Format: date
+       */
+      advance_date: string
+      /** Amount */
+      amount: number
+      /** Created By */
+      created_by: string
+      /** Id */
+      id: number
+      /** Note */
+      note: string | null
+      /** Outstanding */
+      outstanding: number
+      /** Settled Amount */
+      settled_amount: number
+      /** Staff Id */
+      staff_id: number
+      /** Staff Name */
+      staff_name: string
+      /** Staff No */
+      staff_no: string
+    }
+    /** AllocationIn */
+    AllocationIn: {
+      /** Amount */
+      amount: number
+      /** Invoice Id */
+      invoice_id: number
+    }
+    /** AllocationRead */
+    AllocationRead: {
+      /** Amount */
+      amount: number
+      /**
+       * Description
+       * @description The invoice's line descriptions, comma-separated.
+       */
+      description: string
+      /** Invoice Id */
+      invoice_id: number
+      /** Invoice No */
+      invoice_no: string
+      /** Period Month */
+      period_month: number | null
+      /** Period Year */
+      period_year: number | null
+    }
+    /** AnnouncementCreate */
+    AnnouncementCreate: {
+      audience: components['schemas']['Audience']
+      /** Body */
+      body: string
+      /**
+       * Expires At
+       * @description No longer shown from then on.
+       */
+      expires_at?: string | null
+      /**
+       * Published At
+       * @description Shown from then on; null keeps it a draft.
+       */
+      published_at?: string | null
+      /** Title */
+      title: string
+    }
+    /** AnnouncementRead */
+    AnnouncementRead: {
+      audience: components['schemas']['Audience']
+      /** Body */
+      body: string
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Created By */
+      created_by: string
+      /** Expires At */
+      expires_at: string | null
+      /** Id */
+      id: number
+      /** Published At */
+      published_at: string | null
+      /**
+       * State
+       * @enum {string}
+       */
+      state: 'draft' | 'scheduled' | 'live' | 'expired'
+      /** Title */
+      title: string
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string
+    }
+    /**
+     * AnnouncementUpdate
+     * @description PATCH: omitted fields are unchanged; null clears the publish or expiry time.
+     */
+    AnnouncementUpdate: {
+      audience?: components['schemas']['Audience'] | null
+      /** Body */
+      body?: string | null
+      /** Expires At */
+      expires_at?: string | null
+      /** Published At */
+      published_at?: string | null
+      /** Title */
+      title?: string | null
+    }
     /**
      * AssessmentSettings
      * @description Assessment rules (FR-SET-3). Defaults are D-010 placeholders, to be confirmed.
@@ -2080,6 +3178,38 @@ export interface components {
       subject_id: number
       /** Subject Name */
       subject_name: string
+    }
+    /**
+     * AttendanceBlock
+     * @description `attendance:manage`: today across the school.
+     */
+    AttendanceBlock: {
+      /** Day Off */
+      day_off: boolean
+      /**
+       * Not Taken
+       * @description Up to 10, by grade and name.
+       */
+      not_taken: components['schemas']['SectionBrief'][]
+      /**
+       * Present
+       * @description Present or late.
+       */
+      present: number
+      /**
+       * Present Percent X100
+       * @description Of those recorded; null if none.
+       */
+      present_percent_x100: number | null
+      /**
+       * Recorded
+       * @description Students with a status recorded today.
+       */
+      recorded: number
+      /** Sections */
+      sections: number
+      /** Taken */
+      taken: number
     }
     /** AttendanceDay */
     AttendanceDay: {
@@ -2196,6 +3326,11 @@ export interface components {
      */
     AttendanceStatus: 'present' | 'absent' | 'late' | 'sick' | 'leave'
     /**
+     * Audience
+     * @enum {string}
+     */
+    Audience: 'all_staff' | 'teachers'
+    /**
      * AuditAction
      * @description Verbs from ARCHITECTURE.md §12.
      * @enum {string}
@@ -2217,6 +3352,7 @@ export interface components {
       | 'promote'
       | 'import'
       | 'backup'
+      | 'download'
     /** AuditActor */
     AuditActor: {
       /** Full Name */
@@ -2249,6 +3385,45 @@ export interface components {
       /** Summary */
       summary: string
       user: components['schemas']['AuditActor'] | null
+    }
+    /**
+     * BackupRead
+     * @description One backup attempt. `available` is whether its archive is still on the server (older
+     *     ones are removed by retention; a failed one has none).
+     */
+    BackupRead: {
+      /** Available */
+      available: boolean
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Created By */
+      created_by: string | null
+      /** File Name */
+      file_name: string
+      /** Id */
+      id: number
+      /** Message */
+      message: string | null
+      /** Size Bytes */
+      size_bytes: number
+      status: components['schemas']['BackupStatus']
+    }
+    /**
+     * BackupStatus
+     * @enum {string}
+     */
+    BackupStatus: 'ok' | 'failed'
+    /** BackupStorageInfo */
+    BackupStorageInfo: {
+      /** Files */
+      files: number
+      /** Keep */
+      keep: number
+      /** Size Bytes */
+      size_bytes: number
     }
     /** Body_import_students_api_v1_students_import_post */
     Body_import_students_api_v1_students_import_post: {
@@ -2313,6 +3488,91 @@ export interface components {
      * @enum {string}
      */
     CalendarKind: 'jalali' | 'gregorian'
+    /** CategoryAmount */
+    CategoryAmount: {
+      /** Amount */
+      amount: number
+      /** Category Id */
+      category_id: number
+    }
+    /** CategoryCreate */
+    CategoryCreate: {
+      /** Name */
+      name: string
+    }
+    /** CategoryRead */
+    CategoryRead: {
+      /** Id */
+      id: number
+      /** Is Active */
+      is_active: boolean
+      /** Name */
+      name: string
+    }
+    /**
+     * CategoryUpdate
+     * @description PATCH: omitted fields are unchanged. Deactivate a category that is in use.
+     */
+    CategoryUpdate: {
+      /** Is Active */
+      is_active?: boolean | null
+      /** Name */
+      name?: string | null
+    }
+    /** CertificateIssue */
+    CertificateIssue: {
+      kind: components['schemas']['CertificateKind']
+      language: components['schemas']['Language']
+    }
+    /**
+     * CertificateKind
+     * @enum {string}
+     */
+    CertificateKind: 'enrollment' | 'leaving'
+    /**
+     * CertificateRead
+     * @description An issued certificate, ready to print. `body` is plain text: show it as text.
+     */
+    CertificateRead: {
+      /** Admission No */
+      admission_no: string
+      /** Body */
+      body: string
+      /** Certificate No */
+      certificate_no: string
+      /** Class Name */
+      class_name: string | null
+      /** Father Name */
+      father_name: string
+      /** Issued By */
+      issued_by: string
+      /**
+       * Issued On
+       * Format: date
+       */
+      issued_on: string
+      kind: components['schemas']['CertificateKind']
+      language: components['schemas']['Language']
+      /** Photo Url */
+      photo_url: string | null
+      /** Student Id */
+      student_id: number
+      /** Student Name */
+      student_name: string
+    }
+    /**
+     * CertificateTemplates
+     * @description The certificates' number format and texts (`GET/PUT /settings/certificate-templates`).
+     */
+    CertificateTemplates: {
+      enrollment?: components['schemas']['TemplateSet']
+      leaving?: components['schemas']['TemplateSet']
+      /**
+       * Number Format
+       * @default CRT-{year}-{seq:05d}
+       */
+      number_format: string
+    }
     /** ChangePasswordRequest */
     ChangePasswordRequest: {
       /** Current Password */
@@ -2327,6 +3587,47 @@ export interface components {
        * @description null removes the class teacher.
        */
       staff_id?: number | null
+    }
+    /** CollectionRow */
+    CollectionRow: {
+      /** Amount */
+      amount: number
+      /**
+       * Key
+       * @description The date, method, cashier's user id or fee type id.
+       */
+      key: string
+      /** Label */
+      label: string
+      /**
+       * Payments
+       * @description Valid payments that count towards this row.
+       */
+      payments: number
+    }
+    /** Collections */
+    Collections: {
+      /**
+       * Date From
+       * Format: date
+       */
+      date_from: string
+      /**
+       * Date To
+       * Format: date
+       */
+      date_to: string
+      /**
+       * Group By
+       * @enum {string}
+       */
+      group_by: 'day' | 'method' | 'cashier' | 'fee_type'
+      /** Payments */
+      payments: number
+      /** Rows */
+      rows: components['schemas']['CollectionRow'][]
+      /** Total */
+      total: number
     }
     /** CopyResult */
     CopyResult: {
@@ -2386,12 +3687,165 @@ export interface components {
       /** Subject Name */
       subject_name: string
     }
+    /** Dashboard */
+    Dashboard: {
+      academic_year: components['schemas']['YearBrief'] | null
+      academics: components['schemas']['AcademicsBlock'] | null
+      attendance: components['schemas']['AttendanceBlock'] | null
+      enrollment: components['schemas']['EnrollmentBlock'] | null
+      finance: components['schemas']['FinanceBlock'] | null
+      teacher: components['schemas']['TeacherBlock'] | null
+      /**
+       * Today
+       * Format: date
+       */
+      today: string
+    }
+    /** DatabaseInfo */
+    DatabaseInfo: {
+      /** Kind */
+      kind: string
+      /** Revision */
+      revision: string | null
+      /** Size Bytes */
+      size_bytes: number
+    }
     /**
      * DateFormat
      * @description How dates in an import file are written (digits in any script).
      * @enum {string}
      */
     DateFormat: 'iso' | 'jalali'
+    /** Defaulter */
+    Defaulter: {
+      /** Admission No */
+      admission_no: string
+      /**
+       * Days Overdue
+       * @description Days since the oldest due date.
+       */
+      days_overdue: number
+      /**
+       * Guardian Name
+       * @description The primary guardian.
+       */
+      guardian_name: string | null
+      /** Guardian Phone */
+      guardian_phone: string | null
+      /**
+       * Invoices
+       * @description Number of overdue invoices.
+       */
+      invoices: number
+      /**
+       * Oldest Due Date
+       * Format: date
+       */
+      oldest_due_date: string
+      /** Overdue Balance */
+      overdue_balance: number
+      /**
+       * Section Name
+       * @description Class of the most recent overdue invoice.
+       */
+      section_name: string
+      /** Student Id */
+      student_id: number
+      /** Student Name */
+      student_name: string
+    }
+    /** Defaulters */
+    Defaulters: {
+      /**
+       * As Of
+       * Format: date
+       */
+      as_of: string
+      /** Days Overdue */
+      days_overdue: number
+      /** Rows */
+      rows: components['schemas']['Defaulter'][]
+      /** Total */
+      total: number
+    }
+    /** DiscountCreate */
+    DiscountCreate: {
+      /**
+       * Fee Type Id
+       * @description null: every fee type.
+       */
+      fee_type_id?: number | null
+      kind: components['schemas']['DiscountKind']
+      /** Reason */
+      reason: string
+      /** Valid From */
+      valid_from?: string | null
+      /** Valid To */
+      valid_to?: string | null
+      /**
+       * Value
+       * @description 1 to 100 for percent; a positive amount for fixed.
+       */
+      value: number
+    }
+    /**
+     * DiscountKind
+     * @enum {string}
+     */
+    DiscountKind: 'percent' | 'fixed'
+    /** DiscountRead */
+    DiscountRead: {
+      /** Approved By */
+      approved_by: string
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Enrollment Id */
+      enrollment_id: number
+      /** Fee Type Id */
+      fee_type_id: number | null
+      /** Fee Type Name */
+      fee_type_name: string | null
+      /** Id */
+      id: number
+      /** Is Active */
+      is_active: boolean
+      kind: components['schemas']['DiscountKind']
+      /** Reason */
+      reason: string
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string
+      /** Valid From */
+      valid_from: string | null
+      /** Valid To */
+      valid_to: string | null
+      /** Value */
+      value: number
+    }
+    /**
+     * DiscountUpdate
+     * @description PATCH: omitted fields are unchanged; the user making the change becomes the approver.
+     */
+    DiscountUpdate: {
+      /** Fee Type Id */
+      fee_type_id?: number | null
+      /** Is Active */
+      is_active?: boolean | null
+      kind?: components['schemas']['DiscountKind'] | null
+      /** Reason */
+      reason?: string | null
+      /** Valid From */
+      valid_from?: string | null
+      /** Valid To */
+      valid_to?: string | null
+      /** Value */
+      value?: number | null
+    }
     /**
      * DocumentKind
      * @enum {string}
@@ -2420,6 +3874,21 @@ export interface components {
       student_id: number
       /** Uploaded By Name */
       uploaded_by_name: string
+    }
+    /**
+     * EnrollmentBlock
+     * @description `students:read`: active enrollments of the current year.
+     */
+    EnrollmentBlock: {
+      /** By Grade */
+      by_grade: components['schemas']['GradeCount'][]
+      /**
+       * Staff Active
+       * @description Active staff, for users with `staff:read`.
+       */
+      staff_active: number | null
+      /** Total */
+      total: number
     }
     /** EnrollmentCreate */
     EnrollmentCreate: {
@@ -2573,6 +4042,14 @@ export interface components {
       /** Subject Name */
       subject_name: string
     }
+    /** ExamBrief */
+    ExamBrief: {
+      /** Id */
+      id: number
+      kind: components['schemas']['ExamKind']
+      /** Name */
+      name: string
+    }
     /** ExamCreate */
     ExamCreate: {
       /** Academic Year Id */
@@ -2657,12 +4134,337 @@ export interface components {
       /** Term Id */
       term_id?: number | null
     }
+    /** ExpenseCreate */
+    ExpenseCreate: {
+      /**
+       * Amount
+       * @description Whole amount in the school's currency.
+       */
+      amount: number
+      /** Category Id */
+      category_id: number
+      /** Description */
+      description: string
+      /**
+       * Expense Date
+       * Format: date
+       */
+      expense_date: string
+      /** Payee */
+      payee?: string | null
+      /** Reference */
+      reference?: string | null
+    }
+    /** ExpenseRead */
+    ExpenseRead: {
+      /** Amount */
+      amount: number
+      /** Category Id */
+      category_id: number
+      /** Category Name */
+      category_name: string
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /**
+       * Created By
+       * @description Full name of who entered it.
+       */
+      created_by: string
+      /** Description */
+      description: string
+      /**
+       * Editable
+       * @description Whether the caller may still edit it (see PATCH).
+       */
+      editable: boolean
+      /**
+       * Expense Date
+       * Format: date
+       */
+      expense_date: string
+      /** Id */
+      id: number
+      /** Payee */
+      payee: string | null
+      /** Reference */
+      reference: string | null
+      status: components['schemas']['ExpenseStatus']
+      /** Void Reason */
+      void_reason: string | null
+      /** Voided By */
+      voided_by: string | null
+    }
+    /**
+     * ExpenseStatus
+     * @enum {string}
+     */
+    ExpenseStatus: 'valid' | 'void'
+    /**
+     * ExpenseUpdate
+     * @description PATCH, only by its creator on the day it was entered; afterwards void it and enter it
+     *     again.
+     */
+    ExpenseUpdate: {
+      /** Amount */
+      amount?: number | null
+      /** Category Id */
+      category_id?: number | null
+      /** Description */
+      description?: string | null
+      /** Expense Date */
+      expense_date?: string | null
+      /** Payee */
+      payee?: string | null
+      /** Reference */
+      reference?: string | null
+    }
+    /** ExpenseVoid */
+    ExpenseVoid: {
+      /** Reason */
+      reason: string
+    }
+    /** FamilyMember */
+    FamilyMember: {
+      /** Admission No */
+      admission_no: string
+      /** Balance */
+      balance: number
+      /** Billed */
+      billed: number
+      /**
+       * Overdue
+       * @description Part of the balance past its due date.
+       */
+      overdue: number
+      /** Paid */
+      paid: number
+      /**
+       * Section Name
+       * @description Current class, if enrolled.
+       */
+      section_name: string | null
+      /** Student Id */
+      student_id: number
+      /** Student Name */
+      student_name: string
+    }
+    /** FamilySummary */
+    FamilySummary: {
+      /** Guardian Id */
+      guardian_id: number
+      /** Guardian Name */
+      guardian_name: string
+      /** Phone */
+      phone: string
+      /** Students */
+      students: components['schemas']['FamilyMember'][]
+      totals: components['schemas']['LedgerTotals']
+    }
+    /**
+     * FeeFrequency
+     * @enum {string}
+     */
+    FeeFrequency: 'monthly' | 'term' | 'annual' | 'one_time'
+    /** FeePlanCopy */
+    FeePlanCopy: {
+      /** From Year Id */
+      from_year_id: number
+      /** To Year Id */
+      to_year_id: number
+    }
+    /** FeePlanCopyResult */
+    FeePlanCopyResult: {
+      /** Copied */
+      copied: number
+      /**
+       * Skipped
+       * @description Cells the target year already had.
+       */
+      skipped: number
+    }
+    /**
+     * FeePlanMatrix
+     * @description A year's fee plan: grades down, fee types across, an amount where one is set.
+     */
+    FeePlanMatrix: {
+      /** Academic Year Id */
+      academic_year_id: number
+      /** Cells */
+      cells: components['schemas']['PlanCell'][]
+      /** Fee Types */
+      fee_types: components['schemas']['FeeTypeRead'][]
+      /** Grades */
+      grades: components['schemas']['PlanGrade'][]
+    }
+    /** FeePlanSave */
+    FeePlanSave: {
+      /** Academic Year Id */
+      academic_year_id: number
+      /** Cells */
+      cells: components['schemas']['PlanCellIn'][]
+    }
+    /** FeeTypeCreate */
+    FeeTypeCreate: {
+      /**
+       * Code
+       * @example TUITION
+       */
+      code: string
+      frequency: components['schemas']['FeeFrequency']
+      /** Name */
+      name: string
+    }
+    /** FeeTypeRead */
+    FeeTypeRead: {
+      /** Code */
+      code: string
+      frequency: components['schemas']['FeeFrequency']
+      /** Id */
+      id: number
+      /** Is Active */
+      is_active: boolean
+      /** Name */
+      name: string
+    }
+    /**
+     * FeeTypeUpdate
+     * @description PATCH: omitted fields are unchanged. Deactivate a fee type that is in use.
+     */
+    FeeTypeUpdate: {
+      /** Code */
+      code?: string | null
+      frequency?: components['schemas']['FeeFrequency'] | null
+      /** Is Active */
+      is_active?: boolean | null
+      /** Name */
+      name?: string | null
+    }
     /**
      * FinalOutcome
      * @description After the retake (FR-RES-6).
      * @enum {string}
      */
     FinalOutcome: 'pass' | 'fail' | 'deprived'
+    /**
+     * FinanceBlock
+     * @description `invoices:read`: this month of the school calendar, today, and the latest payments.
+     */
+    FinanceBlock: {
+      /**
+       * Billed
+       * @description Invoices for this month, not void.
+       */
+      billed: number
+      /**
+       * Collected
+       * @description Paid towards them so far.
+       */
+      collected: number
+      /** Outstanding */
+      outstanding: number
+      /**
+       * Outstanding All
+       * @description Everything owed on open invoices, any month.
+       */
+      outstanding_all: number
+      /** Period Month */
+      period_month: number
+      /** Period Year */
+      period_year: number
+      /**
+       * Recent Payments
+       * @description The 5 latest valid payments.
+       */
+      recent_payments: components['schemas']['RecentPayment'][]
+      /** Today Collected */
+      today_collected: number
+      /** Today Payments */
+      today_payments: number
+    }
+    /**
+     * Generate
+     * @description One invoice per enrollment in scope for a month (ARCHITECTURE.md §11).
+     */
+    Generate: {
+      /**
+       * Dry Run
+       * @default false
+       */
+      dry_run: boolean
+      /**
+       * Due Date
+       * Format: date
+       */
+      due_date: string
+      /** Period Month */
+      period_month: number
+      /**
+       * Period Year
+       * @description In the school's calendar.
+       */
+      period_year: number
+      /**
+       * Scope
+       * @default all
+       * @enum {string}
+       */
+      scope: 'all' | 'grade' | 'section' | 'enrollment'
+      /**
+       * Scope Id
+       * @description The grade level, section or enrollment; none for all.
+       */
+      scope_id?: number | null
+    }
+    /**
+     * GenerateAhead
+     * @description Invoices for future months of one student, to pay in advance.
+     */
+    GenerateAhead: {
+      /**
+       * Due Dates
+       * @description One per period.
+       */
+      due_dates: string[]
+      /** Enrollment Id */
+      enrollment_id: number
+      /** Periods */
+      periods: components['schemas']['Period'][]
+    }
+    /** GenerateResult */
+    GenerateResult: {
+      /** Created */
+      created: number
+      /** Dry Run */
+      dry_run: boolean
+      /** Problems */
+      problems: components['schemas']['Problem'][]
+      /**
+       * Skipped
+       * @description Already invoiced for the period.
+       */
+      skipped: number
+      /**
+       * Total
+       * @description Sum of the invoices created (or that would be, in a dry run).
+       */
+      total: number
+    }
+    /** GradeCount */
+    GradeCount: {
+      /** Female */
+      female: number
+      /** Grade Level Id */
+      grade_level_id: number
+      /** Male */
+      male: number
+      /** Name */
+      name: string
+      /** Total */
+      total: number
+    }
     /** GradeLevelCreate */
     GradeLevelCreate: {
       /** Level Number */
@@ -2822,11 +4624,304 @@ export interface components {
       /** Warnings */
       warnings: components['schemas']['RowIssue'][]
     }
+    /** IncomeExpense */
+    IncomeExpense: {
+      /**
+       * Categories
+       * @description Categories with an expense that year.
+       */
+      categories: components['schemas']['ReportCategory'][]
+      /** Months */
+      months: components['schemas']['IncomeExpenseMonth'][]
+      totals: components['schemas']['IncomeExpenseTotals']
+      /**
+       * Year
+       * @description In the school's calendar.
+       */
+      year: number
+    }
+    /** IncomeExpenseMonth */
+    IncomeExpenseMonth: {
+      /** Expense Total */
+      expense_total: number
+      /**
+       * Expenses
+       * @description Valid expenses, by category.
+       */
+      expenses: components['schemas']['CategoryAmount'][]
+      /**
+       * First Day
+       * Format: date
+       */
+      first_day: string
+      /**
+       * Income
+       * @description Valid payments received in the month.
+       */
+      income: number
+      /**
+       * Last Day
+       * Format: date
+       */
+      last_day: string
+      /** Month */
+      month: number
+      /** Net */
+      net: number
+      /**
+       * Payroll
+       * @description Net of the payroll runs paid in the month.
+       */
+      payroll: number
+    }
+    /** IncomeExpenseTotals */
+    IncomeExpenseTotals: {
+      /** Expense Total */
+      expense_total: number
+      /** Expenses */
+      expenses: components['schemas']['CategoryAmount'][]
+      /** Income */
+      income: number
+      /** Net */
+      net: number
+      /** Payroll */
+      payroll: number
+    }
+    /** InvoiceLineRead */
+    InvoiceLineRead: {
+      /** Amount */
+      amount: number
+      /** Description */
+      description: string
+      /** Discount Amount */
+      discount_amount: number
+      /** Fee Type Id */
+      fee_type_id: number
+      /** Id */
+      id: number
+      /** Net Amount */
+      net_amount: number
+    }
+    /** InvoiceRead */
+    InvoiceRead: {
+      /** Admission No */
+      admission_no: string
+      /** Balance */
+      balance: number
+      /** Created By */
+      created_by: string
+      /** Discount Total */
+      discount_total: number
+      /**
+       * Due Date
+       * Format: date
+       */
+      due_date: string
+      /** Enrollment Id */
+      enrollment_id: number
+      /** Id */
+      id: number
+      /** Invoice No */
+      invoice_no: string
+      /**
+       * Issue Date
+       * Format: date
+       */
+      issue_date: string
+      /** Lines */
+      lines: components['schemas']['InvoiceLineRead'][]
+      /** Overdue */
+      overdue: boolean
+      /** Paid Total */
+      paid_total: number
+      /** Period Month */
+      period_month: number | null
+      /** Period Year */
+      period_year: number | null
+      /** Section Name */
+      section_name: string
+      status: components['schemas']['InvoiceStatus']
+      /** Student Id */
+      student_id: number
+      /** Student Name */
+      student_name: string
+      /** Subtotal */
+      subtotal: number
+      /** Total */
+      total: number
+      /** Void Reason */
+      void_reason: string | null
+      /** Voided At */
+      voided_at: string | null
+      /** Voided By */
+      voided_by: string | null
+    }
+    /**
+     * InvoiceStatus
+     * @enum {string}
+     */
+    InvoiceStatus: 'unpaid' | 'partial' | 'paid' | 'void'
+    /** InvoiceSummary */
+    InvoiceSummary: {
+      /** Admission No */
+      admission_no: string
+      /** Balance */
+      balance: number
+      /**
+       * Due Date
+       * Format: date
+       */
+      due_date: string
+      /** Enrollment Id */
+      enrollment_id: number
+      /** Id */
+      id: number
+      /** Invoice No */
+      invoice_no: string
+      /**
+       * Issue Date
+       * Format: date
+       */
+      issue_date: string
+      /** Overdue */
+      overdue: boolean
+      /** Paid Total */
+      paid_total: number
+      /** Period Month */
+      period_month: number | null
+      /** Period Year */
+      period_year: number | null
+      /** Section Name */
+      section_name: string
+      status: components['schemas']['InvoiceStatus']
+      /** Student Id */
+      student_id: number
+      /** Student Name */
+      student_name: string
+      /** Total */
+      total: number
+    }
+    /** InvoiceVoid */
+    InvoiceVoid: {
+      /** Reason */
+      reason: string
+    }
+    /** ItemRead */
+    ItemRead: {
+      /** Advance Deduction */
+      advance_deduction: number
+      /**
+       * Advances Outstanding
+       * @description The staff member's advances not yet settled (before this run, if final).
+       */
+      advances_outstanding: number
+      /** Allowances */
+      allowances: number
+      /** Base Salary */
+      base_salary: number
+      /** Deductions */
+      deductions: number
+      /** Id */
+      id: number
+      /** Net Amount */
+      net_amount: number
+      /** Note */
+      note: string | null
+      /** Staff Id */
+      staff_id: number
+      /** Staff Name */
+      staff_name: string
+      /** Staff No */
+      staff_no: string
+      /** Staff Type */
+      staff_type: string
+    }
+    /**
+     * ItemUpdate
+     * @description PATCH a draft run's item: omitted fields are unchanged.
+     */
+    ItemUpdate: {
+      /** Advance Deduction */
+      advance_deduction?: number | null
+      /** Allowances */
+      allowances?: number | null
+      /** Deductions */
+      deductions?: number | null
+      /** Note */
+      note?: string | null
+    }
     /**
      * Language
      * @enum {string}
      */
     Language: 'en' | 'fa' | 'ps'
+    /** Ledger */
+    Ledger: {
+      /** Admission No */
+      admission_no: string
+      /** Entries */
+      entries: components['schemas']['LedgerEntry'][]
+      /** Student Id */
+      student_id: number
+      /** Student Name */
+      student_name: string
+      totals: components['schemas']['LedgerTotals']
+    }
+    /** LedgerEntry */
+    LedgerEntry: {
+      /**
+       * Balance
+       * @description Running balance after this entry; void entries leave it.
+       */
+      balance: number
+      /**
+       * Credit
+       * @description A payment's amount.
+       */
+      credit: number
+      /**
+       * Date
+       * Format: date
+       * @description Issue date of an invoice; payment date of a payment.
+       */
+      date: string
+      /**
+       * Debit
+       * @description An invoice's total.
+       */
+      debit: number
+      /** Due Date */
+      due_date?: string | null
+      /** Id */
+      id: number
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'invoice' | 'payment'
+      /** Method */
+      method?: string | null
+      /**
+       * Number
+       * @description Invoice or receipt number.
+       */
+      number: string
+      /** Period Month */
+      period_month?: number | null
+      /** Period Year */
+      period_year?: number | null
+      /** Void */
+      void: boolean
+    }
+    /** LedgerTotals */
+    LedgerTotals: {
+      /** Balance */
+      balance: number
+      /** Billed */
+      billed: number
+      /** Paid */
+      paid: number
+    }
     /** LinkedUser */
     LinkedUser: {
       /** Id */
@@ -2835,6 +4930,13 @@ export interface components {
       is_active: boolean
       /** Username */
       username: string
+    }
+    /** ListColumn */
+    ListColumn: {
+      /** Key */
+      key: string
+      /** Label */
+      label: string
     }
     /** LoginRequest */
     LoginRequest: {
@@ -2847,6 +4949,30 @@ export interface components {
     LogoRead: {
       /** Logo Url */
       logo_url: string
+    }
+    /** ManualInvoice */
+    ManualInvoice: {
+      /**
+       * Due Date
+       * Format: date
+       */
+      due_date: string
+      /** Enrollment Id */
+      enrollment_id: number
+      /** Lines */
+      lines: components['schemas']['ManualLine'][]
+    }
+    /** ManualLine */
+    ManualLine: {
+      /**
+       * Amount
+       * @description Default: the fee plan's amount.
+       */
+      amount?: number | null
+      /** Description */
+      description?: string | null
+      /** Fee Type Id */
+      fee_type_id: number
     }
     /** MarkIn */
     MarkIn: {
@@ -3003,6 +5129,55 @@ export interface components {
      * @enum {string}
      */
     Outcome: 'pass' | 'conditional' | 'fail' | 'deprived'
+    /** Outstanding */
+    Outstanding: {
+      /**
+       * Group By
+       * @enum {string}
+       */
+      group_by: 'section' | 'grade'
+      /** Rows */
+      rows: components['schemas']['OutstandingRow'][]
+      totals: components['schemas']['LedgerTotals']
+    }
+    /** OutstandingRow */
+    OutstandingRow: {
+      /** Billed */
+      billed: number
+      /**
+       * Id
+       * @description The section or grade level.
+       */
+      id: number
+      /** Name */
+      name: string
+      /** Outstanding */
+      outstanding: number
+      /** Paid */
+      paid: number
+    }
+    /** Page[AdvanceRead] */
+    Page_AdvanceRead_: {
+      /** Items */
+      items: components['schemas']['AdvanceRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[AnnouncementRead] */
+    Page_AnnouncementRead_: {
+      /** Items */
+      items: components['schemas']['AnnouncementRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
     /** Page[AssignmentRead] */
     Page_AssignmentRead_: {
       /** Items */
@@ -3025,10 +5200,43 @@ export interface components {
       /** Total */
       total: number
     }
+    /** Page[BackupRead] */
+    Page_BackupRead_: {
+      /** Items */
+      items: components['schemas']['BackupRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[CategoryRead] */
+    Page_CategoryRead_: {
+      /** Items */
+      items: components['schemas']['CategoryRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
     /** Page[CurriculumItemRead] */
     Page_CurriculumItemRead_: {
       /** Items */
       items: components['schemas']['CurriculumItemRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[DiscountRead] */
+    Page_DiscountRead_: {
+      /** Items */
+      items: components['schemas']['DiscountRead'][]
       /** Page */
       page: number
       /** Page Size */
@@ -3080,6 +5288,28 @@ export interface components {
       /** Total */
       total: number
     }
+    /** Page[ExpenseRead] */
+    Page_ExpenseRead_: {
+      /** Items */
+      items: components['schemas']['ExpenseRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[FeeTypeRead] */
+    Page_FeeTypeRead_: {
+      /** Items */
+      items: components['schemas']['FeeTypeRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
     /** Page[GradeLevelRead] */
     Page_GradeLevelRead_: {
       /** Items */
@@ -3102,6 +5332,28 @@ export interface components {
       /** Total */
       total: number
     }
+    /** Page[InvoiceSummary] */
+    Page_InvoiceSummary_: {
+      /** Items */
+      items: components['schemas']['InvoiceSummary'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[PaymentSummary] */
+    Page_PaymentSummary_: {
+      /** Items */
+      items: components['schemas']['PaymentSummary'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
     /** Page[PeriodRead] */
     Page_PeriodRead_: {
       /** Items */
@@ -3117,6 +5369,17 @@ export interface components {
     Page_RosterEntry_: {
       /** Items */
       items: components['schemas']['RosterEntry'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[RunSummary] */
+    Page_RunSummary_: {
+      /** Items */
+      items: components['schemas']['RunSummary'][]
       /** Page */
       page: number
       /** Page Size */
@@ -3256,6 +5519,141 @@ export interface components {
       /** Total */
       total: number
     }
+    /** PaymentCreate */
+    PaymentCreate: {
+      /**
+       * Allocations
+       * @description How much goes to each invoice. Default: oldest due date first.
+       */
+      allocations?: components['schemas']['AllocationIn'][] | null
+      /** Amount */
+      amount: number
+      method: components['schemas']['PaymentMethod']
+      /** Note */
+      note?: string | null
+      /**
+       * Paid On
+       * Format: date
+       */
+      paid_on: string
+      /** Reference */
+      reference?: string | null
+      /** Student Id */
+      student_id: number
+    }
+    /**
+     * PaymentMethod
+     * @enum {string}
+     */
+    PaymentMethod: 'cash' | 'bank' | 'hawala' | 'mobile_money'
+    /**
+     * PaymentRead
+     * @description Everything a receipt shows.
+     */
+    PaymentRead: {
+      /** Admission No */
+      admission_no: string
+      /** Allocations */
+      allocations: components['schemas']['AllocationRead'][]
+      /** Amount */
+      amount: number
+      /**
+       * Balance After
+       * @description What the student still owed once this payment was taken: invoices issued by then, less valid payments up to this one.
+       */
+      balance_after: number
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Father Name */
+      father_name: string | null
+      /** Id */
+      id: number
+      method: components['schemas']['PaymentMethod']
+      /** Note */
+      note: string | null
+      /**
+       * Paid On
+       * Format: date
+       */
+      paid_on: string
+      /** Receipt No */
+      receipt_no: string
+      /** Received By */
+      received_by: string
+      /** Reference */
+      reference: string | null
+      school: components['schemas']['SchoolHeader']
+      /**
+       * Section Name
+       * @description The class paid for, as "Grade 7 A".
+       */
+      section_name: string | null
+      status: components['schemas']['PaymentStatus']
+      /** Student Id */
+      student_id: number
+      /** Student Name */
+      student_name: string
+      /** Void Reason */
+      void_reason: string | null
+      /** Voided At */
+      voided_at: string | null
+      /** Voided By */
+      voided_by: string | null
+    }
+    /**
+     * PaymentStatus
+     * @enum {string}
+     */
+    PaymentStatus: 'valid' | 'void'
+    /** PaymentSummary */
+    PaymentSummary: {
+      /** Admission No */
+      admission_no: string
+      /** Amount */
+      amount: number
+      /** Id */
+      id: number
+      method: components['schemas']['PaymentMethod']
+      /**
+       * Paid On
+       * Format: date
+       */
+      paid_on: string
+      /** Receipt No */
+      receipt_no: string
+      /** Received By */
+      received_by: string
+      /** Reference */
+      reference: string | null
+      status: components['schemas']['PaymentStatus']
+      /** Student Id */
+      student_id: number
+      /** Student Name */
+      student_name: string
+    }
+    /** PaymentVoid */
+    PaymentVoid: {
+      /** Reason */
+      reason: string
+    }
+    /**
+     * PayrollStatus
+     * @enum {string}
+     */
+    PayrollStatus: 'draft' | 'finalized' | 'paid'
+    /** Period */
+    Period: {
+      /** Month */
+      month: number
+      /**
+       * Year
+       * @description In the school's calendar.
+       */
+      year: number
+    }
     /** PeriodCreate */
     PeriodCreate: {
       /**
@@ -3373,6 +5771,36 @@ export interface components {
       /** Photo Url */
       photo_url: string
     }
+    /** PlanCell */
+    PlanCell: {
+      /** Amount */
+      amount: number
+      /** Fee Type Id */
+      fee_type_id: number
+      /** Grade Level Id */
+      grade_level_id: number
+    }
+    /** PlanCellIn */
+    PlanCellIn: {
+      /**
+       * Amount
+       * @description null removes the cell.
+       */
+      amount: number | null
+      /** Fee Type Id */
+      fee_type_id: number
+      /** Grade Level Id */
+      grade_level_id: number
+    }
+    /** PlanGrade */
+    PlanGrade: {
+      /** Id */
+      id: number
+      /** Level Number */
+      level_number: number
+      /** Name */
+      name: string
+    }
     /** PreviewSection */
     PreviewSection: {
       /** Finalized */
@@ -3424,6 +5852,20 @@ export interface components {
       /** Target Section Id */
       target_section_id: number | null
     }
+    /** Problem */
+    Problem: {
+      /**
+       * Code
+       * @description no_fee_plan
+       */
+      code: string
+      /** Enrollment Id */
+      enrollment_id: number
+      /** Name */
+      name: string
+      /** Student Id */
+      student_id: number
+    }
     /**
      * PublicSettings
      * @description What the sign-in page needs before anyone signs in. Nothing else (P2-01).
@@ -3442,6 +5884,32 @@ export interface components {
      * @enum {string}
      */
     Reason: 'no_result' | 'unresolved'
+    /** RecentPayment */
+    RecentPayment: {
+      /** Amount */
+      amount: number
+      /** Id */
+      id: number
+      /**
+       * Paid On
+       * Format: date
+       */
+      paid_on: string
+      /** Receipt No */
+      receipt_no: string
+      /** Student Id */
+      student_id: number
+      /** Student Name */
+      student_name: string
+    }
+    /** RefreshResult */
+    RefreshResult: {
+      /** Added */
+      added: number
+      /** Removed */
+      removed: number
+      run: components['schemas']['RunRead']
+    }
     /** RegisterDay */
     RegisterDay: {
       /**
@@ -3515,6 +5983,13 @@ export interface components {
     RenumberResult: {
       /** Renumbered */
       renumbered: number
+    }
+    /** ReportCategory */
+    ReportCategory: {
+      /** Id */
+      id: number
+      /** Name */
+      name: string
     }
     /** ResultOverride */
     ResultOverride: {
@@ -3673,6 +6148,95 @@ export interface components {
       /** Row */
       row: number
     }
+    /** RunCreate */
+    RunCreate: {
+      /** Period Month */
+      period_month: number
+      /**
+       * Period Year
+       * @description In the school's calendar.
+       */
+      period_year: number
+    }
+    /** RunPay */
+    RunPay: {
+      /**
+       * Paid On
+       * Format: date
+       */
+      paid_on: string
+      payment_method: components['schemas']['PaymentMethod']
+    }
+    /** RunRead */
+    RunRead: {
+      /** Finalized At */
+      finalized_at: string | null
+      /** Finalized By */
+      finalized_by: string | null
+      /** Id */
+      id: number
+      /** Items */
+      items: components['schemas']['ItemRead'][]
+      /** Paid On */
+      paid_on: string | null
+      payment_method: components['schemas']['PaymentMethod'] | null
+      /** Period Month */
+      period_month: number
+      /** Period Year */
+      period_year: number
+      status: components['schemas']['PayrollStatus']
+      totals: components['schemas']['RunTotals']
+    }
+    /** RunSummary */
+    RunSummary: {
+      /** Finalized At */
+      finalized_at: string | null
+      /** Finalized By */
+      finalized_by: string | null
+      /** Id */
+      id: number
+      /** Paid On */
+      paid_on: string | null
+      payment_method: components['schemas']['PaymentMethod'] | null
+      /** Period Month */
+      period_month: number
+      /** Period Year */
+      period_year: number
+      status: components['schemas']['PayrollStatus']
+      totals: components['schemas']['RunTotals']
+    }
+    /** RunTotals */
+    RunTotals: {
+      /** Advance Deduction */
+      advance_deduction: number
+      /** Allowances */
+      allowances: number
+      /** Base Salary */
+      base_salary: number
+      /** Deductions */
+      deductions: number
+      /** Net Amount */
+      net_amount: number
+      /** Staff */
+      staff: number
+    }
+    /** SchoolHeader */
+    SchoolHeader: {
+      /** Address */
+      address: string
+      /** Currency Code */
+      currency_code: string
+      /** Currency Symbol */
+      currency_symbol: string
+      /** Document Header */
+      document_header: string
+      /** Phone */
+      phone: string
+      /** Receipt Footer */
+      receipt_footer: string
+      /** School Name */
+      school_name: string
+    }
     /**
      * SchoolSettings
      * @description Everything an admin can change on the settings screen (PUT /settings replaces it).
@@ -3739,6 +6303,16 @@ export interface components {
        * @description 0 = Saturday … 6 = Friday (ARCHITECTURE.md §6).
        */
       week_days_off?: number[]
+    }
+    /** SectionBrief */
+    SectionBrief: {
+      /**
+       * Name
+       * @description As "Grade 7 A".
+       */
+      name: string
+      /** Section Id */
+      section_id: number
     }
     /** SectionCreate */
     SectionCreate: {
@@ -3960,6 +6534,26 @@ export interface components {
        * @description 0 = Saturday … 6 = Friday (ARCHITECTURE.md §6).
        */
       week_days_off?: number[]
+    }
+    /** SheetBrief */
+    SheetBrief: {
+      /** Exam Id */
+      exam_id: number
+      /** Exam Name */
+      exam_name: string
+      /** Section Id */
+      section_id: number
+      /** Section Name */
+      section_name: string
+      /**
+       * Sheet Id
+       * @description None when the sheet has not been opened yet.
+       */
+      sheet_id: number | null
+      /** Subject Id */
+      subject_id: number
+      /** Subject Name */
+      subject_name: string
     }
     /** SheetLock */
     SheetLock: {
@@ -4438,6 +7032,13 @@ export interface components {
        */
       sick: number
     }
+    /** StorageInfo */
+    StorageInfo: {
+      /** Files */
+      files: number
+      /** Size Bytes */
+      size_bytes: number
+    }
     /**
      * StudentAttendanceSummary
      * @description A student's attendance in one academic year (FR-ATT-4).
@@ -4547,6 +7148,23 @@ export interface components {
       relation: components['schemas']['GuardianRelation']
       /** Tazkira No */
       tazkira_no: string | null
+    }
+    /**
+     * StudentList
+     * @description The students of a list report, as the spreadsheet has them, for printing (P8-02).
+     */
+    StudentList: {
+      /** Columns */
+      columns: components['schemas']['ListColumn'][]
+      /** Language */
+      language: string
+      /**
+       * Limited
+       * @description True when there were more than 20,000 and the rest were left out.
+       */
+      limited: boolean
+      /** Rows */
+      rows: (string | number)[][]
     }
     /** StudentListItem */
     StudentListItem: {
@@ -4816,6 +7434,32 @@ export interface components {
       /** Name */
       name?: string | null
     }
+    /** SystemInfo */
+    SystemInfo: {
+      backups: components['schemas']['BackupStorageInfo']
+      database: components['schemas']['DatabaseInfo']
+      /** Env */
+      env: string
+      last_backup: components['schemas']['BackupRead'] | null
+      last_successful_backup: components['schemas']['BackupRead'] | null
+      uploads: components['schemas']['StorageInfo']
+      /** Version */
+      version: string
+    }
+    /** TaughtBrief */
+    TaughtBrief: {
+      /** Is Class Teacher */
+      is_class_teacher: boolean
+      /** Name */
+      name: string
+      /** Section Id */
+      section_id: number
+      /**
+       * Subjects
+       * @description Subject codes.
+       */
+      subjects: string[]
+    }
     /** TaughtSection */
     TaughtSection: {
       /** Grade Level Id */
@@ -4839,6 +7483,42 @@ export interface components {
       id: number
       /** Name */
       name: string
+    }
+    /**
+     * TeacherBlock
+     * @description For users with `attendance:mark` or `marks:enter` who teach in the current year: their
+     *     own classes only.
+     */
+    TeacherBlock: {
+      /**
+       * Attendance Due
+       * @description With `attendance:mark`.
+       */
+      attendance_due: components['schemas']['SectionBrief'][]
+      /** Sections */
+      sections: components['schemas']['TaughtBrief'][]
+      /**
+       * Sheets To Submit
+       * @description With `marks:enter`.
+       */
+      sheets_to_submit: components['schemas']['SheetBrief'][]
+      /**
+       * Today
+       * @description With `timetable:read`.
+       */
+      today: components['schemas']['TodayLesson'][]
+    }
+    /**
+     * TemplateSet
+     * @description One certificate's text in each language.
+     */
+    TemplateSet: {
+      /** En */
+      en: string
+      /** Fa */
+      fa: string
+      /** Ps */
+      ps: string
     }
     /** TemporaryPassword */
     TemporaryPassword: {
@@ -4899,6 +7579,27 @@ export interface components {
       sort_order?: number | null
       /** Start Date */
       start_date?: string | null
+    }
+    /** TodayLesson */
+    TodayLesson: {
+      /**
+       * End Time
+       * Format: time
+       */
+      end_time: string
+      /** Period Name */
+      period_name: string
+      /** Section Id */
+      section_id: number
+      /** Section Name */
+      section_name: string
+      /**
+       * Start Time
+       * Format: time
+       */
+      start_time: string
+      /** Subject Name */
+      subject_name: string
     }
     /**
      * TokenRead
@@ -5023,6 +7724,13 @@ export interface components {
       date: string
       /** Reason */
       reason: string
+    }
+    /** YearBrief */
+    YearBrief: {
+      /** Id */
+      id: number
+      /** Name */
+      name: string
     }
     /** YearCreate */
     YearCreate: {
@@ -5628,6 +8336,198 @@ export interface operations {
       }
     }
   }
+  list_announcements_api_v1_announcements_get: {
+    parameters: {
+      query?: {
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_AnnouncementRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_api_v1_announcements_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AnnouncementCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AnnouncementRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  active_api_v1_announcements_active_get: {
+    parameters: {
+      query?: {
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_AnnouncementRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_api_v1_announcements__announcement_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        announcement_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AnnouncementRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  delete_api_v1_announcements__announcement_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        announcement_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_api_v1_announcements__announcement_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        announcement_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AnnouncementUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AnnouncementRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   daily_summary_api_v1_attendance_daily_summary_get: {
     parameters: {
       query: {
@@ -5881,6 +8781,90 @@ export interface operations {
       }
     }
   }
+  dashboard_api_v1_dashboard_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Dashboard']
+        }
+      }
+    }
+  }
+  delete_discount_api_v1_discounts__discount_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        discount_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_discount_api_v1_discounts__discount_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        discount_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DiscountUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['DiscountRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   enroll_api_v1_enrollments_post: {
     parameters: {
       query?: never
@@ -5969,6 +8953,75 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['EnrollmentRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_discounts_api_v1_enrollments__enrollment_id__discounts_get: {
+    parameters: {
+      query?: {
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path: {
+        enrollment_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_DiscountRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_discount_api_v1_enrollments__enrollment_id__discounts_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        enrollment_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DiscountCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['DiscountRead']
         }
       }
       /** @description Validation Error */
@@ -6409,6 +9462,798 @@ export interface operations {
       }
     }
   }
+  list_categories_api_v1_expense_categories_get: {
+    parameters: {
+      query?: {
+        active?: boolean | null
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_CategoryRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_category_api_v1_expense_categories_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CategoryCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CategoryRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_category_api_v1_expense_categories__category_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        category_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CategoryRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  delete_category_api_v1_expense_categories__category_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        category_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_category_api_v1_expense_categories__category_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        category_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CategoryUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CategoryRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_expenses_api_v1_expenses_get: {
+    parameters: {
+      query?: {
+        date_from?: string | null
+        date_to?: string | null
+        category_id?: number | null
+        status?: components['schemas']['ExpenseStatus'] | null
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_ExpenseRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_expense_api_v1_expenses_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ExpenseCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ExpenseRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_expense_api_v1_expenses__expense_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        expense_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ExpenseRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_expense_api_v1_expenses__expense_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        expense_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ExpenseUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ExpenseRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  void_expense_api_v1_expenses__expense_id__void_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        expense_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ExpenseVoid']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ExpenseRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_fee_plan_api_v1_fee_plans_get: {
+    parameters: {
+      query: {
+        academic_year_id: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FeePlanMatrix']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  save_fee_plan_api_v1_fee_plans_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['FeePlanSave']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FeePlanMatrix']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  copy_fee_plan_api_v1_fee_plans_copy_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['FeePlanCopy']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FeePlanCopyResult']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_fee_types_api_v1_fee_types_get: {
+    parameters: {
+      query?: {
+        active?: boolean | null
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_FeeTypeRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_fee_type_api_v1_fee_types_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['FeeTypeCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FeeTypeRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_fee_type_api_v1_fee_types__fee_type_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        fee_type_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FeeTypeRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  delete_fee_type_api_v1_fee_types__fee_type_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        fee_type_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_fee_type_api_v1_fee_types__fee_type_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        fee_type_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['FeeTypeUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FeeTypeRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  collections_api_v1_finance_collections_get: {
+    parameters: {
+      query: {
+        date_from: string
+        date_to: string
+        group_by?: 'day' | 'method' | 'cashier' | 'fee_type'
+        format?: 'json' | 'xlsx'
+        lang?: components['schemas']['Language'] | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Collections']
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': unknown
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  defaulters_api_v1_finance_defaulters_get: {
+    parameters: {
+      query?: {
+        days_overdue?: number
+        section_id?: number | null
+        grade_level_id?: number | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Defaulters']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  export_defaulters_api_v1_finance_defaulters_export_get: {
+    parameters: {
+      query?: {
+        days_overdue?: number
+        section_id?: number | null
+        grade_level_id?: number | null
+        lang?: components['schemas']['Language'] | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': unknown
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  income_expense_api_v1_finance_income_expense_get: {
+    parameters: {
+      query: {
+        /** @description In the school's calendar. */
+        year: number
+        format?: 'json' | 'xlsx'
+        lang?: components['schemas']['Language'] | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['IncomeExpense']
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': unknown
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  outstanding_api_v1_finance_outstanding_get: {
+    parameters: {
+      query?: {
+        group_by?: 'section' | 'grade'
+        academic_year_id?: number | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Outstanding']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  export_outstanding_api_v1_finance_outstanding_export_get: {
+    parameters: {
+      query?: {
+        group_by?: 'section' | 'grade'
+        academic_year_id?: number | null
+        lang?: components['schemas']['Language'] | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': unknown
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   list_grades_api_v1_grade_levels_get: {
     parameters: {
       query?: {
@@ -6672,6 +10517,37 @@ export interface operations {
       }
     }
   }
+  family_api_v1_guardians__guardian_id__ledger_summary_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        guardian_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FamilySummary']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   health_api_v1_health_get: {
     parameters: {
       query?: never
@@ -6688,6 +10564,209 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['HealthRead']
+        }
+      }
+    }
+  }
+  list_invoices_api_v1_invoices_get: {
+    parameters: {
+      query?: {
+        student_id?: number | null
+        section_id?: number | null
+        status?: components['schemas']['InvoiceStatus'] | null
+        period_year?: number | null
+        period_month?: number | null
+        overdue?: boolean | null
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_InvoiceSummary_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_invoice_api_v1_invoices_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ManualInvoice']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['InvoiceRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  generate_api_v1_invoices_generate_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Generate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GenerateResult']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  generate_ahead_api_v1_invoices_generate_ahead_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GenerateAhead']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GenerateResult']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_invoice_api_v1_invoices__invoice_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        invoice_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['InvoiceRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  void_invoice_api_v1_invoices__invoice_id__void_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        invoice_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['InvoiceVoid']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['InvoiceRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
         }
       }
     }
@@ -6912,6 +10991,404 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['Page_EntryRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_payments_api_v1_payments_get: {
+    parameters: {
+      query?: {
+        student_id?: number | null
+        date_from?: string | null
+        date_to?: string | null
+        method?: components['schemas']['PaymentMethod'] | null
+        /** @description The cashier's user id. */
+        received_by?: number | null
+        status?: components['schemas']['PaymentStatus'] | null
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_PaymentSummary_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_payment_api_v1_payments_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PaymentCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PaymentRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_payment_api_v1_payments__payment_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        payment_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PaymentRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  void_payment_api_v1_payments__payment_id__void_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        payment_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PaymentVoid']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PaymentRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_runs_api_v1_payroll_runs_get: {
+    parameters: {
+      query?: {
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_RunSummary_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_run_api_v1_payroll_runs_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RunCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RunRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_run_api_v1_payroll_runs__run_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        run_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RunRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  finalize_api_v1_payroll_runs__run_id__finalize_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        run_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RunRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_item_api_v1_payroll_runs__run_id__items__item_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        run_id: number
+        item_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ItemUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RunRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  pay_api_v1_payroll_runs__run_id__pay_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        run_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RunPay']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RunRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  refresh_api_v1_payroll_runs__run_id__refresh_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        run_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RefreshResult']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  reopen_api_v1_payroll_runs__run_id__reopen_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        run_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RunRead']
         }
       }
       /** @description Validation Error */
@@ -7810,6 +12287,59 @@ export interface operations {
       }
     }
   }
+  read_templates_api_v1_settings_certificate_templates_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CertificateTemplates']
+        }
+      }
+    }
+  }
+  save_templates_api_v1_settings_certificate_templates_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CertificateTemplates']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CertificateTemplates']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   read_logo_api_v1_settings_logo_get: {
     parameters: {
       query?: never
@@ -8119,6 +12649,40 @@ export interface operations {
       }
     }
   }
+  list_advances_api_v1_staff_advances_get: {
+    parameters: {
+      query?: {
+        outstanding?: boolean | null
+        staff_id?: number | null
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_AdvanceRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   read_staff_attendance_api_v1_staff_attendance_get: {
     parameters: {
       query: {
@@ -8272,6 +12836,75 @@ export interface operations {
         content: {
           'application/json':
             components['schemas']['StaffReadWithSalary'] | components['schemas']['StaffRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_staff_advances_api_v1_staff__staff_id__advances_get: {
+    parameters: {
+      query?: {
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path: {
+        staff_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_AdvanceRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_advance_api_v1_staff__staff_id__advances_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        staff_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdvanceCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AdvanceRead']
         }
       }
       /** @description Validation Error */
@@ -8638,6 +13271,8 @@ export interface operations {
         section_id?: number | null
         sort?: string | null
         lang?: components['schemas']['Language'] | null
+        /** @description Columns to include, in order (default: all). */
+        columns?: string[] | null
       }
       header?: never
       path?: never
@@ -8719,6 +13354,46 @@ export interface operations {
         }
         content: {
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': unknown
+        }
+      }
+    }
+  }
+  list_report_api_v1_students_list_report_get: {
+    parameters: {
+      query?: {
+        q?: string | null
+        status?: components['schemas']['StudentStatus'] | null
+        gender?: components['schemas']['StudentGender'] | null
+        academic_year_id?: number | null
+        grade_level_id?: number | null
+        section_id?: number | null
+        sort?: string | null
+        lang?: components['schemas']['Language'] | null
+        /** @description Columns to include, in order (default: all). */
+        columns?: string[] | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StudentList']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
         }
       }
     }
@@ -8840,6 +13515,41 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['StudentAttendanceSummary']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  issue_certificate_api_v1_students__student_id__certificates_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        student_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CertificateIssue']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CertificateRead']
         }
       }
       /** @description Validation Error */
@@ -9144,6 +13854,37 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['StudentRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  student_ledger_api_v1_students__student_id__ledger_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        student_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Ledger']
         }
       }
       /** @description Validation Error */
@@ -9544,6 +14285,109 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_backups_api_v1_system_backups_get: {
+    parameters: {
+      query?: {
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_BackupRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  take_backup_api_v1_system_backups_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['BackupRead']
+        }
+      }
+    }
+  }
+  download_backup_api_v1_system_backups__backup_id__download_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        backup_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/zip': unknown
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  system_info_api_v1_system_info_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SystemInfo']
         }
       }
     }

@@ -262,6 +262,17 @@ def test_seed_reference_twice_leaves_twelve_grades_and_two_shifts(
     assert (_count(cli_database, "grade_levels"), _count(cli_database, "shifts")) == (12, 2)
 
 
+def test_seed_reference_adds_the_usual_fee_types_once(
+    cli_database: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert cli.main(["seed-reference"]) == 0
+    assert "5 fee types added" in capsys.readouterr().out
+
+    assert cli.main(["seed-reference"]) == 0
+    assert "0 fee types added" in capsys.readouterr().out
+    assert _count(cli_database, "fee_types") == 5
+
+
 def test_seed_reference_on_an_unmigrated_database(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

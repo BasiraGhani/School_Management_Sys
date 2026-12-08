@@ -67,7 +67,9 @@ uv run ruff check . && uv run ruff format --check .
 uv run mypy app
 uv run alembic upgrade head
 uv run alembic revision --autogenerate -m "message"
-uv run python -m app.cli <command>             create-admin, seed-reference, seed-demo, export-openapi
+uv run python -m app.cli <command>             create-admin, seed-reference, seed-demo, export-openapi, backup, restore
+TEST_DATABASE_URL=postgresql://… uv run pytest   tests on PostgreSQL (the database is emptied first)
+uv run python ../scripts/sqlite_to_postgres.py <sqlite-url> <postgres-url>   copy SQLite into PostgreSQL (docs/POSTGRES_MIGRATION.md)
 ```
 
 Frontend (run in `frontend/`):
@@ -84,12 +86,16 @@ npm run format         prettier --write (format:check to verify only)
 npm run gen:api        regenerate src/types/api.d.ts from the backend OpenAPI schema (runs the backend CLI through uv)
 npm run check:rtl      fail on physical-direction CSS utilities
 npm run check:i18n     fail on missing translation keys
+npm run e2e            end-to-end flows (Playwright; builds, starts both servers on a new database; `npx playwright install chromium` once)
+npm run preview        serve the build on :4173 with the production security headers (CSP)
 ```
 
 Whole repository (same checks as CI, `.github/workflows/ci.yml`):
 
 ```
-scripts/ci.sh [backend|frontend]   backend and frontend checks, coverage, API types up to date
+scripts/ci.sh [backend|frontend|audit]   backend and frontend checks, coverage, API types up to date
+scripts/audit.sh [backend|frontend]      dependency audit: pip-audit (uv.lock), npm audit --audit-level=high
+docker compose -f docker-compose.dev.yml up -d   PostgreSQL for development (databases sayeq and sayeq_test)
 ```
 
 If a task adds or changes a command, update this section in the same pull request.

@@ -53,6 +53,7 @@
     "finalize": "Finalise",
     "promote": "Promote",
     "import": "Import",
-    "backup": "Backup"
+    "backup": "Backup",
+    "download": "Download"
   }
 }
