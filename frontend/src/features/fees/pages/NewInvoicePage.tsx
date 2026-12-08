@@ -26,7 +26,8 @@ const selectClass = 'h-8 rounded-lg border border-input bg-transparent px-2 text
 export function NewInvoicePage() {
   const { t } = useTranslation('fees')
   const studentId = Number(useSearchParams()[0].get('student')) || 0
-  const student = useStudent(studentId)
+  // Without ?student= there is nothing to load: the page says where to start instead.
+  const student = useStudent(studentId, { enabled: studentId > 0 })
   const feeTypes = useFeeTypes()
 
   let body

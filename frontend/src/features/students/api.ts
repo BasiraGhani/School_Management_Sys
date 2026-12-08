@@ -75,9 +75,11 @@ export function asFullStudent(student: Student | StudentTeacherView): Student {
   }
 }
 
-export function useStudent(id: number) {
+/** One student. `enabled: false` asks for nothing (e.g. a page opened without a student). */
+export function useStudent(id: number, { enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: studentsKeys.one(id),
+    enabled,
     queryFn: async ({ signal }) =>
       asFullStudent(
         await api.get('/api/v1/students/{student_id}', { path: { student_id: id }, signal }),
