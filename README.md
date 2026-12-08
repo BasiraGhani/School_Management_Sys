@@ -59,6 +59,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and on `m
 
 - **Backend**: `uv sync --locked`, ruff check, ruff format check, mypy, pytest with a coverage report (uploaded as the `backend-coverage` artifact).
 - **Frontend**: `npm ci`, lint, typecheck, tests, build (with the offline check), `check:rtl`, `check:i18n`, and a check that `src/types/api.d.ts` matches the backend's API.
+- **End-to-end tests**: Playwright flows against the built frontend and the real backend (`npm run e2e` in `frontend/`).
 - **Dependency audit** (also weekly) and a **deployment smoke test** that builds the production images and checks a fresh stack (`scripts/deploy-smoke.sh`).
 
 Run the same checks locally with `scripts/ci.sh` (or `scripts/ci.sh backend` / `scripts/ci.sh frontend`).
@@ -78,5 +79,6 @@ for backups.
 - [docs/DATA_MODEL.md](docs/DATA_MODEL.md): tables, columns and constraints
 - [docs/PHASES.md](docs/PHASES.md): phase goals and exit checks
 - [docs/DECISIONS.md](docs/DECISIONS.md): decision log
+- [docs/USER_MANUAL.md](docs/USER_MANUAL.md): how to use the system, by role; [docs/TRANSLATION_REVIEW.md](docs/TRANSLATION_REVIEW.md): Dari and Pashto texts for a native-speaker review; [docs/PERFORMANCE.md](docs/PERFORMANCE.md): measured response times
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), [docs/BACKUP_RESTORE.md](docs/BACKUP_RESTORE.md), [docs/POSTGRES_MIGRATION.md](docs/POSTGRES_MIGRATION.md), [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md): running the system
 - [START_HERE.md](START_HERE.md): how the planning pack and the review loop work

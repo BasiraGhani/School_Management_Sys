@@ -23,10 +23,10 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 3 Students | 6 / 6 |
 | 4 Staff and timetable | 5 / 5 |
 | 5 Attendance | 5 / 5 |
-| 6 Exams and results | 6 / 7 |
+| 6 Exams and results | 7 / 7 |
 | 7 Fees and finance | 10 / 10 |
 | 8 Dashboard and reports | 3 / 3 |
-| 9 Hardening and production | 4 / 6 |
+| 9 Hardening and production | 6 / 6 |
 
 Update the count for your phase when you tick a task.
 
@@ -646,7 +646,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - Applying twice gives the same result.
 
 ### P6-07 · Promotion and year rollover · L
-- [ ] Not started
+- [x] Done 2026-12-05
 - **Depends on:** P6-06
 - **Refs:** FR-PRO-1…4; NFR-REL-2
 - **Scope**
@@ -901,7 +901,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - An upgrade from the previous image keeps data and runs migrations.
 
 ### P9-05 · End-to-end smoke tests · M
-- [ ] Not started
+- [x] Done 2026-12-08
 - **Depends on:** P9-01
 - **Refs:** NFR-MNT-2
 - **Scope**
@@ -912,7 +912,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - Failures attach a trace and screenshot as CI artefacts.
 
 ### P9-06 · Demo data, user manual, translation review · M
-- [ ] Not started
+- [x] Done 2026-12-08
 - **Depends on:** P9-05
 - **Refs:** FR-SYS-3, FR-I18N-1
 - **Scope**

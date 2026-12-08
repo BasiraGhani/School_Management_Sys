@@ -8,6 +8,7 @@ import {
   ClipboardPen,
   Coins,
   FileSpreadsheet,
+  ChevronsUp,
   FileStack,
   Clock,
   CalendarRange,
@@ -70,6 +71,12 @@ export const navItems: readonly NavItem[] = [
     permission: 'staff_attendance:manage',
   },
   { to: '/exams', labelKey: 'nav.exams', icon: FileSpreadsheet, permission: 'marks:enter' },
+  {
+    to: '/promotion',
+    labelKey: 'nav.promotion',
+    icon: ChevronsUp,
+    permission: 'promotion:manage',
+  },
   {
     to: '/payments/collect',
     labelKey: 'nav.collect',

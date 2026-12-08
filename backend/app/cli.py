@@ -7,7 +7,9 @@ Commands:
     backup                                        archive the database and uploads (for cron)
     restore ARCHIVE [--yes]                       replace the database and uploads from a backup
 
-A later task adds seed-demo.
+    seed-demo [--seed N] [--date YYYY-MM-DD] [--force [--yes]]
+                                                  a whole demo school year (training, testing)
+    reconcile                                     check that stored totals match their rows
 """
 
 import argparse
@@ -15,12 +17,16 @@ import getpass
 import json
 import os
 import sys
+import time
 from collections.abc import Sequence
+from datetime import date
 from pathlib import Path
 from typing import Any
 
 from sqlalchemy.exc import OperationalError, ProgrammingError
 
+from app import demo, reconcile
+from app.core import clock
 from app.core.config import Settings, get_settings
 from app.core.db import create_db_engine, create_session_factory
 from app.core.errors import Conflict, ValidationFailed
@@ -170,6 +176,97 @@ def _backup(args: argparse.Namespace) -> int:
     return 0
 
 
+# --- seed-demo and reconcile ----------------------------------------------------------------
+
+
+ERASE_CONFIRMATION = "erase"
+
+
+def _print_checks(results: "list[reconcile.CheckResult]") -> bool:
+    for result in results:
+        mark = "ok" if result.ok else "FAILED"
+        sys.stdout.write(f"  {result.name}: {result.checked} checked, {mark}\n")
+        for problem in result.problems:
+            sys.stdout.write(f"    - {problem}\n")
+    return all(r.ok for r in results)
+
+
+def _progress(step: str) -> None:
+    sys.stdout.write(f"  {step}...\n")
+    sys.stdout.flush()
+
+
+def _seed_demo(args: argparse.Namespace) -> int:
+    settings = get_settings()
+    reference = date.fromisoformat(args.date) if args.date else clock.today()
+    engine = create_db_engine(settings.DATABASE_URL)
+    started = time.perf_counter()
+    try:
+        with create_session_factory(engine)() as db, db.begin():
+            if not demo.is_empty(db):
+                if not args.force:
+                    return _fail(
+                        "the database already has a school; seed-demo fills only an empty one "
+                        "(--force erases everything except the settings first)"
+                    )
+                target = engine.url.render_as_string(hide_password=True)
+                sys.stdout.write(
+                    "This ERASES every student, staff member, user, mark, invoice and payment "
+                    f"in {target}.\n"
+                )
+                if not args.yes:
+                    if not sys.stdin.isatty():
+                        return _fail("not confirmed; run it in a terminal or pass --yes")
+                    answer = input(f"Type '{ERASE_CONFIRMATION}' to continue: ").strip()
+                    if answer != ERASE_CONFIRMATION:
+                        return _fail("not confirmed; nothing was changed")
+                demo.erase(db)
+            report = demo.seed_demo(
+                db,
+                seed=args.seed,
+                reference=reference,
+                progress=_progress,
+            )
+            db.flush()
+            sys.stdout.write("Reconciliation:\n")
+            if not _print_checks(reconcile.run_checks(db)):
+                raise demo.DemoError("the demo data does not reconcile; nothing was saved")
+    except demo.DemoError as exc:
+        return _fail(str(exc))
+    except (OperationalError, ProgrammingError):
+        return _fail("the database is not reachable or not migrated (run `alembic upgrade head`)")
+    finally:
+        engine.dispose()
+    seconds = time.perf_counter() - started
+    counts = report.counts
+    sys.stdout.write(
+        f"Demo school seeded in {seconds:.0f} s (seed {report.seed}, as of {report.reference}): "
+        f"{counts['students']} students, {counts['staff']} staff, {counts['sections']} classes, "
+        f"{counts['student_attendance']} attendance records, {counts['marks']} marks, "
+        f"{counts['invoices']} invoices, {counts['payments']} payments, "
+        f"{counts['expenses']} expenses.\n"
+        f"Sign in with any of these user names and the password {demo.DEMO_PASSWORD}:\n"
+    )
+    for username, roles in report.logins:
+        sys.stdout.write(f"  {username} ({roles})\n")
+    return 0
+
+
+def _reconcile(args: argparse.Namespace) -> int:
+    engine = create_db_engine(get_settings().DATABASE_URL)
+    try:
+        with create_session_factory(engine)() as db:
+            ok = _print_checks(reconcile.run_checks(db))
+    except (OperationalError, ProgrammingError):
+        return _fail("the database is not reachable or not migrated (run `alembic upgrade head`)")
+    finally:
+        engine.dispose()
+    if not ok:
+        return _fail("some totals do not match")
+    sys.stdout.write("Every check passed.\n")
+    return 0
+
+
 RESTORE_CONFIRMATION = "restore"
 
 
@@ -258,6 +355,27 @@ def build_parser() -> argparse.ArgumentParser:
     restore.add_argument("archive", help="the backup .zip file")
     restore.add_argument("--yes", action="store_true", help="do not ask for confirmation")
     restore.set_defaults(handler=_restore)
+
+    seed_demo = commands.add_parser(
+        "seed-demo",
+        help="fill an empty database with a demo school year",
+        description="A school year of demo data (about 600 students, 40 staff, two months of "
+        "attendance, the midterm, three months of fees, expenses and a payroll run), the same "
+        "for the same seed and date, then the reconciliation checks. Refuses a database that "
+        f"already has a school unless --force (which erases it). Demo users sign in with the "
+        f"password {demo.DEMO_PASSWORD}.",
+    )
+    seed_demo.add_argument("--seed", type=int, default=demo.DEFAULT_SEED)
+    seed_demo.add_argument("--date", help="the day the demo is 'today' (default: today)")
+    seed_demo.add_argument("--force", action="store_true", help="erase an existing school first")
+    seed_demo.add_argument("--yes", action="store_true", help="with --force: do not ask")
+    seed_demo.set_defaults(handler=_seed_demo)
+
+    check = commands.add_parser(
+        "reconcile",
+        help="check that invoices, payments, marks, results and payroll add up (read only)",
+    )
+    check.set_defaults(handler=_reconcile)
 
     return parser
 

@@ -67,6 +67,7 @@ import {
   StudentListBuilderPage,
 } from '@/features/reports/pages/StudentListPages'
 import { ResultsPage } from '@/features/results/pages/ResultsPage'
+import { PromotionPage } from '@/features/promotion/pages/PromotionPage'
 import { SettingsPage } from '@/features/settings/pages/SettingsPage'
 import { StaffFormPage } from '@/features/staff/pages/StaffFormPage'
 import { StaffPage } from '@/features/staff/pages/StaffPage'
@@ -673,6 +674,14 @@ export const routes: RouteObject[] = [
         element: (
           <RequirePermission permission="results:read">
             <ResultsPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'promotion',
+        element: (
+          <RequirePermission permission="promotion:manage">
+            <PromotionPage />
           </RequirePermission>
         ),
       },

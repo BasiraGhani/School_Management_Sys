@@ -34,7 +34,8 @@
     "incomeExpense": "Income and expense",
     "reports": "Reports",
     "announcements": "Announcements",
-    "system": "System"
+    "system": "System",
+    "promotion": "Promotion"
   },
   "shell": {
     "openNavigation": "Open menu",

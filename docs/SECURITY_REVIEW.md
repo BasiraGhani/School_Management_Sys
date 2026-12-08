@@ -98,6 +98,10 @@ matter for mass assignment; every body refuses unknown fields.
   `next_sequence`, allocations are checked against what is owed (`exceeds_outstanding`).
   Issued financial records are never edited or deleted; corrections are voids with a reason.
   An expense may be edited only by the user who entered it, on that day.
+- **promotion** (`promotion:manage`: admin, registrar): copying the class structure and the
+  year rollover. Every body field is a choice the user makes (target year, section mapping,
+  per-student overrides); outcomes come from the stored results, and sections whose results
+  are not final are refused unless overridden per section, which is audited.
 - **dashboard, announcements/active**: any signed-in user; each dashboard block is built only
   for the permissions it needs; teacher-only announcements go only to teachers.
 - **certificates** (`students:write`; templates `settings:manage`): unknown placeholders are
@@ -479,3 +483,14 @@ both permissions, `a or b` either.
 | GET | `/announcements/{announcement_id}` | `announcements:manage` | — |
 | PATCH | `/announcements/{announcement_id}` | `announcements:manage` | AnnouncementUpdate |
 | DELETE | `/announcements/{announcement_id}` | `announcements:manage` | — |
+
+#### promotion
+
+Added when P6-07 was merged after the review; same checks applied (permission from the
+matrix, bodies refuse unknown fields, covered by the guard and request-model tests).
+
+| Method | Path | Permission | Body |
+|---|---|---|---|
+| POST | `/academic-years/{year_id}/copy-structure` | `promotion:manage` | CopyStructure |
+| POST | `/academic-years/{year_id}/rollover/preview` | `promotion:manage` | RolloverRequest |
+| POST | `/academic-years/{year_id}/rollover/apply` | `promotion:manage` | RolloverApply |

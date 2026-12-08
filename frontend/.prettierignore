@@ -3,3 +3,6 @@ coverage
 package-lock.json
 src/assets/fonts
 openapi.json
+e2e/.data
+test-results
+playwright-report
