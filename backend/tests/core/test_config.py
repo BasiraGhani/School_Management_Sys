@@ -92,6 +92,7 @@ def test_unknown_timezone_rejected() -> None:
         "LOGIN_ATTEMPTS_PER_IP",
         "LOGIN_ATTEMPTS_PER_USERNAME",
         "REFRESH_ATTEMPTS_PER_IP",
+        "BACKUP_KEEP",
     ],
 )
 def test_durations_and_limits_must_be_positive(field: str) -> None:

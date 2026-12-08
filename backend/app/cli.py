@@ -4,8 +4,10 @@ Commands:
     export-openapi [--output PATH]                write the OpenAPI schema as JSON
     create-admin --username NAME --full-name NAME create the first admin user
     seed-reference                                add grades, shifts and fee types (idempotent)
+    backup                                        archive the database and uploads (for cron)
+    restore ARCHIVE [--yes]                       replace the database and uploads from a backup
 
-Later tasks add seed-demo and backup.
+A later task adds seed-demo.
 """
 
 import argparse
@@ -27,6 +29,9 @@ from app.core.security import PASSWORD_MIN_LENGTH, PASSWORD_SAME_AS_USERNAME, PA
 from app.main import create_app
 from app.modules.classes.service import seed_reference
 from app.modules.fees.service import seed_fee_types
+from app.modules.system import backup as archive
+from app.modules.system import service as system_service
+from app.modules.system.models import BackupStatus
 from app.modules.users.service import create_user
 
 ADMIN_PASSWORD_ENV = "ADMIN_PASSWORD"
@@ -144,6 +149,66 @@ def _seed_reference(args: argparse.Namespace) -> int:
     return 0
 
 
+# --- backup and restore ---------------------------------------------------------------------
+
+
+def _backup(args: argparse.Namespace) -> int:
+    """Take a backup as the scheduled job does: recorded with no user, audited, pruned."""
+    settings = get_settings()
+    engine = create_db_engine(settings.DATABASE_URL)
+    try:
+        with create_session_factory(engine)() as db, db.begin():
+            row = system_service.take_backup(db, engine, settings, None)
+            status, name, size, message = row.status, row.file_name, row.size_bytes, row.message
+    except (OperationalError, ProgrammingError):
+        return _fail("the database is not reachable or not migrated (run `alembic upgrade head`)")
+    finally:
+        engine.dispose()
+    if status != BackupStatus.OK:
+        return _fail(f"backup failed: {message}")
+    sys.stdout.write(f"Backup written: {settings.BACKUP_DIR / name} ({size} bytes)\n")
+    return 0
+
+
+RESTORE_CONFIRMATION = "restore"
+
+
+def _restore(args: argparse.Namespace) -> int:
+    settings = get_settings()
+    path = Path(args.archive)
+    try:
+        manifest = archive.inspect_archive(path)
+    except archive.BackupError as exc:
+        return _fail(str(exc))
+    target = create_db_engine(settings.DATABASE_URL).url.render_as_string(hide_password=True)
+    sys.stdout.write(
+        f"Backup {path.name}: {manifest.database} database taken {manifest.created_at} by "
+        f"version {manifest.app_version}, {sum(manifest.tables.values())} rows, "
+        f"{manifest.uploads} uploaded files.\n"
+        f"This REPLACES everything in {target} and in {settings.UPLOAD_DIR}.\n"
+        "Stop the application before you continue.\n"
+    )
+    if not args.yes:
+        if not sys.stdin.isatty():
+            return _fail("not confirmed; run it in a terminal or pass --yes")
+        answer = input(f"Type '{RESTORE_CONFIRMATION}' to continue: ").strip()
+        if answer != RESTORE_CONFIRMATION:
+            return _fail("not confirmed; nothing was changed")
+    try:
+        report = archive.restore_archive(path, settings)
+    except archive.BackupError as exc:
+        return _fail(str(exc))
+    if report.mismatches:
+        return _fail("restored, but the row counts differ: " + "; ".join(report.mismatches))
+    sys.stdout.write(
+        f"Restored {sum(report.counts.values())} rows in {len(report.counts)} tables and "
+        f"{manifest.uploads} uploaded files; the counts match the backup.\n"
+        "If this version of the application is newer than the backup, run "
+        "`uv run alembic upgrade head` before starting it.\n"
+    )
+    return 0
+
+
 # --- entry point --------------------------------------------------------------------------
 
 
@@ -172,6 +237,26 @@ def build_parser() -> argparse.ArgumentParser:
         "school's default language. Safe to run again: existing grades and shifts are kept.",
     )
     seed.set_defaults(handler=_seed_reference)
+
+    backup = commands.add_parser(
+        "backup",
+        help="archive the database and uploaded files into BACKUP_DIR",
+        description="Write sayeq-backup-<UTC time>.zip into BACKUP_DIR with the database and "
+        "the uploaded files, record it (shown on the System page) and keep only the newest "
+        "BACKUP_KEEP archives. Meant for a daily scheduled job; exits 1 if the backup fails.",
+    )
+    backup.set_defaults(handler=_backup)
+
+    restore = commands.add_parser(
+        "restore",
+        help="replace the database and uploaded files with a backup's",
+        description="Restore a backup archive into DATABASE_URL and UPLOAD_DIR, replacing what "
+        "is there, and check the row counts. Stop the application first. Asks for "
+        "confirmation unless --yes is given.",
+    )
+    restore.add_argument("archive", help="the backup .zip file")
+    restore.add_argument("--yes", action="store_true", help="do not ask for confirmation")
+    restore.set_defaults(handler=_restore)
 
     return parser
 

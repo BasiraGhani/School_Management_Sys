@@ -30,5 +30,7 @@
   "results_not_final": "Finalise the results of this class first.",
   "invoice_has_payments": "Payments are allocated to this invoice. Void those payments first.",
   "exceeds_outstanding": "The amount is more than the student owes.",
-  "rate_limited": "Too many attempts. Wait a few minutes and try again."
+  "rate_limited": "Too many attempts. Wait a few minutes and try again.",
+  "backup_running": "A backup is already being taken. Wait for it to finish.",
+  "backup_file_missing": "This backup's file is no longer on the server."
 }

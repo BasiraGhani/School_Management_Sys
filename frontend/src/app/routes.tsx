@@ -92,6 +92,7 @@ import { StudentsPage } from '@/features/students/pages/StudentsPage'
 import { CurriculumPage } from '@/features/subjects/pages/CurriculumPage'
 import { SubjectsPage } from '@/features/subjects/pages/SubjectsPage'
 import { UsersPage } from '@/features/users/pages/UsersPage'
+import { SystemPage } from '@/features/system/pages/SystemPage'
 
 export const routes: RouteObject[] = [
   { path: '/login', element: <LoginPage /> },
@@ -477,6 +478,14 @@ export const routes: RouteObject[] = [
         element: (
           <RequirePermission permission="settings:manage">
             <CertificateTemplatesPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'system',
+        element: (
+          <RequirePermission permission="system:manage">
+            <SystemPage />
           </RequirePermission>
         ),
       },

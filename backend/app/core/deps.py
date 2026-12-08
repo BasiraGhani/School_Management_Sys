@@ -3,6 +3,7 @@
 from typing import cast
 
 from fastapi import Request
+from sqlalchemy import Engine
 
 from app.core.config import Settings
 from app.core.ratelimit import RateLimiter
@@ -22,3 +23,8 @@ def get_storage(request: Request) -> Storage:
 def get_rate_limiter(request: Request) -> RateLimiter:
     """The app's in-memory rate limiter (sign-in, NFR-SEC-6)."""
     return cast(RateLimiter, request.app.state.rate_limiter)
+
+
+def get_engine(request: Request) -> Engine:
+    """The app's database engine, for work outside the request's session (backups)."""
+    return cast(Engine, request.app.state.engine)

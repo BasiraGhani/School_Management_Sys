@@ -2741,6 +2741,72 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/system/backups': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Backups
+     * @description Every backup attempt, newest first.
+     */
+    get: operations['list_backups_api_v1_system_backups_get']
+    put?: never
+    /**
+     * Take Backup
+     * @description Take a backup now (database and uploaded files). The attempt is recorded either way: a
+     *     failure comes back with `status: failed` and its `message`. 409 `backup_running` while
+     *     another backup is being taken.
+     */
+    post: operations['take_backup_api_v1_system_backups_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/system/backups/{backup_id}/download': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Download Backup
+     * @description The backup archive (ZIP). Audited. 404 `backup_file_missing` once retention removed it.
+     */
+    get: operations['download_backup_api_v1_system_backups__backup_id__download_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/system/info': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * System Info
+     * @description Version, database kind and size, storage used, and the last backups.
+     */
+    get: operations['system_info_api_v1_system_info_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/users': {
     parameters: {
       query?: never
@@ -3219,6 +3285,7 @@ export interface components {
       | 'promote'
       | 'import'
       | 'backup'
+      | 'download'
     /** AuditActor */
     AuditActor: {
       /** Full Name */
@@ -3251,6 +3318,45 @@ export interface components {
       /** Summary */
       summary: string
       user: components['schemas']['AuditActor'] | null
+    }
+    /**
+     * BackupRead
+     * @description One backup attempt. `available` is whether its archive is still on the server (older
+     *     ones are removed by retention; a failed one has none).
+     */
+    BackupRead: {
+      /** Available */
+      available: boolean
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Created By */
+      created_by: string | null
+      /** File Name */
+      file_name: string
+      /** Id */
+      id: number
+      /** Message */
+      message: string | null
+      /** Size Bytes */
+      size_bytes: number
+      status: components['schemas']['BackupStatus']
+    }
+    /**
+     * BackupStatus
+     * @enum {string}
+     */
+    BackupStatus: 'ok' | 'failed'
+    /** BackupStorageInfo */
+    BackupStorageInfo: {
+      /** Files */
+      files: number
+      /** Keep */
+      keep: number
+      /** Size Bytes */
+      size_bytes: number
     }
     /** Body_import_students_api_v1_students_import_post */
     Body_import_students_api_v1_students_import_post: {
@@ -3499,6 +3605,15 @@ export interface components {
        * Format: date
        */
       today: string
+    }
+    /** DatabaseInfo */
+    DatabaseInfo: {
+      /** Kind */
+      kind: string
+      /** Revision */
+      revision: string | null
+      /** Size Bytes */
+      size_bytes: number
     }
     /**
      * DateFormat
@@ -4983,6 +5098,17 @@ export interface components {
     Page_AuditLogRead_: {
       /** Items */
       items: components['schemas']['AuditLogRead'][]
+      /** Page */
+      page: number
+      /** Page Size */
+      page_size: number
+      /** Total */
+      total: number
+    }
+    /** Page[BackupRead] */
+    Page_BackupRead_: {
+      /** Items */
+      items: components['schemas']['BackupRead'][]
       /** Page */
       page: number
       /** Page Size */
@@ -6686,6 +6812,13 @@ export interface components {
        */
       sick: number
     }
+    /** StorageInfo */
+    StorageInfo: {
+      /** Files */
+      files: number
+      /** Size Bytes */
+      size_bytes: number
+    }
     /**
      * StudentAttendanceSummary
      * @description A student's attendance in one academic year (FR-ATT-4).
@@ -7072,6 +7205,18 @@ export interface components {
       code?: string | null
       /** Name */
       name?: string | null
+    }
+    /** SystemInfo */
+    SystemInfo: {
+      backups: components['schemas']['BackupStorageInfo']
+      database: components['schemas']['DatabaseInfo']
+      /** Env */
+      env: string
+      last_backup: components['schemas']['BackupRead'] | null
+      last_successful_backup: components['schemas']['BackupRead'] | null
+      uploads: components['schemas']['StorageInfo']
+      /** Version */
+      version: string
     }
     /** TaughtBrief */
     TaughtBrief: {
@@ -13807,6 +13952,109 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_backups_api_v1_system_backups_get: {
+    parameters: {
+      query?: {
+        page?: number
+        page_size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_BackupRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  take_backup_api_v1_system_backups_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['BackupRead']
+        }
+      }
+    }
+  }
+  download_backup_api_v1_system_backups__backup_id__download_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        backup_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/zip': unknown
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  system_info_api_v1_system_info_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SystemInfo']
         }
       }
     }
