@@ -7,7 +7,8 @@
  *   at run time. Inline styles cannot run code; scripts stay strictly 'self'.
  * - `img-src data: blob:`: the school logo preview and photo previews before upload.
  *
- * `vite preview` sends these headers; the production reverse proxy (P9-04) must send the same.
+ * `vite preview` sends these headers, and so does the production web server (`Caddyfile`;
+ * `scripts/caddyfile.test.mjs` checks they are equal).
  * The development server is not covered: Vite's hot reload needs inline scripts.
  */
 export const CONTENT_SECURITY_POLICY = [

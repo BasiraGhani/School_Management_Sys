@@ -1,0 +1,14 @@
+# Only what the image needs: pyproject.toml, uv.lock, alembic*, app/, docker/.
+.venv
+**/__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage*
+coverage.xml
+tests
+uploads
+backups
+*.db
+*.db-*
+.env*

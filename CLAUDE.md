@@ -41,14 +41,14 @@ Use the latest stable release of each when a package is first added, pin it in t
 ## 4. Repository layout
 
 ```
-CLAUDE.md  TASKS.md  README.md
+CLAUDE.md  TASKS.md  README.md  docker-compose.yml  .env.example (production)
 docs/
 backend/
-  pyproject.toml  alembic.ini  alembic/
+  pyproject.toml  alembic.ini  alembic/  Dockerfile  docker/
   app/  main.py  cli.py  core/  modules/<feature>/{models,schemas,service,router}.py
   tests/
 frontend/
-  package.json  vite.config.ts
+  package.json  vite.config.ts  Dockerfile  Caddyfile  security-headers.ts
   src/  app/  components/  features/<feature>/  i18n/  lib/  types/
 scripts/
 ```
@@ -94,9 +94,11 @@ npm run preview        serve the build on :4173 with the production security hea
 Whole repository (same checks as CI, `.github/workflows/ci.yml`):
 
 ```
-scripts/ci.sh [backend|frontend|audit]   backend and frontend checks, coverage, API types up to date
+scripts/ci.sh [backend|frontend|audit|deploy]   backend and frontend checks, coverage, API types up to date
 scripts/audit.sh [backend|frontend]      dependency audit: pip-audit (uv.lock), npm audit --audit-level=high
 docker compose -f docker-compose.dev.yml up -d   PostgreSQL for development (databases sayeq and sayeq_test)
+scripts/deploy-smoke.sh [--no-build]   build the production images and smoke-test the stack (Docker)
+docker compose up -d --wait            production stack (docker-compose.yml, .env; docs/DEPLOYMENT.md)
 ```
 
 If a task adds or changes a command, update this section in the same pull request.
