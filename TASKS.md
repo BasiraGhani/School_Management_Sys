@@ -26,7 +26,7 @@ The backlog, in build order. One task = one branch = one pull request = one revi
 | 6 Exams and results | 7 / 7 |
 | 7 Fees and finance | 10 / 10 |
 | 8 Dashboard and reports | 3 / 3 |
-| 9 Hardening and production | 4 / 6 |
+| 9 Hardening and production | 5 / 6 |
 
 Update the count for your phase when you tick a task.
 
@@ -912,7 +912,7 @@ Confirm the assessment rules with the school before starting this phase (`docs/D
   - Failures attach a trace and screenshot as CI artefacts.
 
 ### P9-06 · Demo data, user manual, translation review · M
-- [ ] Not started
+- [x] Done 2026-12-08
 - **Depends on:** P9-05
 - **Refs:** FR-SYS-3, FR-I18N-1
 - **Scope**
