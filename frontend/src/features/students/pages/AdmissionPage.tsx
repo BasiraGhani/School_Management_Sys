@@ -320,12 +320,15 @@ export function AdmissionPage() {
                   {t('admission.back')}
                 </Button>
               )}
+            {/* Different keys: the step changes while "Next" is still being clicked, and a
+                reused <button> turned into the submit button would admit at once, skipping
+                the review (found by the end-to-end tests). */}
             {step !== 'review' ? (
-              <Button type="button" onClick={() => void next()}>
+              <Button key="next" type="button" onClick={() => void next()}>
                 {t('admission.next')}
               </Button>
             ) : (
-              <Button type="submit" disabled={form.formState.isSubmitting}>
+              <Button key="submit" type="submit" disabled={form.formState.isSubmitting}>
                 {created ? t('admission.retryEnroll') : t('admission.submit')}
               </Button>
             )}

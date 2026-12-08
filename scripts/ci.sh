@@ -5,6 +5,7 @@
 #   scripts/ci.sh backend     backend only
 #   scripts/ci.sh frontend    frontend only (includes the API-types check, which needs uv)
 #   scripts/ci.sh audit       dependency audit only (scripts/audit.sh; needs network access)
+#   scripts/ci.sh e2e         end-to-end flows only (Playwright; `npx playwright install chromium` once)
 #
 # Note: `npm ci` reinstalls frontend/node_modules from package-lock.json, like CI does.
 
@@ -47,7 +48,8 @@ case "$TARGET" in
   backend) backend ;;
   frontend) frontend ;;
   audit) step "dependency audit"; "$ROOT/scripts/audit.sh" ;;
-  *) echo "usage: scripts/ci.sh [all|backend|frontend|audit]" >&2; exit 2 ;;
+  e2e) step "end-to-end flows"; (cd "$ROOT/frontend" && npm run e2e) ;;
+  *) echo "usage: scripts/ci.sh [all|backend|frontend|audit|e2e]" >&2; exit 2 ;;
 esac
 
 step "all checks passed"

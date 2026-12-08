@@ -86,6 +86,7 @@ npm run format         prettier --write (format:check to verify only)
 npm run gen:api        regenerate src/types/api.d.ts from the backend OpenAPI schema (runs the backend CLI through uv)
 npm run check:rtl      fail on physical-direction CSS utilities
 npm run check:i18n     fail on missing translation keys
+npm run e2e            end-to-end flows (Playwright; builds, starts both servers on a new database; `npx playwright install chromium` once)
 npm run preview        serve the build on :4173 with the production security headers (CSP)
 ```
 

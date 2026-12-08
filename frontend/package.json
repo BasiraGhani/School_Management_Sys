@@ -16,7 +16,8 @@
     "check:offline": "node scripts/check-offline.mjs",
     "check:rtl": "node scripts/check-rtl.mjs",
     "check:i18n": "node scripts/check-i18n.mjs",
-    "gen:api": "uv run --project ../backend python -m app.cli export-openapi --output openapi.json && openapi-typescript openapi.json --output src/types/api.d.ts && prettier --write src/types/api.d.ts"
+    "gen:api": "uv run --project ../backend python -m app.cli export-openapi --output openapi.json && openapi-typescript openapi.json --output src/types/api.d.ts && prettier --write src/types/api.d.ts",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
@@ -37,6 +38,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
