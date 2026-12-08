@@ -491,3 +491,26 @@ def renumber(db: Session, *, actor: User, section: Section, order_by: RenumberOr
         {"roll_numbers": [None, len(enrollments)]},
     )
     return len(enrollments)
+
+
+def gender_fits(student: Student, section: Section) -> bool:
+    """A boys' or girls' section takes only students of that gender."""
+    return _gender_fits(student, section)
+
+
+def enroll_promoted(
+    db: Session, *, actor: User, student: Student, section: Section, enrolled_on: date
+) -> Enrollment:
+    """Year rollover (P6-07): enroll in a section of the next year at the next roll number. The
+    caller has checked the student and section; a section over capacity is allowed and the
+    audit record says so."""
+    forced = section.capacity is not None and _active_count(db, section.id) >= section.capacity
+    return _create(
+        db,
+        actor,
+        student,
+        section,
+        enrolled_on=enrolled_on,
+        roll_no=_next_roll(db, section.id),
+        forced=forced,
+    )

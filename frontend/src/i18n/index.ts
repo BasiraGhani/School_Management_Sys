@@ -35,6 +35,7 @@ import enReports from '@/i18n/locales/en/reports.json'
 import enAnnouncements from '@/i18n/locales/en/announcements.json'
 import enSystem from '@/i18n/locales/en/system.json'
 import enImports from '@/i18n/locales/en/imports.json'
+import enPromotion from '@/i18n/locales/en/promotion.json'
 import enResults from '@/i18n/locales/en/results.json'
 import enSettings from '@/i18n/locales/en/settings.json'
 import enStaff from '@/i18n/locales/en/staff.json'
@@ -60,6 +61,7 @@ import faReports from '@/i18n/locales/fa/reports.json'
 import faAnnouncements from '@/i18n/locales/fa/announcements.json'
 import faSystem from '@/i18n/locales/fa/system.json'
 import faImports from '@/i18n/locales/fa/imports.json'
+import faPromotion from '@/i18n/locales/fa/promotion.json'
 import faResults from '@/i18n/locales/fa/results.json'
 import faSettings from '@/i18n/locales/fa/settings.json'
 import faStaff from '@/i18n/locales/fa/staff.json'
@@ -85,6 +87,7 @@ import psReports from '@/i18n/locales/ps/reports.json'
 import psAnnouncements from '@/i18n/locales/ps/announcements.json'
 import psSystem from '@/i18n/locales/ps/system.json'
 import psImports from '@/i18n/locales/ps/imports.json'
+import psPromotion from '@/i18n/locales/ps/promotion.json'
 import psResults from '@/i18n/locales/ps/results.json'
 import psSettings from '@/i18n/locales/ps/settings.json'
 import psStaff from '@/i18n/locales/ps/staff.json'
@@ -120,6 +123,7 @@ export const NAMESPACES = [
   'reports',
   'announcements',
   'system',
+  'promotion',
 ] as const
 
 export const resources = {
@@ -149,6 +153,7 @@ export const resources = {
     reports: enReports,
     announcements: enAnnouncements,
     system: enSystem,
+    promotion: enPromotion,
   },
   fa: {
     common: faCommon,
@@ -176,6 +181,7 @@ export const resources = {
     reports: faReports,
     announcements: faAnnouncements,
     system: faSystem,
+    promotion: faPromotion,
   },
   ps: {
     common: psCommon,
@@ -203,6 +209,7 @@ export const resources = {
     reports: psReports,
     announcements: psAnnouncements,
     system: psSystem,
+    promotion: psPromotion,
   },
 } as const
 

@@ -67,6 +67,27 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/academic-years/{year_id}/copy-structure': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Copy Structure
+     * @description Create the sections (and optionally class teachers and teaching assignments) the target
+     *     year does not have yet.
+     */
+    post: operations['copy_structure_api_v1_academic_years__year_id__copy_structure_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/academic-years/{year_id}/reopen': {
     parameters: {
       query?: never
@@ -81,6 +102,47 @@ export interface paths {
      * @description Admin only.
      */
     post: operations['reopen_year_api_v1_academic_years__year_id__reopen_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/academic-years/{year_id}/rollover/apply': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Rollover Apply
+     * @description Enroll the listed sections' students in the target year and complete their enrollments;
+     *     graduate passing last-grade students. All or nothing; safe to run again.
+     */
+    post: operations['rollover_apply_api_v1_academic_years__year_id__rollover_apply_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/academic-years/{year_id}/rollover/preview': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Rollover Preview
+     * @description Each section's students with their outcome, proposed action and target section.
+     */
+    post: operations['rollover_preview_api_v1_academic_years__year_id__rollover_preview_post']
     delete?: never
     options?: never
     head?: never
@@ -2928,6 +2990,11 @@ export interface components {
       /** Open Exams */
       open_exams: components['schemas']['ExamBrief'][]
     }
+    /**
+     * Action
+     * @enum {string}
+     */
+    Action: 'promote' | 'retain' | 'graduate' | 'none'
     /** AdvanceCreate */
     AdvanceCreate: {
       /**
@@ -3561,6 +3628,34 @@ export interface components {
       rows: components['schemas']['CollectionRow'][]
       /** Total */
       total: number
+    }
+    /** CopyResult */
+    CopyResult: {
+      /** Assignments */
+      assignments: number
+      /** Class Teachers */
+      class_teachers: number
+      /**
+       * Created
+       * @description Sections created, as 'Grade Section'.
+       */
+      created: string[]
+      /**
+       * Skipped
+       * @description Sections that already existed in the target year.
+       */
+      skipped: number
+    }
+    /** CopyStructure */
+    CopyStructure: {
+      /**
+       * Include Assignments
+       * @description Also copy class teachers and teaching assignments.
+       * @default false
+       */
+      include_assignments: boolean
+      /** Target Year Id */
+      target_year_id: number
     }
     /**
      * CurriculumItem
@@ -5706,6 +5801,57 @@ export interface components {
       /** Name */
       name: string
     }
+    /** PreviewSection */
+    PreviewSection: {
+      /** Finalized */
+      finalized: boolean
+      /** Grade Level Name */
+      grade_level_name: string
+      /** Has Results */
+      has_results: boolean
+      /** Last Grade */
+      last_grade: boolean
+      /**
+       * Promote Section Id
+       * @description Suggested section of the next grade.
+       */
+      promote_section_id: number | null
+      /**
+       * Retain Section Id
+       * @description Suggested section of the same grade.
+       */
+      retain_section_id: number | null
+      /** Section Id */
+      section_id: number
+      /** Section Name */
+      section_name: string
+      /** Students */
+      students: components['schemas']['PreviewStudent'][]
+    }
+    /** PreviewStudent */
+    PreviewStudent: {
+      action: components['schemas']['Action']
+      /** Enrollment Id */
+      enrollment_id: number
+      /** Name */
+      name: string
+      /**
+       * Outcome
+       * @description Effective: after the retake when there is one.
+       */
+      outcome: string | null
+      /**
+       * Reason
+       * @description no_result, unresolved, already_enrolled or already_graduated
+       */
+      reason: components['schemas']['Reason'] | string | null
+      /** Roll No */
+      roll_no: number | null
+      /** Student Id */
+      student_id: number
+      /** Target Section Id */
+      target_section_id: number | null
+    }
     /** Problem */
     Problem: {
       /**
@@ -5732,6 +5878,12 @@ export interface components {
       /** School Name */
       school_name: string
     }
+    /**
+     * Reason
+     * @description Why a student gets no action by default.
+     * @enum {string}
+     */
+    Reason: 'no_result' | 'unresolved'
     /** RecentPayment */
     RecentPayment: {
       /** Amount */
@@ -5899,6 +6051,59 @@ export interface components {
      * @enum {string}
      */
     Role: 'admin' | 'registrar' | 'accountant' | 'teacher'
+    /** RolloverApply */
+    RolloverApply: {
+      /** Sections */
+      sections: components['schemas']['SectionPlan'][]
+      /** Students */
+      students?: components['schemas']['StudentOverride'][]
+      /** Target Year Id */
+      target_year_id: number
+    }
+    /** RolloverPreview */
+    RolloverPreview: {
+      /** Sections */
+      sections: components['schemas']['PreviewSection'][]
+      /** Source Year Id */
+      source_year_id: number
+      /** Target Year Id */
+      target_year_id: number
+    }
+    /** RolloverRequest */
+    RolloverRequest: {
+      /** Target Year Id */
+      target_year_id: number
+    }
+    /** RolloverResult */
+    RolloverResult: {
+      /** Graduated */
+      graduated: number
+      /** Not Moved */
+      not_moved: number
+      /** Promoted */
+      promoted: number
+      /** Retained */
+      retained: number
+      /**
+       * Skipped
+       * @description Already enrolled or graduated.
+       */
+      skipped: components['schemas']['RolloverStudent'][]
+      /**
+       * Unresolved
+       * @description Conditional, retake not applied.
+       */
+      unresolved: components['schemas']['RolloverStudent'][]
+    }
+    /** RolloverStudent */
+    RolloverStudent: {
+      /** Enrollment Id */
+      enrollment_id: number
+      /** Name */
+      name: string
+      /** Reason */
+      reason: string
+    }
     /** RosterEntry */
     RosterEntry: {
       /** Admission No */
@@ -6154,6 +6359,21 @@ export interface components {
      * @enum {string}
      */
     SectionGender: 'boys' | 'girls' | 'mixed'
+    /** SectionPlan */
+    SectionPlan: {
+      /**
+       * Allow Unfinalised
+       * @description Move students although the results are not final (audited).
+       * @default false
+       */
+      allow_unfinalised: boolean
+      /** Promote Section Id */
+      promote_section_id?: number | null
+      /** Retain Section Id */
+      retain_section_id?: number | null
+      /** Section Id */
+      section_id: number
+    }
     /** SectionRead */
     SectionRead: {
       /** Academic Year Id */
@@ -6968,6 +7188,14 @@ export interface components {
       photo_url?: string | null
       status: components['schemas']['StudentStatus']
     }
+    /** StudentOverride */
+    StudentOverride: {
+      action: components['schemas']['Action']
+      /** Enrollment Id */
+      enrollment_id: number
+      /** Target Section Id */
+      target_section_id?: number | null
+    }
     /**
      * StudentRead
      * @description A student with everything, for users with `students:read`.
@@ -7774,6 +8002,41 @@ export interface operations {
       }
     }
   }
+  copy_structure_api_v1_academic_years__year_id__copy_structure_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        year_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CopyStructure']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CopyResult']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   reopen_year_api_v1_academic_years__year_id__reopen_post: {
     parameters: {
       query?: never
@@ -7792,6 +8055,76 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['YearRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  rollover_apply_api_v1_academic_years__year_id__rollover_apply_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        year_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RolloverApply']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RolloverResult']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  rollover_preview_api_v1_academic_years__year_id__rollover_preview_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        year_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RolloverRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RolloverPreview']
         }
       }
       /** @description Validation Error */
