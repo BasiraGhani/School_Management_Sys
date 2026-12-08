@@ -33,7 +33,8 @@
     "collections": "Collections",
     "incomeExpense": "Income and expense",
     "reports": "Reports",
-    "announcements": "Announcements"
+    "announcements": "Announcements",
+    "system": "System"
   },
   "shell": {
     "openNavigation": "Open menu",

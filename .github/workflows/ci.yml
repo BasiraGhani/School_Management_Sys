@@ -55,6 +55,17 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
 
+      # The backup tests run pg_dump and pg_restore against the postgres:17 service (P9-03);
+      # they must be at least the server's major version.
+      - name: PostgreSQL 17 client programs
+        if: matrix.database == 'postgres'
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y --no-install-recommends postgresql-client-17
+          echo "PG_DUMP=/usr/lib/postgresql/17/bin/pg_dump" >> "$GITHUB_ENV"
+          echo "PG_RESTORE=/usr/lib/postgresql/17/bin/pg_restore" >> "$GITHUB_ENV"
+          /usr/lib/postgresql/17/bin/pg_dump --version
+
       - name: Lint (ruff check)
         run: uv run ruff check .
 

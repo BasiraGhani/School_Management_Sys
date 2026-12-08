@@ -58,7 +58,9 @@ def test_unknown_timezone_rejected() -> None:
         make_settings(TIMEZONE="Mars/Olympus")
 
 
-@pytest.mark.parametrize("field", ["ACCESS_TOKEN_TTL_MINUTES", "REFRESH_TOKEN_TTL_DAYS"])
+@pytest.mark.parametrize(
+    "field", ["ACCESS_TOKEN_TTL_MINUTES", "REFRESH_TOKEN_TTL_DAYS", "BACKUP_KEEP"]
+)
 def test_token_lifetimes_must_be_positive(field: str) -> None:
     with pytest.raises(ValidationError):
         make_settings(**{field: 0})

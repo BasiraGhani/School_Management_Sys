@@ -33,6 +33,7 @@ import enPayroll from '@/i18n/locales/en/payroll.json'
 import enFinance from '@/i18n/locales/en/finance.json'
 import enReports from '@/i18n/locales/en/reports.json'
 import enAnnouncements from '@/i18n/locales/en/announcements.json'
+import enSystem from '@/i18n/locales/en/system.json'
 import enImports from '@/i18n/locales/en/imports.json'
 import enResults from '@/i18n/locales/en/results.json'
 import enSettings from '@/i18n/locales/en/settings.json'
@@ -57,6 +58,7 @@ import faPayroll from '@/i18n/locales/fa/payroll.json'
 import faFinance from '@/i18n/locales/fa/finance.json'
 import faReports from '@/i18n/locales/fa/reports.json'
 import faAnnouncements from '@/i18n/locales/fa/announcements.json'
+import faSystem from '@/i18n/locales/fa/system.json'
 import faImports from '@/i18n/locales/fa/imports.json'
 import faResults from '@/i18n/locales/fa/results.json'
 import faSettings from '@/i18n/locales/fa/settings.json'
@@ -81,6 +83,7 @@ import psPayroll from '@/i18n/locales/ps/payroll.json'
 import psFinance from '@/i18n/locales/ps/finance.json'
 import psReports from '@/i18n/locales/ps/reports.json'
 import psAnnouncements from '@/i18n/locales/ps/announcements.json'
+import psSystem from '@/i18n/locales/ps/system.json'
 import psImports from '@/i18n/locales/ps/imports.json'
 import psResults from '@/i18n/locales/ps/results.json'
 import psSettings from '@/i18n/locales/ps/settings.json'
@@ -116,6 +119,7 @@ export const NAMESPACES = [
   'finance',
   'reports',
   'announcements',
+  'system',
 ] as const
 
 export const resources = {
@@ -144,6 +148,7 @@ export const resources = {
     finance: enFinance,
     reports: enReports,
     announcements: enAnnouncements,
+    system: enSystem,
   },
   fa: {
     common: faCommon,
@@ -170,6 +175,7 @@ export const resources = {
     finance: faFinance,
     reports: faReports,
     announcements: faAnnouncements,
+    system: faSystem,
   },
   ps: {
     common: psCommon,
@@ -196,6 +202,7 @@ export const resources = {
     finance: psFinance,
     reports: psReports,
     announcements: psAnnouncements,
+    system: psSystem,
   },
 } as const
 

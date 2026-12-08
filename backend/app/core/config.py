@@ -44,6 +44,12 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_TTL_MINUTES: int = 15
     REFRESH_TOKEN_TTL_DAYS: int = 14
     UPLOAD_DIR: Path = Path("./uploads")
+    # Backups (P9-03): archives are written here, and only the newest BACKUP_KEEP are kept.
+    BACKUP_DIR: Path = Path("./backups")
+    BACKUP_KEEP: int = 14
+    # PostgreSQL client programs used for backups (a full path if they are not on PATH).
+    PG_DUMP: str = "pg_dump"
+    PG_RESTORE: str = "pg_restore"
     TIMEZONE: str = "Asia/Kabul"
 
     @field_validator("CORS_ORIGINS", mode="before")
@@ -54,7 +60,7 @@ class Settings(BaseSettings):
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
 
-    @field_validator("ACCESS_TOKEN_TTL_MINUTES", "REFRESH_TOKEN_TTL_DAYS")
+    @field_validator("ACCESS_TOKEN_TTL_MINUTES", "REFRESH_TOKEN_TTL_DAYS", "BACKUP_KEEP")
     @classmethod
     def _positive(cls, value: int) -> int:
         if value <= 0:

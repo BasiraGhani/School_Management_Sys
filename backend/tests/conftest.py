@@ -105,7 +105,11 @@ def db_session(engine: Engine) -> Iterator[Session]:
 
 @pytest.fixture
 def settings(database_url: str, tmp_path: Path) -> Settings:
-    return make_settings(DATABASE_URL=database_url, UPLOAD_DIR=tmp_path / "uploads")
+    return make_settings(
+        DATABASE_URL=database_url,
+        UPLOAD_DIR=tmp_path / "uploads",
+        BACKUP_DIR=tmp_path / "backups",
+    )
 
 
 @pytest.fixture

@@ -11,6 +11,7 @@ import {
   FileStack,
   Clock,
   CalendarRange,
+  DatabaseBackup,
   ChartColumn,
   ChartLine,
   GraduationCap,
@@ -138,4 +139,5 @@ export const navItems: readonly NavItem[] = [
   { to: '/users', labelKey: 'nav.users', icon: Users, permission: 'users:manage' },
   { to: '/audit-log', labelKey: 'nav.audit', icon: ScrollText, permission: 'audit:read' },
   { to: '/settings', labelKey: 'nav.settings', icon: Settings, permission: 'settings:manage' },
+  { to: '/system', labelKey: 'nav.system', icon: DatabaseBackup, permission: 'system:manage' },
 ]

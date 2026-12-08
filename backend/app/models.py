@@ -26,6 +26,7 @@ from app.modules.settings.models import Setting
 from app.modules.staff.models import Staff
 from app.modules.students.models import Guardian, Student, StudentGuardian
 from app.modules.subjects.models import GradeSubject, Subject
+from app.modules.system.models import Backup
 from app.modules.teaching.models import TeachingAssignment
 from app.modules.timetable.models import Period, TimetableEntry
 from app.modules.users.models import User, UserRole
@@ -37,6 +38,7 @@ __all__ = [
     "AnnualResultSubject",
     "AttendanceSession",
     "AuditLog",
+    "Backup",
     "Base",
     "Enrollment",
     "Exam",
