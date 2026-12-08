@@ -417,6 +417,22 @@ describe('invoices', () => {
     expect(screen.queryByRole('button', { name: 'Void invoice' })).toBeNull()
   })
 
+  it('without a student says where to start and asks the server for nothing', async () => {
+    const asked: string[] = []
+    feesApi(ACCOUNTANT, {
+      'GET /api/v1/students/0': (request: ApiRequest) => {
+        asked.push(request.url.pathname)
+        return jsonResponse(envelope('validation_error', 'Bad id.'), 422)
+      },
+    })
+    await renderAppReady('/invoices/new')
+
+    expect(
+      await screen.findByText("Open a student's Fees tab to issue an invoice."),
+    ).toBeInTheDocument()
+    expect(asked).toEqual([])
+  })
+
   it('issues a manual invoice with the plan amount by default', async () => {
     const posted: unknown[] = []
     feesApi(ACCOUNTANT, {
