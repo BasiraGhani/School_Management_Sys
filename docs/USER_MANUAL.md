@@ -239,7 +239,7 @@ The **Dashboard** is the first screen after you sign in. It shows today's date a
 
 ### 4.1 Your sidebar
 
-The admin sees all 31 screens in the sidebar. This chapter describes the screens and tasks that only the admin has, or that the admin does most. For other screens, see:
+The admin sees all 32 screens in the sidebar. This chapter describes the screens and tasks that only the admin has, or that the admin does most. For other screens, see:
 
 - Students, classes, staff, timetables, attendance and reports: chapter 5 (Registrar).
 - Fees, payments, expenses and payroll: chapter 6 (Accountant).
@@ -250,6 +250,7 @@ Screens described in this chapter:
 - **Users** (4.2)
 - **Settings** (4.3)
 - **Academic years** (4.4)
+- **Promotion** (4.5.1)
 - **Exams and marks** (4.6 and 4.7)
 - **Announcements** (4.10)
 - **Audit log** (4.11)
@@ -405,7 +406,33 @@ Do these steps before the new year starts. Admins and registrars can do most of 
 6. Assign the class teacher and subject teachers of each section, and make the timetable (5.16).
 7. The accountant sets the fee plan of the year (6.3).
 8. When the new year begins, make it current (4.4).
-9. Enroll students in their new sections. New students are enrolled on admission (5.3). Returning students are enrolled with an import (5.4) or one by one from their profile.
+9. Create the classes of the new year and move the returning students into them with **Promotion** (4.5.1). New students are enrolled on admission (5.3).
+
+#### 4.5.1 Promotion: move students to the new year
+
+**Promotion** moves the students of the working year into the classes of the next year, using their results. Admins and registrars can use it. Do it after the results of every class are final (4.8), and after the retake for conditional students has been applied.
+
+1. In the top bar, choose the year that is ending as the working year.
+2. Open **Promotion**. The steps are **Target year**, **Classes**, **Review** and **Done**.
+3. In **To**, choose the new year. If it is not in the list, create it first in **Academic years** (4.4). Click **Next**.
+4. **Classes**: the new year needs its classes before students can move into it. To copy the classes the new year does not have yet, click **Copy classes**. Tick **Also copy class teachers and who teaches each subject** to copy those too. Classes that already exist are not changed. Click **Review students**.
+5. **Review**: for each class you see whether its results are final (**Results final**, **Results not final** or **No results**), and its students with their **Outcome** and the proposed **Action**:
+   - **Promote**: to the next grade, in the class chosen in **Promote to**.
+   - **Repeat the grade**: in the class chosen in **Repeat in**.
+   - **Graduate**: students who pass the last grade.
+   - **Do not move**.
+6. Check **Promote to** and **Repeat in** for each class. To change one student, choose another action in **Action for** that student.
+7. If a class's results are not final, its students are not moved. To move them anyway, tick **Move these students although the results are not final (recorded).** for that class. The choice is recorded in the audit log.
+8. Click the button **Apply to** with the number of classes.
+9. **Done** shows how many students were **Promoted**, are **Repeating**, **Graduated** and were **Not moved**.
+
+Rules:
+
+- Everything is saved together, or nothing is: if any choice is not possible, nothing is moved and the message says why.
+- Students already enrolled in the new year are skipped, so applying twice does not enroll anyone twice.
+- Withdrawn students are not moved.
+- A conditional student whose retake result is not applied yet is listed as **Conditional: apply the retake first** and is not moved.
+- When the new year begins, make it current (4.4).
 
 ### 4.6 Exams
 
@@ -668,6 +695,7 @@ A registrar sees these screens:
 - **Attendance** (7.3, with office rules in 5.19)
 - **Attendance today** (5.20)
 - **Staff attendance** (5.18)
+- **Promotion** (4.5.1)
 - **Payments**, **Invoices**, **Outstanding fees**, **Defaulters**, **Fee plan**, **Fee types**: view only (5.22)
 - **Staff** (5.17)
 - **My timetable** (7.2)
@@ -1558,31 +1586,32 @@ Each sidebar entry, in the order of the sidebar, with the roles that see it and 
 4. **Attendance today** — Admin, Registrar — 5.20
 5. **Staff attendance** — Admin, Registrar — 5.18
 6. **Exams and marks** — Admin, Teacher — 4.6, 4.7, 7.5, 7.6
-7. **Collect a payment** — Admin, Accountant — 6.8
-8. **Payments** — Admin, Registrar, Accountant — 6.10
-9. **Invoices** — Admin, Registrar, Accountant — 6.6
-10. **Outstanding fees** — Admin, Registrar, Accountant — 6.12
-11. **Defaulters** — Admin, Registrar, Accountant — 6.13
-12. **Fee plan** — Admin, Registrar, Accountant — 6.3
-13. **Fee types** — Admin, Registrar, Accountant — 6.2
-14. **Collections** — Admin, Accountant — 6.14
-15. **Income and expense** — Admin, Accountant — 6.15
-16. **Expenses** — Admin, Accountant — 6.16
-17. **Payroll** — Admin, Accountant — 6.17
-18. **Staff** — Admin, Registrar, Accountant — 5.17
-19. **My timetable** — Admin, Registrar, Teacher — 7.2
-20. **Academic years** — all roles — 4.4
-21. **Grades and shifts** — all roles — 5.11
-22. **Sections** — all roles — 5.12
-23. **Periods** — Admin, Registrar, Teacher — 5.15
-24. **Subjects** — all roles — 5.13
-25. **Curriculum** — all roles — 5.14
-26. **Reports** — Admin, Registrar, Accountant — 5.21
-27. **Announcements** — Admin, Registrar — 4.10
-28. **Users** — Admin — 4.2
-29. **Audit log** — Admin — 4.11
-30. **Settings** — Admin — 4.3
-31. **System** — Admin — 4.12
+7. **Promotion** — Admin, Registrar — 4.5.1
+8. **Collect a payment** — Admin, Accountant — 6.8
+9. **Payments** — Admin, Registrar, Accountant — 6.10
+10. **Invoices** — Admin, Registrar, Accountant — 6.6
+11. **Outstanding fees** — Admin, Registrar, Accountant — 6.12
+12. **Defaulters** — Admin, Registrar, Accountant — 6.13
+13. **Fee plan** — Admin, Registrar, Accountant — 6.3
+14. **Fee types** — Admin, Registrar, Accountant — 6.2
+15. **Collections** — Admin, Accountant — 6.14
+16. **Income and expense** — Admin, Accountant — 6.15
+17. **Expenses** — Admin, Accountant — 6.16
+18. **Payroll** — Admin, Accountant — 6.17
+19. **Staff** — Admin, Registrar, Accountant — 5.17
+20. **My timetable** — Admin, Registrar, Teacher — 7.2
+21. **Academic years** — all roles — 4.4
+22. **Grades and shifts** — all roles — 5.11
+23. **Sections** — all roles — 5.12
+24. **Periods** — Admin, Registrar, Teacher — 5.15
+25. **Subjects** — all roles — 5.13
+26. **Curriculum** — all roles — 5.14
+27. **Reports** — Admin, Registrar, Accountant — 5.21
+28. **Announcements** — Admin, Registrar — 4.10
+29. **Users** — Admin — 4.2
+30. **Audit log** — Admin — 4.11
+31. **Settings** — Admin — 4.3
+32. **System** — Admin — 4.12
 
 Screens that are not in the sidebar:
 
