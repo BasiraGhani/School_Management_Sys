@@ -36,7 +36,7 @@ from app.modules.classes.schemas import SectionCreate
 from app.modules.enrollments import service as enrollments
 from app.modules.enrollments.schemas import EnrollmentCreate
 from app.modules.exams import service as exams
-from app.modules.exams.models import ExamKind
+from app.modules.exams.models import Exam, ExamKind
 from app.modules.exams.schemas import ExamCreate
 from app.modules.expenses import service as expenses
 from app.modules.expenses.schemas import CategoryCreate, ExpenseCreate
@@ -53,6 +53,7 @@ from app.modules.payments.models import PaymentMethod
 from app.modules.payments.schemas import PaymentCreate
 from app.modules.payroll import service as payroll
 from app.modules.payroll.schemas import RunCreate, RunPay
+from app.modules.results import service as results
 from app.modules.settings.service import get_school_settings
 from app.modules.staff import service as staff_service
 from app.modules.staff.models import Staff, StaffGender, StaffType
@@ -169,13 +170,14 @@ def seed_demo(
     size: DemoSize | None = None,
     password: str = DEMO_PASSWORD,
     progress: Callable[[str], None] = lambda _: None,
+    with_results: bool = False,
 ) -> DemoReport:
     """Fill an empty school. The caller commits (one transaction)."""
     if not is_empty(db):
         raise DemoError("The database already has a school; use --force to erase it first.")
-    return _Builder(db, random.Random(seed), reference, size or DemoSize(), password, progress).run(
-        seed
-    )
+    builder = _Builder(db, random.Random(seed), reference, size or DemoSize(), password, progress)
+    builder.with_results = with_results
+    return builder.run(seed)
 
 
 class _Builder:
@@ -191,6 +193,7 @@ class _Builder:
         self.db, self.rng, self.today, self.size = db, rng, reference, size
         self.password, self.progress = password, progress
         self.report_logins: list[tuple[str, str]] = []
+        self.with_results = False
 
     # --- helpers ----------------------------------------------------------------------------
 
@@ -280,6 +283,8 @@ class _Builder:
         self._fees()
         self._expenses()
         self._payroll()
+        if self.with_results:
+            self._results()
 
         counts = {
             table.name: int(db.scalar(select(func.count()).select_from(table)) or 0)
@@ -534,14 +539,18 @@ class _Builder:
             ),
         )
         exams.open_exam(self.db, actor=self.actor, exam=exam)
-        exams.create_exam(
+        self.final_exam = exams.create_exam(
             self.db,
             actor=self.actor,
             data=ExamCreate(
                 academic_year_id=self.year.id, name="امتحان سالانه", kind=ExamKind.FINAL
             ),
         )
-        ability = {student: self.rng.gauss(0.68, 0.14) for _, student, _ in self.enrollments}
+        self.ability = {student: self.rng.gauss(0.68, 0.14) for _, student, _ in self.enrollments}
+        self._enter_marks(exam)
+
+    def _enter_marks(self, exam: Exam) -> None:
+        """Every sheet of `exam` filled from each student's ability, submitted and locked."""
         by_section: dict[int, list[tuple[int, int]]] = {}
         for enrollment_id, student_id, section_id in self.enrollments:
             by_section.setdefault(section_id, []).append((enrollment_id, student_id))
@@ -556,7 +565,7 @@ class _Builder:
                             MarkIn(enrollment_id=enrollment_id, marks_obtained=None, is_absent=True)
                         )
                         continue
-                    share = min(1.0, max(0.1, ability[student_id] + self.rng.gauss(0, 0.08)))
+                    share = min(1.0, max(0.1, self.ability[student_id] + self.rng.gauss(0, 0.08)))
                     rows.append(
                         MarkIn(
                             enrollment_id=enrollment_id,
@@ -566,6 +575,28 @@ class _Builder:
                 marks.save_marks(self.db, actor=self.actor, sheet=sheet, items=rows)
                 marks.submit(self.db, actor=self.actor, sheet=sheet)
                 marks.lock(self.db, actor=self.actor, sheet=sheet, reason=None)
+
+    def _results(self) -> None:
+        """The final exam marked, every class's results computed and finalised, and next year
+        created (in planning) so promotion can be tried. Runs last, so the rest of the demo is
+        the same with or without it."""
+        self.progress("final marks and results")
+        exams.open_exam(self.db, actor=self.actor, exam=self.final_exam)
+        self._enter_marks(self.final_exam)
+        for section in self.sections:
+            results.compute(self.db, actor=self.actor, section=section)
+            results.finalize(self.db, actor=self.actor, section=section)
+        end = self.year.end_date
+        jy = to_jalali(end).year + 1
+        academics.create_year(
+            self.db,
+            actor=self.actor,
+            data=YearCreate(
+                name=str(jy),
+                start_date=end + dt.timedelta(days=1),
+                end_date=from_jalali(jy + 1, 1, 1) - dt.timedelta(days=1),
+            ),
+        )
 
     def _fees(self) -> None:
         self.progress("invoices and payments")

@@ -414,3 +414,8 @@ Decision: `seed-demo` (`app/demo.py`) builds the demo through the same service f
 Why: Data made by the services is data the application can live with; checks that run on any database turn the demo's guarantee into a tool for the school.
 Revisit when: Training needs a second year (promotion, results), or the demo should include final exams and computed results.
 
+## D-081 · Demo with final results · 2026-12-09
+Decision: `seed-demo --with-results` also opens the final exam, marks every sheet from the same per-student ability as the midterm, submits and locks it, computes and finalises the results of every class, and creates the next school year in planning, so the results screen, report cards and the promotion wizard have something to show (600 results in the full demo: about 70% pass, 25% conditional, 4% fail; the promotion preview proposes promote, repeat and graduate, and lists conditional students as waiting for their retake). It is a flag rather than the default because the demo's "today" is usually mid-year, when final results do not exist yet, and P9-06 asked for midterm marks only. It runs after everything else and draws its random numbers last, so the rest of the demo is identical with or without it (tested). The results reconciliation check now has data to check in the demo (all 600 pass).
+Why: Training on results and the year-end rollover needs finished results; keeping them optional keeps the default demo true to its date.
+Revisit when: Training needs retakes applied or a second year promoted into.
+

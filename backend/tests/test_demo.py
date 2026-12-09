@@ -15,9 +15,14 @@ from sqlalchemy.orm import Session
 from app import cli, demo, reconcile
 from app.core.config import get_settings
 from app.core.db import create_db_engine
+from app.modules.academics.models import AcademicYear
+from app.modules.classes.models import Section
 from app.modules.invoices.models import Invoice
 from app.modules.marks.models import Mark
 from app.modules.payments.models import Payment
+from app.modules.promotion import service as promotion
+from app.modules.results import service as results_service
+from app.modules.results.models import AnnualResult
 from app.modules.students.models import Student
 from app.modules.timetable.models import TimetableEntry
 from tests.conftest import make_alembic_config, sqlite_url
@@ -85,9 +90,11 @@ def two_databases(tmp_path: Path) -> Iterator[tuple[Engine, Engine]]:
         engine.dispose()
 
 
-def snapshot(engine: Engine, seed_value: int) -> tuple[list[object], ...]:
+def snapshot(
+    engine: Engine, seed_value: int, *, with_results: bool = False
+) -> tuple[list[object], ...]:
     with Session(engine) as db, db.begin():
-        demo.seed_demo(db, seed=seed_value, reference=TODAY, size=SMALL)
+        demo.seed_demo(db, seed=seed_value, reference=TODAY, size=SMALL, with_results=with_results)
     with Session(engine) as db:
         return (
             list(db.scalars(select(Student.first_name).order_by(Student.id))),
@@ -101,6 +108,37 @@ def test_the_same_seed_and_date_give_the_same_school(two_databases: tuple[Engine
     first, second = two_databases
 
     assert snapshot(first, 7) == snapshot(second, 7)
+
+
+def test_with_results_the_rest_of_the_demo_is_unchanged(
+    two_databases: tuple[Engine, Engine],
+) -> None:
+    first, second = two_databases
+
+    plain = snapshot(first, 7)
+    full = snapshot(second, 7, with_results=True)
+
+    assert plain[0] == full[0]  # students
+    assert plain[2:] == full[2:]  # payments, invoices
+    assert full[1][: len(plain[1])] == plain[1]  # the midterm marks come first, unchanged
+
+
+def test_with_results_every_class_has_final_results_and_promotion_works(
+    db_session: Session,
+) -> None:
+    seed(db_session, with_results=True)
+
+    sections = db_session.scalars(select(Section)).all()
+    years = db_session.scalars(select(AcademicYear).order_by(AcademicYear.start_date)).all()
+    assert all(results_service.is_finalized(db_session, s.id) for s in sections)
+    assert db_session.scalar(select(func.count()).select_from(AnnualResult)) == 24
+    assert [(y.name, y.is_current) for y in years] == [("1405", True), ("1406", False)]
+    checks = {r.name: r for r in reconcile.run_checks(db_session)}
+    assert checks["results"].checked == 24 and checks["results"].ok
+    preview = promotion.preview(db_session, source=years[0], target_year_id=years[1].id)
+    actions = {student.action.value for sec in preview.sections for student in sec.students}
+    assert "promote" in actions
+    assert "graduate" in actions  # grade 12
 
 
 def test_reconcile_finds_totals_that_do_not_add_up(db_session: Session) -> None:
