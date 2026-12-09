@@ -7,7 +7,7 @@ Commands:
     backup                                        archive the database and uploads (for cron)
     restore ARCHIVE [--yes]                       replace the database and uploads from a backup
 
-    seed-demo [--seed N] [--date YYYY-MM-DD] [--force [--yes]]
+    seed-demo [--seed N] [--date YYYY-MM-DD] [--with-results] [--force [--yes]]
                                                   a whole demo school year (training, testing)
     reconcile                                     check that stored totals match their rows
 """
@@ -226,6 +226,7 @@ def _seed_demo(args: argparse.Namespace) -> int:
                 seed=args.seed,
                 reference=reference,
                 progress=_progress,
+                with_results=args.with_results,
             )
             db.flush()
             sys.stdout.write("Reconciliation:\n")
@@ -244,7 +245,9 @@ def _seed_demo(args: argparse.Namespace) -> int:
         f"{counts['students']} students, {counts['staff']} staff, {counts['sections']} classes, "
         f"{counts['student_attendance']} attendance records, {counts['marks']} marks, "
         f"{counts['invoices']} invoices, {counts['payments']} payments, "
-        f"{counts['expenses']} expenses.\n"
+        f"{counts['expenses']} expenses"
+        + (f", {counts['annual_results']} annual results" if args.with_results else "")
+        + ".\n"
         f"Sign in with any of these user names and the password {demo.DEMO_PASSWORD}:\n"
     )
     for username, roles in report.logins:
@@ -367,6 +370,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     seed_demo.add_argument("--seed", type=int, default=demo.DEFAULT_SEED)
     seed_demo.add_argument("--date", help="the day the demo is 'today' (default: today)")
+    seed_demo.add_argument(
+        "--with-results",
+        action="store_true",
+        help="also mark the final exam, compute and finalise every class's results, and create "
+        "next year, so the results, report card and promotion screens can be tried",
+    )
     seed_demo.add_argument("--force", action="store_true", help="erase an existing school first")
     seed_demo.add_argument("--yes", action="store_true", help="with --force: do not ask")
     seed_demo.set_defaults(handler=_seed_demo)
