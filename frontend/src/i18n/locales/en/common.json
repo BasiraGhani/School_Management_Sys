@@ -111,5 +111,14 @@
     "back": "Back",
     "print": "Print",
     "printedOn": "Printed on {{date}}"
+  },
+  "navGroups": {
+    "students": "Students and attendance",
+    "exams": "Exams and results",
+    "finance": "Fees and finance",
+    "staff": "Staff and timetable",
+    "setup": "School structure",
+    "reports": "Reports and notices",
+    "admin": "Administration"
   }
 }

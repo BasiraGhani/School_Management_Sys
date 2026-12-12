@@ -158,9 +158,9 @@ export function DataTable<T>({
         </div>
       )}
 
-      <div className="rounded-lg border">
+      <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
         <Table aria-label={label} aria-busy={isPending || undefined}>
-          <TableHeader>
+          <TableHeader className="bg-secondary/70 [&_th]:font-semibold [&_th]:text-secondary-foreground">
             <TableRow>
               {columns.map((column) => {
                 const state = sortState(column.id)

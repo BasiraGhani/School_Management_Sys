@@ -16,7 +16,15 @@ export function InvoiceStatusBadge({
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
       <Badge
-        variant={status === 'void' ? 'destructive' : status === 'paid' ? 'secondary' : 'outline'}
+        variant={
+          status === 'void'
+            ? 'destructive'
+            : status === 'paid'
+              ? 'success'
+              : status === 'partial'
+                ? 'warning'
+                : 'outline'
+        }
       >
         {status === 'void' && <Ban aria-hidden="true" />}
         {t(`status.${status}`)}

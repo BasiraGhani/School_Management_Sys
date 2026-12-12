@@ -107,7 +107,7 @@ export function ExpensesPage() {
             {t('status.void')}
           </Badge>
         ) : (
-          <Badge variant="secondary">{t('status.valid')}</Badge>
+          <Badge variant="success">{t('status.valid')}</Badge>
         ),
     },
   ]

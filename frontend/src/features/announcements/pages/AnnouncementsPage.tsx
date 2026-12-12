@@ -62,9 +62,9 @@ function lastDay(expiresAt: string, timeZone: string): string {
 
 const STATE_VARIANT = {
   draft: 'outline',
-  scheduled: 'secondary',
-  live: 'default',
-  expired: 'outline',
+  scheduled: 'info',
+  live: 'success',
+  expired: 'secondary',
 } as const
 
 /** `/announcements` (FR-ANN-1, `announcements:manage`): every announcement, drafts and ended

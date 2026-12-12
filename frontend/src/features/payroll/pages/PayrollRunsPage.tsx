@@ -31,7 +31,7 @@ const selectClass = 'h-8 rounded-lg border border-input bg-transparent px-2 text
 export function PayrollStatusBadge({ status }: { status: PayrollStatus }) {
   const { t } = useTranslation('payroll')
   return (
-    <Badge variant={status === 'draft' ? 'outline' : status === 'paid' ? 'secondary' : 'default'}>
+    <Badge variant={status === 'draft' ? 'outline' : status === 'paid' ? 'success' : 'info'}>
       {t(`status.${status}`)}
     </Badge>
   )

@@ -7,7 +7,7 @@ import { z } from 'zod'
 
 import { FormField } from '@/components/FormField'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
-import { SchoolBrand } from '@/components/SchoolBrand'
+import { SchoolBrand, SchoolEmblem } from '@/components/SchoolBrand'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -89,52 +89,84 @@ export function LoginPage() {
   })
 
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted/40 p-4">
-      <div className="flex w-full max-w-sm justify-end">
-        <LanguageSwitcher />
-      </div>
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <SchoolBrand size="lg" className="mb-2" />
-          <CardTitle>
-            <h1 className="text-xl font-semibold">{t('login.title')}</h1>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-            {failure && (
-              <p role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
-                {failure}
-              </p>
-            )}
-            <FormField id="username" label={t('login.username')} error={errors.username?.message}>
-              {(control) => (
-                <Input
-                  {...control}
-                  dir="ltr"
-                  autoComplete="username"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  {...form.register('username')}
-                />
+    <div className="grid min-h-svh bg-background lg:grid-cols-2">
+      {/* The school's side: name, emblem and a welcome, on navy with a drawn pattern. */}
+      <aside className="relative hidden overflow-hidden bg-sidebar text-sidebar-foreground lg:flex lg:flex-col lg:justify-between lg:p-12">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 opacity-[0.07] [background-image:radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:22px_22px]"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute -end-24 -bottom-24 size-96 rounded-full border-[40px] border-gold/15"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute -end-10 top-16 size-40 rounded-full bg-gold/10 blur-2xl"
+        />
+        {/* The emblem only: the school's name is shown once, above the form. */}
+        <div className="relative">
+          <SchoolEmblem size="xl" />
+        </div>
+        <div className="relative flex max-w-md flex-col gap-4">
+          <span aria-hidden="true" className="h-1.5 w-16 rounded-full bg-gold" />
+          <p className="text-4xl font-bold text-white">{t('login.welcome')}</p>
+          <p className="text-lg leading-relaxed text-sidebar-foreground/85">{t('login.tagline')}</p>
+        </div>
+        <div aria-hidden="true" className="relative h-px" />
+      </aside>
+
+      <main className="flex flex-col items-center justify-center gap-6 p-4 sm:p-8">
+        <div className="flex w-full max-w-sm items-center justify-between">
+          <SchoolBrand />
+          <LanguageSwitcher />
+        </div>
+        <Card className="w-full max-w-sm shadow-lg">
+          <CardHeader className="gap-1">
+            <CardTitle>
+              <h1 className="text-2xl font-bold">{t('login.title')}</h1>
+            </CardTitle>
+            <p className="text-sm text-muted-foreground">{t('login.hint')}</p>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+              {failure && (
+                <p
+                  role="alert"
+                  className="rounded-md bg-destructive/10 p-3 text-sm text-destructive"
+                >
+                  {failure}
+                </p>
               )}
-            </FormField>
-            <FormField id="password" label={t('login.password')} error={errors.password?.message}>
-              {(control) => (
-                <Input
-                  {...control}
-                  type="password"
-                  autoComplete="current-password"
-                  {...form.register('password')}
-                />
-              )}
-            </FormField>
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? t('login.submitting') : t('login.submit')}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+              <FormField id="username" label={t('login.username')} error={errors.username?.message}>
+                {(control) => (
+                  <Input
+                    {...control}
+                    dir="ltr"
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    {...form.register('username')}
+                  />
+                )}
+              </FormField>
+              <FormField id="password" label={t('login.password')} error={errors.password?.message}>
+                {(control) => (
+                  <Input
+                    {...control}
+                    type="password"
+                    autoComplete="current-password"
+                    {...form.register('password')}
+                  />
+                )}
+              </FormField>
+              <Button type="submit" size="lg" disabled={isSubmitting}>
+                {isSubmitting ? t('login.submitting') : t('login.submit')}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </main>
     </div>
   )
 }

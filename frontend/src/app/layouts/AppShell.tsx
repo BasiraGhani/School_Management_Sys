@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet } from 'react-router'
 
 import { UserMenu } from '@/app/layouts/UserMenu'
-import { navItems } from '@/app/navigation'
+import { NAV_GROUPS, navItems } from '@/app/navigation'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { SchoolBrand } from '@/components/SchoolBrand'
 import { Button } from '@/components/ui/button'
@@ -29,6 +29,14 @@ export function AppShell() {
   const visibleItems = navItems.filter(
     (item) => item.permission === undefined || permissions.includes(item.permission),
   )
+  // The dashboard on top, then each section that has at least one visible item.
+  const sections = [
+    { group: undefined, items: visibleItems.filter((item) => item.group === undefined) },
+    ...NAV_GROUPS.map((group) => ({
+      group,
+      items: visibleItems.filter((item) => item.group === group),
+    })),
+  ].filter((section) => section.items.length > 0)
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const sidebarId = useId()
@@ -67,12 +75,12 @@ export function AppShell() {
             collapsed ? 'md:w-16' : 'md:w-64',
           )}
         >
-          <div className="flex h-14 shrink-0 items-center gap-2 border-b border-sidebar-border px-4">
-            <SchoolBrand nameHidden={collapsed} />
+          <div className="flex h-16 shrink-0 items-center gap-2 border-b border-sidebar-border px-4">
+            <SchoolBrand nameHidden={collapsed} tone="onDark" />
             <Button
               variant="ghost"
               size="icon"
-              className="ms-auto md:hidden"
+              className="ms-auto text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground md:hidden"
               aria-label={t('shell.closeNavigation')}
               onClick={closeMobile}
             >
@@ -80,39 +88,70 @@ export function AppShell() {
             </Button>
           </div>
 
-          <nav aria-label={t('nav.main')} className="flex-1 overflow-y-auto p-2">
-            <ul className="flex flex-col gap-1">
-              {visibleItems.map(({ to, labelKey, icon: Icon }) => {
-                const label = t(labelKey)
-                return (
-                  <li key={to}>
-                    <NavLink
-                      to={to}
-                      end
-                      title={collapsed ? label : undefined}
-                      onClick={closeMobile}
-                      className={({ isActive }) =>
-                        cn(
-                          'flex h-9 items-center gap-3 rounded-md px-3 text-sm font-medium',
-                          'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-                          'focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none',
-                          collapsed && 'md:justify-center md:px-0',
-                          isActive && 'bg-sidebar-accent text-sidebar-accent-foreground',
-                        )
-                      }
-                    >
-                      <Icon className="size-4 shrink-0" aria-hidden="true" />
-                      <span className={cn(collapsed && 'md:sr-only')}>{label}</span>
-                    </NavLink>
-                  </li>
-                )
-              })}
-            </ul>
+          <nav aria-label={t('nav.main')} className="flex-1 overflow-y-auto px-2 py-3">
+            {sections.map(({ group, items }) => (
+              <div key={group ?? 'top'} className="mb-3 last:mb-0">
+                {group &&
+                  (collapsed ? (
+                    <div className="mx-3 mb-2 hidden border-t border-sidebar-border md:block" />
+                  ) : null)}
+                {group && (
+                  <p
+                    className={cn(
+                      'px-3 pb-1 text-[0.7rem] font-semibold tracking-wide text-sidebar-foreground/55 uppercase',
+                      collapsed && 'md:sr-only',
+                    )}
+                  >
+                    {t(`navGroups.${group}`)}
+                  </p>
+                )}
+                <ul className="flex flex-col gap-0.5">
+                  {items.map(({ to, labelKey, icon: Icon }) => {
+                    const label = t(labelKey)
+                    return (
+                      <li key={to}>
+                        <NavLink
+                          to={to}
+                          end
+                          title={collapsed ? label : undefined}
+                          onClick={closeMobile}
+                          className={({ isActive }) =>
+                            cn(
+                              'relative flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors',
+                              'text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+                              'focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none',
+                              collapsed && 'md:justify-center md:px-0',
+                              isActive &&
+                                'bg-sidebar-accent text-sidebar-accent-foreground before:absolute before:inset-y-1.5 before:start-0 before:w-1 before:rounded-full before:bg-sidebar-primary',
+                            )
+                          }
+                        >
+                          {({ isActive }) => (
+                            <>
+                              <Icon
+                                className={cn(
+                                  'size-4 shrink-0',
+                                  isActive ? 'text-sidebar-primary' : 'text-sidebar-foreground/70',
+                                )}
+                                aria-hidden="true"
+                              />
+                              <span className={cn('truncate', collapsed && 'md:sr-only')}>
+                                {label}
+                              </span>
+                            </>
+                          )}
+                        </NavLink>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            ))}
           </nav>
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background px-4">
+          <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b bg-card/95 px-4 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-card/85">
             <Button
               variant="ghost"
               size="icon"
@@ -147,11 +186,11 @@ export function AppShell() {
             </div>
           </header>
 
-          <main className="flex-1 p-4 md:p-6">
+          <main className="mx-auto w-full max-w-[1400px] flex-1 p-4 md:p-8">
             <Outlet />
           </main>
 
-          <footer className="border-t px-4 py-2 text-xs text-muted-foreground md:px-6">
+          <footer className="border-t bg-card px-4 py-2 text-xs text-muted-foreground md:px-8">
             <ServerStatus />
           </footer>
         </div>

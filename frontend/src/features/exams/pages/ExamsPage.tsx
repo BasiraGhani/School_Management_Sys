@@ -112,7 +112,7 @@ export function ExamsPage() {
                   {exam.end_date ? ` – ${format.date(exam.end_date)}` : ''}
                 </TableCell>
                 <TableCell>
-                  <Badge variant={exam.status === 'open' ? 'default' : 'secondary'}>
+                  <Badge variant={exam.status === 'open' ? 'success' : 'secondary'}>
                     {t(`status.${exam.status}`)}
                   </Badge>
                 </TableCell>

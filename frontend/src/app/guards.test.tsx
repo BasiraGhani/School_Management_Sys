@@ -8,6 +8,7 @@ import { ME, NO_SESSION, callCount, jsonResponse, mockApi, tokens } from '@/test
 import { renderAppReady } from '@/test/render'
 
 vi.mock('@/app/navigation', () => ({
+  NAV_GROUPS: [],
   navItems: [
     { to: '/', labelKey: 'nav.dashboard', icon: LayoutDashboard },
     { to: '/users', labelKey: 'nav.dashboard', icon: Users, permission: 'users:manage' },
