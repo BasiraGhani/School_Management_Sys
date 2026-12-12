@@ -58,5 +58,13 @@
     "noSheets": "هېڅ د نمرو پاڼه ستاسو په تمه نه ده.",
     "sheet": "{{exam}} · {{name}} · {{subject}}",
     "notOpened": "لا نه ده پرانیستل شوې"
+  },
+  "tiles": {
+    "label": "لنډیز",
+    "students": "فعال زده کوونکي",
+    "collected": "د دې میاشتې ترلاسه شوې پیسې",
+    "attendance": "نن حاضر",
+    "attendanceNone": "لا نه ده اخیستل شوې",
+    "outstanding": "ټول پاتې پور"
   }
 }

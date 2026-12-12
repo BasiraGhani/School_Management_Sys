@@ -91,7 +91,7 @@ export function UsersPage() {
       header: t('columns.status'),
       cell: (user) => (
         <div className="flex flex-wrap gap-1">
-          <Badge variant={user.is_active ? 'outline' : 'destructive'}>
+          <Badge variant={user.is_active ? 'success' : 'destructive'}>
             {user.is_active ? t('status.active') : t('status.inactive')}
           </Badge>
           {user.must_change_password && <Badge variant="outline">{t('status.mustChange')}</Badge>}

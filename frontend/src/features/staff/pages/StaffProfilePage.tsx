@@ -162,7 +162,7 @@ function Profile({ staff }: { staff: StaffMember }) {
             <span dir="ltr" className="font-mono">
               {staff.user.username}
             </span>
-            <Badge variant={staff.user.is_active ? 'outline' : 'secondary'}>
+            <Badge variant={staff.user.is_active ? 'success' : 'secondary'}>
               {t(staff.user.is_active ? 'account.active' : 'account.inactive')}
             </Badge>
             {canManageUsers && (

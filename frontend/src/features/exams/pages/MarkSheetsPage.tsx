@@ -106,7 +106,15 @@ function Sheets({ exam }: { exam: Exam }) {
                   </Link>
                 </TableCell>
                 <TableCell>
-                  <Badge variant={s.status === 'locked' ? 'secondary' : 'outline'}>
+                  <Badge
+                    variant={
+                      s.status === 'locked'
+                        ? 'success'
+                        : s.status === 'submitted'
+                          ? 'info'
+                          : 'outline'
+                    }
+                  >
                     {t(`sheetStatus.${s.status}`)}
                   </Badge>
                 </TableCell>

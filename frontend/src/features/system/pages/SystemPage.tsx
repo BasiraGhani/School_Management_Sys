@@ -178,7 +178,7 @@ function BackupList() {
       header: t('columns.status'),
       cell: (b) =>
         b.status === 'ok' ? (
-          <Badge variant="secondary">{t('status.ok')}</Badge>
+          <Badge variant="success">{t('status.ok')}</Badge>
         ) : (
           <div className="flex flex-col items-start gap-1">
             <Badge variant="destructive">{t('status.failed')}</Badge>

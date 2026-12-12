@@ -40,6 +40,10 @@ export function StudentAvatar({
 export function StatusBadge({ status }: { status: StudentStatus }) {
   const { t } = useTranslation('students')
   return (
-    <Badge variant={status === 'active' ? 'outline' : 'secondary'}>{t(`status.${status}`)}</Badge>
+    <Badge
+      variant={status === 'active' ? 'success' : status === 'suspended' ? 'warning' : 'secondary'}
+    >
+      {t(`status.${status}`)}
+    </Badge>
   )
 }

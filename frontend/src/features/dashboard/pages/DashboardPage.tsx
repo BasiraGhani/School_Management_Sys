@@ -1,3 +1,13 @@
+import { cn } from 'cn'
+import {
+  BookOpenCheck,
+  ClipboardCheck,
+  GraduationCap,
+  type LucideIcon,
+  Wallet,
+  CalendarClock,
+  Scale,
+} from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -14,19 +24,45 @@ import { useFormat } from '@/lib/settings/useFormat'
 
 const linkClass = 'underline-offset-4 hover:underline'
 
+/** Icon colours of the cards and tiles: each area of the school has its own. */
+const TONES = {
+  navy: 'bg-secondary text-primary',
+  gold: 'bg-warning-soft text-warning',
+  green: 'bg-success-soft text-success',
+  blue: 'bg-info-soft text-info',
+  red: 'bg-destructive/10 text-destructive',
+} as const
+type Tone = keyof typeof TONES
+
+function IconBadge({ icon: Icon, tone }: { icon: LucideIcon; tone: Tone }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn('grid size-10 shrink-0 place-items-center rounded-xl', TONES[tone])}
+    >
+      <Icon className="size-5" />
+    </span>
+  )
+}
+
 function Block({
   title,
+  icon,
+  tone = 'navy',
   links,
   children,
 }: {
   title: string
+  icon?: LucideIcon
+  tone?: Tone
   links?: { to: string; label: string }[]
   children: ReactNode
 }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>
+        <CardTitle className="flex items-center gap-3">
+          {icon && <IconBadge icon={icon} tone={tone} />}
           <h2 className="text-base font-semibold">{title}</h2>
         </CardTitle>
       </CardHeader>
@@ -50,7 +86,12 @@ function Enrollment({ block }: { block: NonNullable<Dashboard['enrollment']> }) 
   const { t } = useTranslation('dashboard')
   const format = useFormat()
   return (
-    <Block title={t('enrollment.title')} links={[{ to: '/students', label: t('enrollment.open') }]}>
+    <Block
+      title={t('enrollment.title')}
+      icon={GraduationCap}
+      tone="navy"
+      links={[{ to: '/students', label: t('enrollment.open') }]}
+    >
       <p className="text-2xl font-semibold">
         {t('enrollment.total', { n: format.number(block.total) })}
       </p>
@@ -103,6 +144,8 @@ function Attendance({ block }: { block: NonNullable<Dashboard['attendance']> }) 
   return (
     <Block
       title={t('attendance.title')}
+      icon={ClipboardCheck}
+      tone="green"
       links={[{ to: '/attendance/overview', label: t('attendance.open') }]}
     >
       {block.day_off && <p className="font-medium">{t('attendance.dayOff')}</p>}
@@ -165,6 +208,8 @@ function Finance({ block }: { block: NonNullable<Dashboard['finance']> }) {
   return (
     <Block
       title={t('finance.title')}
+      icon={Wallet}
+      tone="gold"
       links={[
         { to: '/invoices', label: t('finance.invoices') },
         { to: '/payments', label: t('finance.payments') },
@@ -216,7 +261,7 @@ function Academics({ block }: { block: NonNullable<Dashboard['academics']> }) {
   const { t } = useTranslation('dashboard')
   const format = useFormat()
   return (
-    <Block title={t('academics.title')}>
+    <Block title={t('academics.title')} icon={BookOpenCheck} tone="blue">
       <div className="flex flex-col gap-1">
         <p className="font-medium">{t('academics.open')}</p>
         {block.open_exams.length === 0 ? (
@@ -258,7 +303,7 @@ function Teacher({ block }: { block: NonNullable<Dashboard['teacher']> }) {
   const format = useFormat()
   return (
     <>
-      <Block title={t('teacher.lessons')}>
+      <Block title={t('teacher.lessons')} icon={CalendarClock} tone="blue">
         {block.today.length === 0 ? (
           <p className="text-muted-foreground">{t('teacher.noLessons')}</p>
         ) : (
@@ -276,7 +321,7 @@ function Teacher({ block }: { block: NonNullable<Dashboard['teacher']> }) {
           </ul>
         )}
       </Block>
-      <Block title={t('teacher.attendance')}>
+      <Block title={t('teacher.attendance')} icon={ClipboardCheck} tone="green">
         {block.attendance_due.length === 0 ? (
           <p className="text-muted-foreground">{t('teacher.attendanceDone')}</p>
         ) : (
@@ -295,7 +340,7 @@ function Teacher({ block }: { block: NonNullable<Dashboard['teacher']> }) {
           </ul>
         )}
       </Block>
-      <Block title={t('teacher.sheets')}>
+      <Block title={t('teacher.sheets')} icon={BookOpenCheck} tone="gold">
         {block.sheets_to_submit.length === 0 ? (
           <p className="text-muted-foreground">{t('teacher.noSheets')}</p>
         ) : (
@@ -330,6 +375,85 @@ function Teacher({ block }: { block: NonNullable<Dashboard['teacher']> }) {
 
 /** `/` (FR-DSH-1): the blocks the server returns for the user's permissions, each linking to
  * the screens behind it, plus the teacher's own classes. */
+function Tile({
+  icon,
+  tone,
+  label,
+  value,
+}: {
+  icon: LucideIcon
+  tone: Tone
+  label: string
+  value: string
+}) {
+  return (
+    <li className="flex items-center gap-4 rounded-xl border bg-card p-4 shadow-sm">
+      <IconBadge icon={icon} tone={tone} />
+      <div className="flex min-w-0 flex-col">
+        <span className="truncate text-sm text-muted-foreground">{label}</span>
+        <span className="truncate text-xl font-bold">{value}</span>
+      </div>
+    </li>
+  )
+}
+
+/** The headline numbers, each shown only when its card is (same permissions). */
+function Tiles({ d }: { d: Dashboard }) {
+  const { t } = useTranslation('dashboard')
+  const format = useFormat()
+  const tiles = [
+    d.enrollment && (
+      <Tile
+        key="students"
+        icon={GraduationCap}
+        tone="navy"
+        label={t('tiles.students')}
+        value={format.number(d.enrollment.total)}
+      />
+    ),
+    d.finance && (
+      <Tile
+        key="collected"
+        icon={Wallet}
+        tone="gold"
+        label={t('tiles.collected')}
+        value={format.money(d.finance.collected)}
+      />
+    ),
+    d.attendance && (
+      <Tile
+        key="attendance"
+        icon={ClipboardCheck}
+        tone="green"
+        label={t('tiles.attendance')}
+        value={
+          d.attendance.present_percent_x100 === null
+            ? t('tiles.attendanceNone')
+            : format.number(d.attendance.present_percent_x100 / 10000, {
+                style: 'percent',
+                maximumFractionDigits: 1,
+              })
+        }
+      />
+    ),
+    d.finance && (
+      <Tile
+        key="outstanding"
+        icon={Scale}
+        tone="red"
+        label={t('tiles.outstanding')}
+        value={format.money(d.finance.outstanding_all)}
+      />
+    ),
+  ].filter(Boolean)
+  if (tiles.length === 0) return null
+  return (
+    <ul aria-label={t('tiles.label')} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {tiles}
+    </ul>
+  )
+}
+
 export function DashboardPage() {
   const { t } = useTranslation('dashboard')
   const format = useFormat()
@@ -372,14 +496,16 @@ export function DashboardPage() {
 
   return (
     <section className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+      <div className="flex flex-col gap-1.5">
+        <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
+        <span aria-hidden="true" className="h-1 w-12 rounded-full bg-gold" />
         <p className="text-sm text-muted-foreground">
           {t('today', { date: format.date(format.today()) })}
           {d && ' · '}
           {d && (d.academic_year ? t('year', { year: d.academic_year.name }) : t('noYear'))}
         </p>
       </div>
+      {d && <Tiles d={d} />}
       <AnnouncementsCard />
       <MyClassesCard />
       {body}

@@ -58,5 +58,13 @@
     "noSheets": "No mark sheet is waiting for you.",
     "sheet": "{{exam}} · {{name}} · {{subject}}",
     "notOpened": "not opened yet"
+  },
+  "tiles": {
+    "label": "Summary",
+    "students": "Active students",
+    "collected": "Collected this month",
+    "attendance": "Present today",
+    "attendanceNone": "Not taken yet",
+    "outstanding": "Owed in total"
   }
 }

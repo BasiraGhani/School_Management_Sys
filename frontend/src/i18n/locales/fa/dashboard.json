@@ -58,5 +58,13 @@
     "noSheets": "هیچ ورق نمره‌ای منتظر شما نیست.",
     "sheet": "{{exam}} · {{name}} · {{subject}}",
     "notOpened": "هنوز باز نشده"
+  },
+  "tiles": {
+    "label": "خلاصه",
+    "students": "شاگردان فعال",
+    "collected": "دریافت این ماه",
+    "attendance": "حاضر امروز",
+    "attendanceNone": "هنوز گرفته نشده",
+    "outstanding": "مجموع باقی‌داری"
   }
 }
