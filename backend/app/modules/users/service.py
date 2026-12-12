@@ -265,6 +265,27 @@ def set_active(db: Session, *, actor: User, user: User, active: bool) -> User:
     return user
 
 
+def unlock(db: Session, *, actor: User | None, user: User) -> User:
+    """Lift a sign-in lockout (ARCHITECTURE.md §4.1) and reset the failure count, so the user
+    can sign in at once. Nothing is recorded when there was nothing to lift."""
+    if user.locked_until is None and user.failed_login_count == 0:
+        return user
+    was_locked = user.locked_until
+    user.failed_login_count = 0
+    user.locked_until = None
+    db.flush()
+    audit.record(
+        db,
+        actor,
+        AuditAction.UPDATE,
+        "user",
+        user.id,
+        f"Unlocked the sign-in of '{user.username}'",
+        {"locked_until": [was_locked.isoformat() if was_locked else None, None]},
+    )
+    return user
+
+
 def reset_password(db: Session, *, actor: User, user: User) -> str:
     """Set a new temporary password, require a change at next sign-in, clear any lockout,
     and end the user's sessions. Returns the temporary password (shown once)."""

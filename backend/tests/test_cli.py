@@ -284,3 +284,28 @@ def test_seed_reference_on_an_unmigrated_database(
         get_settings.cache_clear()
 
     assert "alembic upgrade head" in capsys.readouterr().err
+
+
+def test_unlock_user_lifts_a_lockout(cli_database: str, capsys: pytest.CaptureFixture[str]) -> None:
+    from datetime import UTC, datetime
+
+    from sqlalchemy import select
+    from sqlalchemy.orm import Session
+
+    from app.modules.users.models import User
+    from tests.factories import make_user
+
+    engine = create_db_engine(cli_database)
+    with Session(engine) as db, db.begin():
+        user = make_user(db, username="locked")
+        user.failed_login_count = 5
+        user.locked_until = datetime(2099, 1, 1, tzinfo=UTC)
+
+    assert cli.main(["unlock-user", "--username", "locked"]) == 0
+    assert cli.main(["unlock-user", "--username", "nobody"]) == 1
+
+    with Session(engine) as db:
+        row = db.scalars(select(User).where(User.username == "locked")).one()
+        assert (row.failed_login_count, row.locked_until) == (0, None)
+    engine.dispose()
+    assert "can sign in again" in capsys.readouterr().out

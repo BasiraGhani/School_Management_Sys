@@ -169,6 +169,7 @@ both permissions, `a or b` either.
 | PATCH | `/users/{user_id}` | `users:manage` | UserUpdate |
 | POST | `/users/{user_id}/activate` | `users:manage` | — |
 | POST | `/users/{user_id}/deactivate` | `users:manage` | — |
+| POST | `/users/{user_id}/unlock` | `users:manage` | — |
 | POST | `/users/{user_id}/reset-password` | `users:manage` | — |
 
 #### audit

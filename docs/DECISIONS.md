@@ -429,3 +429,8 @@ Decision: The theme of D-082 now takes its colours from Sayeq private school's l
 Why: The school asked for the system to look like its own logo.
 Revisit when: More than one school uses the system and each needs its own colours (a theme setting).
 
+## D-084 · Unlocking a locked account · 2026-12-12
+Decision: The lockout after five failed sign-ins (ARCHITECTURE.md §4.1) stays, as the school chose when asked, but no longer means waiting 15 minutes: `POST /users/{id}/unlock` (`users:manage`) clears the lock and the failure count, audited as an update (nothing is recorded when the account was not locked); the Users screen shows a locked account with a **Locked until …** badge and offers **Unlock** in its row menu; `python -m app.cli unlock-user --username …` does the same from the server, for when the only admin is locked out. The sign-in message now ends "or ask an administrator to unlock your account". The number of attempts left is deliberately not shown: it would only be shown for usernames that exist, which tells an outsider which ones do.
+Why: A school's office locks itself out (wrong keyboard language, the wrong one of several passwords); the protection against guessing should not cost them a quarter of an hour each time.
+Revisit when: Schools want the number of attempts or the lock time as a setting.
+

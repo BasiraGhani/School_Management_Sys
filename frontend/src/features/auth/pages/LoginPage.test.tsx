@@ -48,7 +48,9 @@ describe('sign-in failures each show their own translated message', () => {
     })
 
     expect(wrong).toBe('The username or password is incorrect.')
-    expect(locked).toBe('Too many failed attempts. Try again after 09:15.') // Kabul time
+    expect(locked).toBe(
+      'Too many failed attempts. Try again after 09:15, or ask an administrator to unlock your account.',
+    ) // Kabul time
     expect(down).toBe('Cannot reach the server. Check the connection and try again.')
   })
 

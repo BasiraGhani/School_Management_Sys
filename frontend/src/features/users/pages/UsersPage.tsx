@@ -19,6 +19,7 @@ import { UserFormDialog } from '@/features/users/components/UserFormDialog'
 import {
   ROLES,
   useResetPassword,
+  useUnlockUser,
   useSetUserActive,
   useUsers,
   type Role,
@@ -50,6 +51,11 @@ export function UsersPage() {
   })
   const setActive = useSetUserActive()
   const resetPassword = useResetPassword()
+  const unlock = useUnlockUser()
+  // Locked: too many failed sign-ins, until `locked_until` (ARCHITECTURE.md §4.1), as of when
+  // the list was loaded (it reloads after every change).
+  const isLocked = (user: User) =>
+    user.locked_until !== null && Date.parse(user.locked_until) > users.dataUpdatedAt
 
   const [editing, setEditing] = useState<User | 'new' | null>(null)
   const [deactivating, setDeactivating] = useState<User | null>(null)
@@ -95,6 +101,11 @@ export function UsersPage() {
             {user.is_active ? t('status.active') : t('status.inactive')}
           </Badge>
           {user.must_change_password && <Badge variant="outline">{t('status.mustChange')}</Badge>}
+          {isLocked(user) && user.locked_until && (
+            <Badge variant="warning">
+              {t('status.locked', { time: format.dateTime(user.locked_until) })}
+            </Badge>
+          )}
         </div>
       ),
     },
@@ -119,6 +130,18 @@ export function UsersPage() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onSelect={() => setEditing(user)}>{t('actions.edit')}</DropdownMenuItem>
+        {isLocked(user) && (
+          <DropdownMenuItem
+            onSelect={() =>
+              unlock.mutate(user.id, {
+                onSuccess: () => notifySuccess(t('toast.unlocked', { name: user.full_name })),
+                onError: notifyError,
+              })
+            }
+          >
+            {t('actions.unlock')}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onSelect={() => setResetting(user)}>
           {t('actions.resetPassword')}
         </DropdownMenuItem>

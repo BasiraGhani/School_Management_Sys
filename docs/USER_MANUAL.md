@@ -297,6 +297,15 @@ Use this when a user forgets their password.
 
 The user is signed out and must choose a new password at the next sign-in.
 
+**Unlock an account**
+
+After five wrong passwords in a row, an account is locked for 15 minutes. The user sees a message with the time they can try again. The list of users shows such an account with **Locked until** and the time.
+
+1. Open the row actions of the user and click **Unlock**.
+2. The user can sign in again at once, with their own password.
+
+If the user has forgotten the password, use **Reset password** instead: it also unlocks the account.
+
 **Deactivate or activate a user**
 
 1. Open the row actions of the user and click **Deactivate**.
