@@ -42,21 +42,17 @@ export function SchoolBrand({
   )
 }
 
-/** The school's logo, or a neutral emblem in the theme's gold while there is none. */
+/** The school's logo, or a neutral emblem in the theme's highlight colour while there is none. */
 export function SchoolEmblem({ size = 'sm' }: { size?: 'sm' | 'lg' | 'xl' }) {
   const { logoUrl } = useSchoolSettings()
   const box = size === 'xl' ? 'size-24' : size === 'lg' ? 'size-16' : 'size-9'
   return logoUrl ? (
-    <img
-      src={logoUrl}
-      alt=""
-      className={cn('shrink-0 rounded-lg bg-white object-contain p-0.5', box)}
-    />
+    <img src={logoUrl} alt="" className={cn('shrink-0 object-contain drop-shadow-sm', box)} />
   ) : (
     <span
       aria-hidden="true"
       className={cn(
-        'grid shrink-0 place-items-center rounded-2xl bg-gold text-gold-foreground shadow-sm',
+        'grid shrink-0 place-items-center rounded-2xl bg-highlight text-highlight-foreground shadow-sm',
         box,
       )}
     >

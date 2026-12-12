@@ -98,18 +98,18 @@ export function LoginPage() {
         />
         <div
           aria-hidden="true"
-          className="absolute -end-24 -bottom-24 size-96 rounded-full border-[40px] border-gold/15"
+          className="absolute -end-24 -bottom-24 size-96 rounded-full border-[40px] border-highlight/15"
         />
         <div
           aria-hidden="true"
-          className="absolute -end-10 top-16 size-40 rounded-full bg-gold/10 blur-2xl"
+          className="absolute -end-10 top-16 size-40 rounded-full bg-highlight/10 blur-2xl"
         />
         {/* The emblem only: the school's name is shown once, above the form. */}
         <div className="relative">
           <SchoolEmblem size="xl" />
         </div>
         <div className="relative flex max-w-md flex-col gap-4">
-          <span aria-hidden="true" className="h-1.5 w-16 rounded-full bg-gold" />
+          <span aria-hidden="true" className="h-1.5 w-16 rounded-full bg-highlight" />
           <p className="text-4xl font-bold text-white">{t('login.welcome')}</p>
           <p className="text-lg leading-relaxed text-sidebar-foreground/85">{t('login.tagline')}</p>
         </div>
