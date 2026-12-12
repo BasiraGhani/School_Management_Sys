@@ -424,3 +424,8 @@ Decision: The interface gets a school theme in navy and gold, defined only as de
 Why: The school asked for a clearer, more attractive interface; tokens and variants keep it consistent and easy to change.
 Revisit when: A school wants its own colours (a theme setting).
 
+## D-083 · Theme colours from the school's logo · 2026-12-12
+Decision: The theme of D-082 now takes its colours from Sayeq private school's logo instead of navy and gold: the logo's book blue (#0E76A3) is the main colour (buttons, links, table headers), the deep blue of its ring, darkened, is the sidebar and the sign-in panel, and its green (#90C040) is the highlight (the open page's mark, the rule under titles, the sign-in panel's accents). The `gold` token became `highlight`, as it is no longer gold. The logo itself is not in the code (CLAUDE.md §10): it is uploaded through *Settings*, like any school's, and shows in the sidebar, the top bar, the sign-in page and printouts; it is drawn without a white box so a round logo with a transparent background sits on the blue. A school with other colours would change the tokens in `src/index.css`.
+Why: The school asked for the system to look like its own logo.
+Revisit when: More than one school uses the system and each needs its own colours (a theme setting).
+

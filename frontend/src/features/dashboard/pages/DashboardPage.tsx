@@ -27,7 +27,7 @@ const linkClass = 'underline-offset-4 hover:underline'
 /** Icon colours of the cards and tiles: each area of the school has its own. */
 const TONES = {
   navy: 'bg-secondary text-primary',
-  gold: 'bg-warning-soft text-warning',
+  amber: 'bg-warning-soft text-warning',
   green: 'bg-success-soft text-success',
   blue: 'bg-info-soft text-info',
   red: 'bg-destructive/10 text-destructive',
@@ -209,7 +209,7 @@ function Finance({ block }: { block: NonNullable<Dashboard['finance']> }) {
     <Block
       title={t('finance.title')}
       icon={Wallet}
-      tone="gold"
+      tone="amber"
       links={[
         { to: '/invoices', label: t('finance.invoices') },
         { to: '/payments', label: t('finance.payments') },
@@ -340,7 +340,7 @@ function Teacher({ block }: { block: NonNullable<Dashboard['teacher']> }) {
           </ul>
         )}
       </Block>
-      <Block title={t('teacher.sheets')} icon={BookOpenCheck} tone="gold">
+      <Block title={t('teacher.sheets')} icon={BookOpenCheck} tone="amber">
         {block.sheets_to_submit.length === 0 ? (
           <p className="text-muted-foreground">{t('teacher.noSheets')}</p>
         ) : (
@@ -415,7 +415,7 @@ function Tiles({ d }: { d: Dashboard }) {
       <Tile
         key="collected"
         icon={Wallet}
-        tone="gold"
+        tone="amber"
         label={t('tiles.collected')}
         value={format.money(d.finance.collected)}
       />
@@ -498,7 +498,7 @@ export function DashboardPage() {
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-1.5">
         <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-        <span aria-hidden="true" className="h-1 w-12 rounded-full bg-gold" />
+        <span aria-hidden="true" className="h-1 w-12 rounded-full bg-highlight" />
         <p className="text-sm text-muted-foreground">
           {t('today', { date: format.date(format.today()) })}
           {d && ' · '}
