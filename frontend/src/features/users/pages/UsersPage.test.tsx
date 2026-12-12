@@ -271,6 +271,28 @@ describe('editing, deactivating and resetting', () => {
     expect(callCount(api, 'POST /api/v1/users/12/activate')).toBe(1)
   })
 
+  it('marks a locked account and unlocks it', async () => {
+    const locked = { ...ZAHRA, locked_until: '2099-01-01T05:00:00Z' }
+    const { api } = usersApi(
+      {
+        'POST /api/v1/users/11/unlock': () => jsonResponse({ ...locked, locked_until: null }),
+      },
+      [KARIM, locked],
+    )
+    const { user: u } = await renderAppReady('/users')
+
+    const row = (await screen.findByText('Zahra Ahmadi')).closest('tr') as HTMLElement
+    expect(within(row).getByText(/^Locked until /)).toBeInTheDocument()
+    await u.click(screen.getByRole('button', { name: 'Actions for Karim Rahimi' }))
+    expect(screen.queryByRole('menuitem', { name: 'Unlock' })).toBeNull()
+    await u.keyboard('{Escape}')
+    await u.click(screen.getByRole('button', { name: 'Actions for Zahra Ahmadi' }))
+    await u.click(await screen.findByRole('menuitem', { name: 'Unlock' }))
+
+    expect(await screen.findByText('Zahra Ahmadi can sign in again.')).toBeInTheDocument()
+    expect(callCount(api, 'POST /api/v1/users/11/unlock')).toBe(1)
+  })
+
   it('resets a password after confirmation and shows the new one once', async () => {
     usersApi({
       'POST /api/v1/users/11/reset-password': () =>

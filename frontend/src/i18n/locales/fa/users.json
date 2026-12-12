@@ -12,7 +12,8 @@
   "status": {
     "active": "فعال",
     "inactive": "غیرفعال",
-    "mustChange": "باید رمز عبور را تغییر دهد"
+    "mustChange": "باید رمز عبور را تغییر دهد",
+    "locked": "قفل تا {{time}}"
   },
   "filters": {
     "role": "نقش",
@@ -26,7 +27,8 @@
     "edit": "ویرایش",
     "resetPassword": "بازنشانی رمز عبور",
     "deactivate": "غیرفعال کردن",
-    "activate": "فعال کردن"
+    "activate": "فعال کردن",
+    "unlock": "باز کردن قفل"
   },
   "form": {
     "createTitle": "کاربر جدید",
@@ -59,6 +61,7 @@
     "created": "کاربر ایجاد شد.",
     "updated": "کاربر ذخیره شد.",
     "activated": "{{name}} دوباره می‌تواند وارد شود.",
-    "deactivated": "{{name}} غیرفعال شد."
+    "deactivated": "{{name}} غیرفعال شد.",
+    "unlocked": "{{name}} دوباره می‌تواند وارد شود."
   }
 }

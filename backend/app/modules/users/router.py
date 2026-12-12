@@ -69,6 +69,13 @@ def deactivate_user(user_id: UserId, actor: UserManager, db: DbSession) -> UserR
     return service.user_read(user)
 
 
+@router.post("/{user_id}/unlock", response_model=UserRead)
+def unlock_user(user_id: UserId, actor: UserManager, db: DbSession) -> UserRead:
+    """Lift a lockout after too many failed sign-ins, so the user can sign in at once."""
+    user = service.unlock(db, actor=actor, user=service.get_user(db, user_id))
+    return service.user_read(user)
+
+
 @router.post("/{user_id}/reset-password", response_model=TemporaryPassword)
 def reset_password(user_id: UserId, actor: UserManager, db: DbSession) -> TemporaryPassword:
     """Set a temporary password (returned once), require a change, end the user's sessions."""

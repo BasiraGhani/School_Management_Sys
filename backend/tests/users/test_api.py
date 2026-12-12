@@ -3,8 +3,10 @@
 import pytest
 from fastapi.testclient import TestClient
 from httpx2 import Response
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.audit import AuditLog
 from app.core.errors import Conflict
 from app.core.permissions import Role
 from app.core.security import verify_password
@@ -386,6 +388,75 @@ def test_a_user_cannot_deactivate_themself(
 
     assert response.status_code == 409
     assert error_code(response) == "cannot_deactivate_self"
+
+
+# --- unlock -------------------------------------------------------------------------------------
+
+
+def locked_user(client: TestClient, db_session: Session) -> User:
+    """A teacher locked out by five wrong passwords."""
+    user = make_user(db_session, username="forgetful", roles=[Role.TEACHER])
+    for _ in range(5):
+        login(client, "forgetful", "wrong-password")
+    assert error_code(login(client, "forgetful")) == "account_locked"
+    return user
+
+
+def test_an_admin_unlocks_a_locked_account(
+    client: TestClient, as_admin: dict[str, str], db_session: Session
+) -> None:
+    user = locked_user(client, db_session)
+    listed = client.get(f"{USERS}?q=forgetful", headers=as_admin).json()["items"][0]
+    assert listed["locked_until"] is not None
+
+    response = client.post(f"{USERS}/{user.id}/unlock", headers=as_admin)
+
+    assert response.status_code == 200
+    assert response.json()["locked_until"] is None
+    assert login(client, "forgetful").status_code == 200
+    entries = [
+        a.summary
+        for a in db_session.scalars(
+            select(AuditLog).where(AuditLog.entity_type == "user", AuditLog.entity_id == user.id)
+        )
+    ]
+    assert "Unlocked the sign-in of 'forgetful'" in entries
+
+
+def test_unlocking_an_account_that_is_not_locked_changes_nothing(
+    client: TestClient, as_admin: dict[str, str], db_session: Session
+) -> None:
+    user = make_user(db_session, username="fine")
+
+    response = client.post(f"{USERS}/{user.id}/unlock", headers=as_admin)
+
+    assert response.status_code == 200
+    audited = db_session.scalars(
+        select(AuditLog).where(AuditLog.entity_type == "user", AuditLog.entity_id == user.id)
+    ).all()
+    assert [a.summary for a in audited if "Unlocked" in a.summary] == []
+
+
+def test_only_user_managers_unlock(
+    client: TestClient, as_registrar: dict[str, str], db_session: Session
+) -> None:
+    user = locked_user(client, db_session)
+
+    response = client.post(f"{USERS}/{user.id}/unlock", headers=as_registrar)
+
+    assert (response.status_code, error_code(response)) == (403, "forbidden")
+    assert client.post(f"{USERS}/{user.id}/unlock").status_code == 401
+
+
+@pytest.mark.parametrize(
+    ("user_id", "status", "code"), [(9999, 404, "not_found"), (0, 422, "validation_error")]
+)
+def test_unlock_refuses_unknown_or_bad_ids(
+    client: TestClient, as_admin: dict[str, str], user_id: int, status: int, code: str
+) -> None:
+    response = client.post(f"{USERS}/{user_id}/unlock", headers=as_admin)
+
+    assert (response.status_code, error_code(response)) == (status, code)
 
 
 def test_another_admin_can_be_deactivated(

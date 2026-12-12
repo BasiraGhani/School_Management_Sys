@@ -61,3 +61,10 @@ export function useResetPassword() {
     api.post('/api/v1/users/{user_id}/reset-password', { path: { user_id: id } }),
   )
 }
+
+/** Lift a lockout after too many failed sign-ins. */
+export function useUnlockUser() {
+  return useUsersMutation((id: number) =>
+    api.post('/api/v1/users/{user_id}/unlock', { path: { user_id: id } }),
+  )
+}

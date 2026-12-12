@@ -12,7 +12,8 @@
   "status": {
     "active": "فعال",
     "inactive": "غیرفعال",
-    "mustChange": "باید پټنوم بدل کړي"
+    "mustChange": "باید پټنوم بدل کړي",
+    "locked": "تر {{time}} پورې تړل شوی"
   },
   "filters": {
     "role": "رول",
@@ -26,7 +27,8 @@
     "edit": "سمول",
     "resetPassword": "پټنوم بیا ټاکل",
     "deactivate": "غیرفعالول",
-    "activate": "فعالول"
+    "activate": "فعالول",
+    "unlock": "قلف خلاصول"
   },
   "form": {
     "createTitle": "نوی کارن",
@@ -59,6 +61,7 @@
     "created": "کارن جوړ شو.",
     "updated": "کارن خوندي شو.",
     "activated": "{{name}} بیا ننوتلی شي.",
-    "deactivated": "{{name}} غیرفعال شو."
+    "deactivated": "{{name}} غیرفعال شو.",
+    "unlocked": "{{name}} بیا ننوتلی شي."
   }
 }

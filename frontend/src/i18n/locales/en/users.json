@@ -12,7 +12,8 @@
   "status": {
     "active": "Active",
     "inactive": "Inactive",
-    "mustChange": "Must change password"
+    "mustChange": "Must change password",
+    "locked": "Locked until {{time}}"
   },
   "filters": {
     "role": "Role",
@@ -26,7 +27,8 @@
     "edit": "Edit",
     "resetPassword": "Reset password",
     "deactivate": "Deactivate",
-    "activate": "Activate"
+    "activate": "Activate",
+    "unlock": "Unlock"
   },
   "form": {
     "createTitle": "New user",
@@ -59,6 +61,7 @@
     "created": "User created.",
     "updated": "User saved.",
     "activated": "{{name}} can sign in again.",
-    "deactivated": "{{name}} has been deactivated."
+    "deactivated": "{{name}} has been deactivated.",
+    "unlocked": "{{name}} can sign in again."
   }
 }

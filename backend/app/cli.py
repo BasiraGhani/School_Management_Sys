@@ -3,6 +3,7 @@
 Commands:
     export-openapi [--output PATH]                write the OpenAPI schema as JSON
     create-admin --username NAME --full-name NAME create the first admin user
+    unlock-user --username NAME                   lift a lockout after failed sign-ins
     seed-reference                                add grades, shifts and fee types (idempotent)
     backup                                        archive the database and uploads (for cron)
     restore ARCHIVE [--yes]                       replace the database and uploads from a backup
@@ -38,7 +39,7 @@ from app.modules.fees.service import seed_fee_types
 from app.modules.system import backup as archive
 from app.modules.system import service as system_service
 from app.modules.system.models import BackupStatus
-from app.modules.users.service import create_user
+from app.modules.users.service import create_user, get_user_by_username, unlock
 
 ADMIN_PASSWORD_ENV = "ADMIN_PASSWORD"
 
@@ -137,6 +138,23 @@ def _create_admin(args: argparse.Namespace) -> int:
 
 
 # --- seed-reference -----------------------------------------------------------------------
+
+
+def _unlock_user(args: argparse.Namespace) -> int:
+    """Lift a sign-in lockout, e.g. when the only admin is locked out."""
+    engine = create_db_engine(get_settings().DATABASE_URL)
+    try:
+        with create_session_factory(engine)() as db, db.begin():
+            user = get_user_by_username(db, args.username)
+            if user is None:
+                return _fail(f"no user named {args.username!r}")
+            unlock(db, actor=None, user=user)
+    except (OperationalError, ProgrammingError):
+        return _fail("the database is not reachable or not migrated (run `alembic upgrade head`)")
+    finally:
+        engine.dispose()
+    sys.stdout.write(f"User {args.username!r} can sign in again.\n")
+    return 0
 
 
 def _seed_reference(args: argparse.Namespace) -> int:
@@ -330,6 +348,15 @@ def build_parser() -> argparse.ArgumentParser:
     admin.add_argument("--username", required=True)
     admin.add_argument("--full-name", required=True)
     admin.set_defaults(handler=_create_admin)
+
+    unlock_cmd = commands.add_parser(
+        "unlock-user",
+        help="lift a lockout after too many failed sign-ins",
+        description="Let a user sign in again at once after too many failed sign-ins (for "
+        "example the only admin). Admins can also do this on the Users screen.",
+    )
+    unlock_cmd.add_argument("--username", required=True)
+    unlock_cmd.set_defaults(handler=_unlock_user)
 
     seed = commands.add_parser(
         "seed-reference",
